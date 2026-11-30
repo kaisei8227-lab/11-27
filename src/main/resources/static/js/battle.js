@@ -1197,7 +1197,8 @@ function showResultModal(isWin, data) {
     if (!isWin && UI.me.deckOut) $("result-sub").textContent = "山札が尽きました…";
     if (isWin && UI.opp.deckOut) $("result-sub").textContent = "相手の山札が尽きました";
     $("res-streak-label").textContent = data.streakLabel || "連勝";
-    $("btn-home").textContent = stage ? "ホームへ戻る" : "プロフィールへ進む";
+    // 2Pick・パズルは開始時に自分の戻り先ボタン名を入れているので、そのままにする
+    if (!(window.BATTLE_CONFIG || {}).backTo) $("btn-home").textContent = "ホームへ戻る";
     const mp = $("res-mp");
     mp.textContent = data.mpGain >= 0 ? `+${data.mpGain} MP${data.groupName ? ` (${data.groupName})` : ""}` : `${data.mpGain} MP`;
     mp.classList.toggle("minus", data.mpGain < 0);
@@ -1897,7 +1898,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("btn-retry").addEventListener("click", () => location.reload());
     $("btn-home").addEventListener("click", () => {
         const conf = window.BATTLE_CONFIG || {};
-        location.href = conf.backTo || (UI.mode === "stage" ? "home.html" : "profile.html");
+        location.href = conf.backTo || "home.html";
     });
     window.addEventListener("resize", () => render());
 
