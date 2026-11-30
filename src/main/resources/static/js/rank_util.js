@@ -64,13 +64,20 @@ function getRankInfo(mp = 0) {
 // 勝率は「直近10試合の勝ち数 ÷ 10」（10試合に満たない間は、足りない分を負け扱い）。
 // グループが下がることはない。
 const GROUP_TABLE = [
-    { name: "エメラルド",   promoteRate: 0,    mpBonus: 100, icon: "🟢", color: "#48bb78" },
-    { name: "トパーズ",     promoteRate: 0.2,  mpBonus: 110, icon: "🟠", color: "#ed8936" },
-    { name: "ルビー",       promoteRate: 0.4,  mpBonus: 120, icon: "🔴", color: "#e53e3e" },
-    { name: "サファイア",   promoteRate: 0.6,  mpBonus: 130, icon: "🔵", color: "#3182ce" },
-    { name: "ダイヤモンド", promoteRate: 0.8,  mpBonus: 150, icon: "💎", color: "#00f0ff" }
+    { key: "emerald",  name: "エメラルド",   promoteRate: 0,    mpBonus: 100, icon: "🟢", color: "#48bb78" },
+    { key: "topaz",    name: "トパーズ",     promoteRate: 0.2,  mpBonus: 110, icon: "🟠", color: "#ed8936" },
+    { key: "ruby",     name: "ルビー",       promoteRate: 0.4,  mpBonus: 120, icon: "🔴", color: "#e53e3e" },
+    { key: "sapphire", name: "サファイア",   promoteRate: 0.6,  mpBonus: 130, icon: "🔵", color: "#3182ce" },
+    { key: "diamond",  name: "ダイヤモンド", promoteRate: 0.8,  mpBonus: 150, icon: "💎", color: "#00f0ff" }
 ];
 const GROUP_RECENT_MATCHES = 10;
+
+// グループの紋章画像 img/groups/{key}.webp。画像が無ければ絵文字を表示する
+function groupIconHtml(group, size = 40) {
+    const g = group || GROUP_TABLE[0];
+    const emoji = `<span style="font-size:${Math.round(size * 0.8)}px;line-height:1">${g.icon}</span>`;
+    return `<img src="img/groups/${g.key}.webp" alt="${g.name}" width="${size}" height="${size}" style="object-fit:contain;vertical-align:middle;filter:drop-shadow(0 0 6px rgba(255,255,255,.25))" onerror="this.outerHTML=this.dataset.fb" data-fb='${emoji}'>`;
+}
 
 // グループ情報を返す（引数は user オブジェクト または グループ名）
 function getGroupInfo(userOrName) {

@@ -237,7 +237,7 @@
                     <div class="mp-row"><span>MP</span><span>${mp.toLocaleString()}</span></div>
                     <div class="bar"><div style="width:${pct}%"></div></div>
                     <div class="next">NEXT ${info.nextMp.toLocaleString()}</div>
-                    <div class="group"><span class="gem">${group.icon}</span><div><small>グループ</small><b style="color:${group.color}">${esc(group.name)}</b></div></div>`;
+                    <div class="group"><span class="gem">${groupIconHtml(group, 56)}</span><div><small>グループ</small><b style="color:${group.color}">${esc(group.name)}</b></div></div>`;
             } else {
                 const diff = localStorage.getItem("aiDifficulty") || "normal";
                 const cls = localStorage.getItem("freeCpuClass") || "ランダム";

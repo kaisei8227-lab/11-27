@@ -317,7 +317,7 @@
 
                 // 3. グループ情報の動的計算
                 const groupInfo = typeof getGroupInfo === 'function' ? getGroupInfo(user) : { name: 'エメラルド', mpBonus: 100, icon: '🟢', color: '#48bb78' };
-                document.getElementById('prof-group-name').innerHTML = `${groupInfo.icon} <span style="color:${groupInfo.color}">${groupInfo.name}</span>`;
+                document.getElementById('prof-group-name').innerHTML = `${groupIconHtml(groupInfo, 28)} <span style="color:${groupInfo.color}">${groupInfo.name}</span>`;
                 document.getElementById('prof-group-bonus').innerText = `勝利時 MP +${groupInfo.mpBonus}`;
                 // 直近10試合（対人戦）の勝率と、次のグループに上がる条件
                 const recentWins = (user.recentPvp || []).filter(Boolean).length;
