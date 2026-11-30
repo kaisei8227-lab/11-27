@@ -310,6 +310,25 @@ button { font-family: inherit; }
     font-size: calc(var(--u) * 6);
     color: rgba(243, 217, 138, 0.35);
 }
+.leader-portrait { position: relative; overflow: hidden; }
+.leader-portrait .leader-skin { position: absolute; inset: 0; border-radius: 50%; object-position: center 12% !important; }
+/* リザルトの立ち絵（シャドバのように左側に大きく） */
+.result-leader {
+    align-self: flex-end;
+    height: 88%;
+    margin-right: calc(var(--u) * -3);
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    object-position: center top;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+    filter: drop-shadow(0 0 24px rgba(0, 0, 0, 0.7));
+    animation: leader-in 0.6s ease-out;
+}
+.result.lose .result-leader { filter: grayscale(0.6) brightness(0.7); }
+@keyframes leader-in { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: none; } }
+@media (max-aspect-ratio: 4/3) { .result-leader { display: none; } }
 .leader-name {
     margin-top: calc(var(--u) * 0.4);
     font-size: calc(var(--u) * 1.7);

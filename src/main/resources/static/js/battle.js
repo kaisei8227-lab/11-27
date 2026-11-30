@@ -171,6 +171,10 @@ const BattleUI = {
             const eq = Cosmetics.equipped();
             UI.me.sleeve = UI.me.sleeve || eq.sleeve;
             UI.me.title = UI.me.title || Cosmetics.titleName();
+            // リーダースキン: 自分は選んだもの、相手は対人戦ならサーバーの値、CPU ならクラスの既定
+            UI.me.leaderSkin = UI.me.leaderSkin || Cosmetics.leaderFor(UI.me.deckClass);
+            const oppDefault = (COSMETICS.find((c) => c.kind === "leader" && c.cls === UI.opp.deckClass) || {}).id || "";
+            if (!UI.opp.leaderSkin) UI.opp.leaderSkin = oppDefault;
         }
         const nameHtml = (p) => `${esc(p.name)}${p.title ? `<small class="leader-title">${esc(p.title)}</small>` : ""}`;
         $("opp-name").innerHTML = nameHtml(UI.opp);
@@ -257,7 +261,13 @@ function renderLeader(player, side) {
     const cls = player.deckClass || CLASS.NEUTRAL;
     const st = CLASS_STYLE[cls] || CLASS_STYLE[CLASS.NEUTRAL];
     portrait.style.setProperty("--art", `radial-gradient(circle at 50% 35%, hsl(${st.hue} ${st.sat}% 30%), hsl(${st.hue} ${st.sat}% 8%) 70%)`);
-    portrait.textContent = player.portrait || st.sigil;
+    // リーダースキンの画像（無ければ紋章の文字）。毎回作り直すとちらつくので、変わった時だけ
+    const skin = player.leaderSkin || "";
+    if (portrait.dataset.skin !== skin || !portrait.dataset.ready) {
+        portrait.dataset.skin = skin;
+        portrait.dataset.ready = "1";
+        portrait.innerHTML = `<span class="leader-sigil">${esc(player.portrait || st.sigil)}</span>${typeof leaderImgHtml === "function" ? leaderImgHtml(skin, "leader-skin") : ""}`;
+    }
 }
 
 function cardEl(card, where) {
@@ -1180,6 +1190,19 @@ function showResultModal(isWin, data) {
     $("result-title").textContent = isWin
         ? (data.isRankUp ? "RANK UP!" : stage ? "STAGE CLEAR!" : "VICTORY")
         : "DEFEAT";
+    // 自分のリーダーの立ち絵（画像があるときだけ）
+    let lead = $("result-leader");
+    if (!lead) {
+        lead = document.createElement("img");
+        lead.id = "result-leader";
+        lead.className = "result-leader";
+        lead.alt = "";
+        lead.onerror = () => lead.classList.add("hidden");
+        lead.onload = () => lead.classList.remove("hidden");
+        r.insertBefore(lead, r.firstChild);
+    }
+    if (UI.me && UI.me.leaderSkin) lead.src = `img/leaders/${UI.me.leaderSkin}.webp`;
+    else lead.classList.add("hidden");
     // シャドバのように WIN の下へ「N連勝中」の帯（ランクマッチで2連勝以上のとき）
     let ribbon = $("result-streak");
     if (!ribbon) {
@@ -1772,6 +1795,7 @@ function applyPlayerInfo(client, startMsg) {
         const info = list.find((x) => Number(x.id) === Number(p.id)) || {};
         p.sleeve = info.sleeve || "sleeve_default";
         p.title = info.title || "";
+        p.leaderSkin = info.leader || "";
     });
 }
 
@@ -1832,6 +1856,7 @@ function startRank(opts = {}) {
         mode,
         sleeve: eq.sleeve,
         title: typeof Cosmetics !== "undefined" ? Cosmetics.titleName() : "",
+        leader: typeof Cosmetics !== "undefined" ? Cosmetics.leaderFor(myDeck.cls) : "",
         onStart: (client, startMsg) => {
             $("modal").classList.add("hidden");
             client.me.deckClass = myDeck.cls;

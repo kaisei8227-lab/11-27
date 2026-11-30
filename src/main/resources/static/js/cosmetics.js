@@ -52,10 +52,18 @@ const COSMETICS = [
     { id: "title_2pick", kind: "title", name: "二択の魔術師", price: null, reward: "2Pickで7勝" },
     { id: "title_puzzle", kind: "title", name: "詰めの名手", price: null, reward: "パズルを全問クリア" },
     { id: "title_master", kind: "title", name: "マスター", price: null, reward: "マスターランク到達" },
+    // --- リーダースキン（クラスごとに選ぶ。画像は img/leaders/{id}.webp、3:4 の立ち絵） ---
+    { id: "leader_noble", kind: "leader", cls: "貴族", name: "深紅の令嬢 ロザリア", price: 0 },
+    { id: "leader_monster", kind: "leader", cls: "怪物", name: "獣牙の王 ガルム", price: 0 },
+    { id: "leader_ghost", kind: "leader", cls: "幽霊", name: "月影の花嫁 セレネ", price: 0 },
+    { id: "leader_witch", kind: "leader", cls: "魔女", name: "宵闇の魔女 ヴィオラ", price: 0 },
+    { id: "leader_puppet", kind: "leader", cls: "人形", name: "糸繰りの人形師 コッペリア", price: 0 },
+    { id: "leader_hunter", kind: "leader", cls: "狩人", name: "銀弾の狩人 アッシュ", price: 0 },
+    { id: "leader_pirate", kind: "leader", cls: "海賊", name: "蒼海の船長 ジーナ", price: 0 },
 ];
 
 const COSMETIC_KINDS = {
-    hair: "髪型", hairColor: "髪色", outfit: "服", accessory: "アクセサリー", sleeve: "スリーブ", title: "称号",
+    hair: "髪型", hairColor: "髪色", outfit: "服", accessory: "アクセサリー", sleeve: "スリーブ", title: "称号", leader: "リーダー",
 };
 
 const Cosmetics = {
@@ -70,6 +78,7 @@ const Cosmetics = {
         COSMETICS.filter((c) => c.price === 0).forEach((c) => owned.add(c.id));
         // 以前の称号機能（unlockedTitles）で作った称号は、そのまま使えるように残す
         user.cosmetics.owned = [...owned];
+        user.cosmetics.leaders = user.cosmetics.leaders || {}; // クラス名 → リーダースキンの id
         user.cosmetics.equipped = Object.assign({
             hair: "hair_short", hairColor: "color_black", outfit: "outfit_coat",
             accessory: "acc_none", sleeve: "sleeve_default", title: "title_novice",
@@ -112,7 +121,8 @@ const Cosmetics = {
         const item = Cosmetics.get(id);
         const user = Cosmetics.load();
         if (!item || !Cosmetics.owns(user, id)) return false;
-        user.cosmetics.equipped[item.kind] = id;
+        if (item.kind === "leader") user.cosmetics.leaders[item.cls] = id;
+        else user.cosmetics.equipped[item.kind] = id;
         if (item.kind === "title") user.currentTitle = item.name;
         Cosmetics.save(user);
         return true;
@@ -181,9 +191,29 @@ const Cosmetics = {
         </svg>`;
     },
 
+    // そのクラスで使うリーダースキン（選んでいなければ最初のスキン）
+    leaderFor(cls, user = Cosmetics.load()) {
+        const chosen = (Cosmetics.ensure(user).cosmetics.leaders || {})[cls];
+        const item = Cosmetics.get(chosen);
+        if (item && item.kind === "leader" && item.cls === cls && Cosmetics.owns(user, chosen)) return chosen;
+        const def = COSMETICS.find((c) => c.kind === "leader" && c.cls === cls);
+        return def ? def.id : "";
+    },
+
+    isLeaderEquipped(id, user = Cosmetics.load()) {
+        const item = Cosmetics.get(id);
+        return !!item && Cosmetics.leaderFor(item.cls, user) === id;
+    },
+
     // カードの裏面（スリーブ）の CSS
     sleeveStyle(id) {
         const s = Cosmetics.get(id) || Cosmetics.get("sleeve_default");
         return { background: s.bg, mark: s.mark };
     },
 };
+
+// リーダーの立ち絵 img/leaders/{id}.webp。画像が無ければ何も出さない（呼び出し側の紋章が見える）
+function leaderImgHtml(id, className = "leader-img") {
+    if (!id) return "";
+    return `<img class="${className}" src="img/leaders/${id}.webp" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;object-position:center 15%" onerror="this.remove()">`;
+}
