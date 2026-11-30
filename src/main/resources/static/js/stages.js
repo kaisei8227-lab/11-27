@@ -29,7 +29,15 @@ const STAGES = [
     },
 ];
 
+// 盤面の背景画像 img/stages/{id}.webp。画像が無ければ上のグラデーションだけが見える
+const STAGE_IMG_DIR = "img/stages/";
+
 const Stages = {
+    // 盤面用の background（暗めの幕 → 画像 → グラデーションの順に重ねる）
+    background(stage) {
+        const shade = "linear-gradient(rgba(5,3,10,0.35), rgba(5,3,10,0.35))";
+        return `${shade}, url('${STAGE_IMG_DIR}${stage.id}.webp') center / cover no-repeat, ${stage.bg}`;
+    },
     selected() {
         return localStorage.getItem("battleStage") || "random";
     },

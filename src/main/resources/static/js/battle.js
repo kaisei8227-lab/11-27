@@ -1869,7 +1869,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // 選んだステージ（盤面の背景）
     if (typeof Stages !== "undefined") {
         const stage = Stages.resolve();
-        board.style.background = stage.bg;
+        board.style.background = Stages.background(stage);
         board.dataset.stage = stage.id;
     }
     board.addEventListener("pointerdown", onPointerDown);

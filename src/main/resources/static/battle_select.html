@@ -15,6 +15,7 @@
                 linear-gradient(180deg, rgba(10, 6, 4, 0.2), rgba(6, 4, 2, 0.85)),
                 radial-gradient(ellipse at 20% 10%, rgba(255, 190, 100, 0.25), transparent 40%),
                 radial-gradient(ellipse at 80% 15%, rgba(255, 190, 100, 0.18), transparent 35%),
+                url('img/bg/lobby.webp') center / cover no-repeat fixed,
                 repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0 2px, transparent 2px 46px),
                 repeating-linear-gradient(90deg, rgba(0,0,0,0.18) 0 2px, transparent 2px 64px),
                 linear-gradient(160deg, #5a4128 0%, #2b1e12 45%, #120c06 100%);
@@ -273,7 +274,7 @@
 
             const sel = Stages.selected();
             const st = Stages.get(sel);
-            $("stage-slot").style.background = st ? st.bg : "linear-gradient(135deg, #2a2a32, #121216)";
+            $("stage-slot").style.background = st ? Stages.background(st) : "linear-gradient(135deg, #2a2a32, #121216)";
             $("stage-slot").innerHTML = st ? `<span class="stage-name">${esc(st.name)}</span>` : `<span class="shuffle">🔀</span><span>ランダム</span><span class="stage-name">ランダム</span>`;
             renderSide();
         }
@@ -306,7 +307,7 @@
             $("modal-box").innerHTML = `<h3>ステージを選択</h3>
                 <div class="list">
                     <div class="item stage-item ${sel === "random" ? "sel" : ""}" data-s="random" style="background:linear-gradient(135deg,#2a2a32,#121216)"><span>🔀 ランダム</span></div>
-                    ${STAGES.map((s) => `<div class="item stage-item ${s.id === sel ? "sel" : ""}" data-s="${s.id}" style="background:${s.bg}"><span>${esc(s.name)}</span></div>`).join("")}
+                    ${STAGES.map((s) => `<div class="item stage-item ${s.id === sel ? "sel" : ""}" data-s="${s.id}" style="background:${Stages.background(s)}"><span>${esc(s.name)}</span></div>`).join("")}
                 </div>
                 <div class="modal-actions"><span></span><button class="mbtn" onclick="closeModal()">閉じる</button></div>`;
             document.querySelectorAll("[data-s]").forEach((el) => el.onclick = () => { Stages.select(el.dataset.s); closeModal(); render(); });
