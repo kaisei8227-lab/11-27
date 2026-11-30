@@ -1095,6 +1095,7 @@ function handleBattleVictory() {
         groupName: beforeGroup.name,
         streakLabel: "グループ",
         streakText: groupText(user, result),
+        winStreak: user.winStreak,
         isRankUp: oldRank.name !== newRank.name,
         newRankName: newRank.name,
     };
@@ -1179,6 +1180,17 @@ function showResultModal(isWin, data) {
     $("result-title").textContent = isWin
         ? (data.isRankUp ? "RANK UP!" : stage ? "STAGE CLEAR!" : "VICTORY")
         : "DEFEAT";
+    // シャドバのように WIN の下へ「N連勝中」の帯（ランクマッチで2連勝以上のとき）
+    let ribbon = $("result-streak");
+    if (!ribbon) {
+        ribbon = document.createElement("div");
+        ribbon.id = "result-streak";
+        ribbon.className = "result-streak";
+        $("result-title").after(ribbon);
+    }
+    const streak = isWin ? Number(data.winStreak || 0) : 0;
+    ribbon.textContent = streak >= 2 ? `${streak}連勝中` : "";
+    ribbon.classList.toggle("hidden", streak < 2);
     $("result-sub").textContent = isWin
         ? (data.isRankUp ? "新たな高みへ到達しました" : stage ? "強敵を打ち破りました" : "栄光の凱旋")
         : "闇に呑まれた…";

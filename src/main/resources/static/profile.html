@@ -205,6 +205,7 @@
                 <div style="text-align: right;">
                     <div style="font-size: 13px; color: #ffd700; font-weight: bold;" id="prof-group-bonus">勝利時 MP +100</div>
                     <div style="font-size: 11px; color: #a792ba;" id="prof-win-streak">0 連勝中</div>
+                    <div style="font-size: 12px; color: #ffd36e; font-weight: bold;" id="prof-streak-count"></div>
                 </div>
             </div>
 
@@ -324,6 +325,8 @@
                 document.getElementById('prof-win-streak').innerText = nextGroup
                     ? `直近10戦 ${recentWins}勝（${recentWins * 10}%）／${nextGroup.name}まで勝率${nextGroup.promoteRate * 100}%`
                     : `直近10戦 ${recentWins}勝（${recentWins * 10}%）／最高グループ`;
+
+                document.getElementById('prof-streak-count').innerText = winStreak >= 2 ? `🔥 ${winStreak}連勝中` : '';
 
                 // 4. 7クラス勝利数データの反映
                 const wins = user.classWins || { noble: 0, monster: 0, ghost: 0, witch: 0, doll: 0, hunter: 0, pirate: 0 };
