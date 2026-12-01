@@ -1383,3 +1383,32 @@ body.big-leaders .field.mine { top: 52.5%; }
 }
 .log-btn:hover, .menu-btn.hamburger:hover { background: #2a2410; }
 .menu-note { margin: 0 0 calc(var(--u) * 1.5); font-size: calc(var(--u) * 1.5); color: #a792ba; }
+
+/* ===== UI 全体を大きめに（参考画像くらいの大きさ） ===== */
+.menu-btn.hamburger { width: calc(var(--u) * 7); height: calc(var(--u) * 7); gap: calc(var(--u) * 1); border-radius: calc(var(--u) * 1); }
+.menu-btn.hamburger span { height: calc(var(--u) * 0.6); }
+.opp-hand { left: calc(var(--u) * 11.5); height: calc(var(--u) * 12); }
+.card-back { width: calc(var(--u) * 8.6); height: calc(var(--u) * 11.6); margin-right: calc(var(--u) * -4.2); }
+.top-left-ui .turn-badge, .top-left-ui .deck-badge { top: calc(var(--u) * 14); font-size: calc(var(--u) * 1.9); }
+.top-left-ui .deck-badge { left: calc(var(--u) * 13); }
+.log-btn { width: calc(var(--u) * 7); height: calc(var(--u) * 7); font-size: calc(var(--u) * 3.4); }
+body.big-leaders .end-turn { width: calc(var(--u) * 19); height: calc(var(--u) * 19); right: calc(var(--u) * 7); }
+body.big-leaders .end-turn-label { font-size: calc(var(--u) * 2.9); }
+body.big-leaders .side-info.mine,
+body.big-leaders #opp-info .pp-box { width: calc(var(--u) * 30); right: calc(var(--u) * 1.5); }
+body.big-leaders .side-info.mine { top: calc(50% + var(--u) * 11); }
+body.big-leaders #opp-info .pp-box { bottom: calc(50% + var(--u) * 11); }
+body.big-leaders .pp-box { padding: calc(var(--u) * 0.9) calc(var(--u) * 2); }
+body.big-leaders .pp-label { font-size: calc(var(--u) * 2.2); }
+body.big-leaders .pp-box .pp-num { font-size: calc(var(--u) * 4.8); }
+body.big-leaders .pp-orb { width: calc(var(--u) * 2.2); height: calc(var(--u) * 2.2); }
+body.big-leaders .pp-orbs { justify-content: center; }
+.deck-count { font-size: calc(var(--u) * 2.9); }
+.deck-icon { width: calc(var(--u) * 3.8); height: calc(var(--u) * 5.2); }
+.grave-count { font-size: calc(var(--u) * 2); padding: calc(var(--u) * 0.5) calc(var(--u) * 1.6); }
+.advice-btn { font-size: calc(var(--u) * 1.9); padding: calc(var(--u) * 1) calc(var(--u) * 2.2); top: calc(var(--u) * 10); }
+body.big-leaders .leader.opp .leader-name { font-size: calc(var(--u) * 1.8); }
+.extra-pp { font-size: calc(var(--u) * 1.9); }
+.log { top: calc(var(--u) * 20); font-size: calc(var(--u) * 1.6); }
+body.big-leaders .leader.opp .lo-slot b { font-size: calc(var(--u) * 2.9); }
+body.big-leaders .leader.opp.framed .leader-hp { font-size: calc(var(--u) * 3.2); }
