@@ -409,7 +409,12 @@ function renderHand() {
     const hand = UI.me.hand;
     const n = hand.length;
     const canAct = UI.ctrl && UI.ctrl.canAct() && !UI.targeting;
-    const cardW = box.clientWidth / 6.2;
+    // カードの実際の幅（CSS の --hw）を測って、手札の枠に収まる間隔にする
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:absolute;visibility:hidden;width:var(--hw)";
+    box.appendChild(probe);
+    const cardW = probe.offsetWidth || box.clientWidth / 6.2;
+    probe.remove();
     const spacing = Math.min(cardW * 0.82, (box.clientWidth - cardW) / Math.max(n - 1, 1));
     hand.forEach((card, i) => {
         const el = cardEl(card, "hand");

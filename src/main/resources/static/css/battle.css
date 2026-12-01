@@ -1480,3 +1480,16 @@ body.big-leaders .leader.opp:hover .leader-name {
 @keyframes gp-gem { 0% { opacity: 0; transform: scale(2.2) rotate(-20deg); } 60% { opacity: 1; transform: scale(0.92); } 100% { transform: scale(1); } }
 @keyframes gp-ray { from { opacity: 0; width: 0; } to { opacity: 1; } }
 @keyframes gp-title { from { opacity: 0; transform: translateY(20px) scale(1.2); letter-spacing: 0.4em; } to { opacity: 1; transform: none; } }
+
+/* ===== カードを1.5倍に ===== */
+:root { --fw: calc(var(--u) * 17); --hw: calc(var(--u) * 19.5); }
+body.big-leaders .field.opp { top: 21%; }
+body.big-leaders .field.mine { top: 50.5%; }
+.field { gap: calc(var(--u) * 1.4); }
+.hand {
+    /* 自分のリーダーの右から画面の右端まで（はみ出さないよう、枚数が多いと重ねて詰める） */
+    left: calc(50% + var(--u) * 15); right: calc(var(--u) * 5); width: auto; transform: none;
+    bottom: calc(var(--u) * -5); /* 下を少し画面の外に出す（場と重ならないように） */
+}
+
+.hand .card:hover, .hand .card.playable:hover { z-index: 50 !important; }
