@@ -1,8 +1,12 @@
 // js/card-art.js
 // カードのイラスト。
 //   1. img/cards/{カードID}.webp（なければ .png → .jpg）
-//   2. 個別画像が無ければ、クラスの代用画像 img/classes/{クラス}.webp（.png → .jpg）
+//   2. 個別画像が無ければ、クラスの代用画像 img/classes/{クラス}.webp
 //   3. それも無ければ画像を消して、今までどおりの紋章（名前の1文字目）を見せる
+//
+// js/art-manifest.js（画像の一覧）があれば、それを見て最初から正しい画像を指定する。
+// 無い画像を毎回試して失敗する（読み込みが何度も走る）のを防ぐため。
+// 一覧の URL には ?v=ファイルサイズ が付くので、画像を差し替えると新しい画像が読まれる。
 
 const CARD_ART_DIR = "img/cards/";
 const CLASS_ART_DIR = "img/classes/";
@@ -20,6 +24,36 @@ const CLASS_ART_FILES = {
     "海賊": "pirate",
 };
 
+const HAS_ART_MANIFEST = typeof ART_MANIFEST !== "undefined" && ART_MANIFEST && ART_MANIFEST.cards;
+
+// 一覧が無い時のために、一度わかった結果（使えた URL / 無かった）を覚えておく
+const CardArtCache = {
+    resolved: new Map(), // "card:12" / "class:noble" → 使えた URL（無ければ ""）
+};
+
+// このカードで最初に使う画像の URL（一覧があれば確実な URL、無ければ最初の候補）
+function cardArtUrl(card) {
+    const cls = CLASS_ART_FILES[card.class] || "";
+    const hasOwn = !card.isToken && card.id != null;
+    if (HAS_ART_MANIFEST) {
+        if (hasOwn && ART_MANIFEST.cards[card.id]) return { src: CARD_ART_DIR + card.id + ART_MANIFEST.cards[card.id], final: true };
+        if (cls && ART_MANIFEST.classes[cls]) return { src: CLASS_ART_DIR + cls + ART_MANIFEST.classes[cls], final: true };
+        return null;
+    }
+    const keyCard = `card:${card.id}`, keyCls = `class:${cls}`;
+    if (hasOwn && CardArtCache.resolved.has(keyCard)) {
+        const u = CardArtCache.resolved.get(keyCard);
+        if (u) return { src: u, final: true };
+    } else if (hasOwn) {
+        return { src: `${CARD_ART_DIR}${card.id}${CARD_ART_EXTS[0]}`, stage: "card" };
+    }
+    if (cls && CardArtCache.resolved.has(keyCls)) {
+        const u = CardArtCache.resolved.get(keyCls);
+        return u ? { src: u, final: true } : null;
+    }
+    return cls ? { src: `${CLASS_ART_DIR}${cls}${CARD_ART_EXTS[0]}`, stage: "class" } : null;
+}
+
 function cardArtSrc(img) {
     const ext = CARD_ART_EXTS[Number(img.dataset.ext || 0)];
     return img.dataset.stage === "class"
@@ -27,11 +61,25 @@ function cardArtSrc(img) {
         : CARD_ART_DIR + img.dataset.id + ext;
 }
 
+// 読み込めた URL を覚える（一覧が無い時だけ使う）
+function cardArtLoaded(img) {
+    if (img.dataset.final) return;
+    const key = img.dataset.stage === "class" ? `class:${img.dataset.cls}` : `card:${img.dataset.id}`;
+    CardArtCache.resolved.set(key, img.getAttribute("src"));
+}
+
 // 読み込みに失敗したら次の候補へ。個別画像 → クラス画像 → 画像なし
 function cardArtFallback(img) {
+    if (img.dataset.final) { img.remove(); return; }
     let next = Number(img.dataset.ext || 0) + 1;
     if (next >= CARD_ART_EXTS.length) {
+        // この段階の画像は無かった、と覚える
+        const key = img.dataset.stage === "class" ? `class:${img.dataset.cls}` : `card:${img.dataset.id}`;
+        CardArtCache.resolved.set(key, "");
         if (img.dataset.stage !== "class" && img.dataset.cls) {
+            const known = CardArtCache.resolved.get(`class:${img.dataset.cls}`);
+            if (known === "") { img.remove(); return; }
+            if (known) { img.dataset.final = "1"; img.src = known; return; }
             img.dataset.stage = "class";
             next = 0;
         } else {
@@ -43,15 +91,23 @@ function cardArtFallback(img) {
     img.src = cardArtSrc(img);
 }
 
-function cardArtImg(card, className = "art-img") {
+// 一度使った画像は Image として持っておく（作り直しても読み込み直さず、すぐ表示できる）
+const CardArtPool = new Map();
+function keepCardArt(src) {
+    if (CardArtPool.has(src) || CardArtPool.size > 800) return;
+    const im = new Image();
+    im.decoding = "async";
+    im.src = src;
+    CardArtPool.set(src, im);
+}
+
+// lazy: 一覧画面（図鑑など）では true、対戦中は false（すぐ表示する）
+function cardArtImg(card, className = "art-img", lazy = null) {
     if (!card) return "";
+    const pick = cardArtUrl(card);
+    if (!pick) return "";
     const cls = CLASS_ART_FILES[card.class] || "";
-    const hasOwn = !card.isToken && card.id != null;
-    // トークン（場に出るだけのカード）は個別画像が無いので、クラス画像から始める
-    if (!hasOwn && !cls) return "";
-    const stage = hasOwn ? "card" : "class";
-    const src = hasOwn
-        ? `${CARD_ART_DIR}${card.id}${CARD_ART_EXTS[0]}`
-        : `${CLASS_ART_DIR}${cls}${CARD_ART_EXTS[0]}`;
-    return `<img class="${className}" src="${src}" data-stage="${stage}" data-id="${hasOwn ? card.id : ""}" data-cls="${cls}" alt="" loading="lazy" draggable="false" onerror="cardArtFallback(this)">`;
+    const useLazy = lazy == null ? !document.getElementById("board") : lazy;
+    if (pick.final && !useLazy) keepCardArt(pick.src);
+    return `<img class="${className}" src="${pick.src}" data-stage="${pick.stage || ""}" data-final="${pick.final ? "1" : ""}" data-id="${card.isToken || card.id == null ? "" : card.id}" data-cls="${cls}" alt="" ${useLazy ? 'loading="lazy"' : ""} decoding="async" draggable="false" onload="cardArtLoaded(this)" onerror="cardArtFallback(this)">`;
 }

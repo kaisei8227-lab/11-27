@@ -5,6 +5,8 @@ WORKDIR /app
 COPY . .
 # Windows で作った gradlew は改行コードが CRLF のことがあるので LF に直し、実行できるようにする
 RUN sed -i 's/\r$//' gradlew && chmod +x gradlew
+# カード・クラス画像の一覧（js/art-manifest.js）を作り直す（画像を足したら自動で反映される）
+RUN sed -i 's/\r$//' scripts/gen-art-manifest.sh && sh scripts/gen-art-manifest.sh
 RUN ./gradlew bootJar -x test --no-daemon
 # bootJar 以外の「-plain.jar」は使わないので除き、app.jar という名前にそろえる
 RUN cp "$(ls build/libs/*.jar | grep -v -- "-plain.jar" | head -n 1)" /app/app.jar
