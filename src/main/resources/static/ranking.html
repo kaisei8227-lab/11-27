@@ -52,7 +52,7 @@
                 document.getElementById("body").innerHTML = `<table><tr><th>順位</th><th>プレイヤー</th><th>ランク</th><th>MP</th><th>勝敗</th></tr>
                     ${list.map((u, i) => `<tr class="${u.id === me.id ? "me" : ""}"><td class="no">${i + 1}</td>
                         <td>${esc(u.username)}${u.title ? `<span class="t">${esc(u.title)}</span>` : ""}</td>
-                        <td>${getRankInfo(u.mp).icon} ${esc(getRankInfo(u.mp).name)}</td><td>${u.mp.toLocaleString()}</td><td>${u.wins}勝 ${u.losses}敗</td></tr>`).join("")}</table>`;
+                        <td>${rankIconHtml(getRankInfo(u.mp).name, 26)} ${esc(getRankInfo(u.mp).name)}</td><td>${u.mp.toLocaleString()}</td><td>${u.wins}勝 ${u.losses}敗</td></tr>`).join("")}</table>`;
             } catch (e) {
                 document.getElementById("body").innerHTML = '<p class="err">ランキングを読み込めませんでした（サーバーに接続できません）。</p>';
             }

@@ -312,7 +312,7 @@
 
                 // 2. ランク情報の動的計算
                 const rankInfo = typeof getRankInfo === 'function' ? getRankInfo(userMp) : { name: 'Beginner 0', nextMp: 200 };
-                document.getElementById('prof-rank-name').innerText = rankInfo.name;
+                document.getElementById('prof-rank-name').innerHTML = `${rankIconHtml(rankInfo.name, 44, '')} ${rankInfo.name}`;
                 document.getElementById('prof-mp-text').innerText = 'MP ' + userMp;
                 document.getElementById('prof-next-mp').innerText = 'NEXT あと ' + (rankInfo.nextMp || 200) + ' MP';
 

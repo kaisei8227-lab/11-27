@@ -697,6 +697,8 @@
                 document.getElementById('drawer-rank').innerText = 'Rank ' + rankInfo.name;
 
                 document.getElementById('rank-name-text').innerText = rankInfo.name;
+                // ランクの紋章（画像が無ければトロフィー）
+                document.querySelector('.rank-badge-icon').innerHTML = rankIconHtml(rankInfo.name, window.innerHeight <= 500 ? 40 : 70, '🏆');
                 document.getElementById('mp-text').innerText = userMp;
 
                 renderMissions(user);

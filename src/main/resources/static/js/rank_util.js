@@ -32,6 +32,27 @@ const RANK_TABLE = [
     { name: "Grand Master 3", minMp: 250000, maxMp: 999999999, icon: "👑" }
 ];
 
+// ランク帯ごとの紋章画像 img/ranks/{key}.webp
+//   beginner / d / c / b / a / aa / master / grandmaster
+function rankTierKey(rankName = "") {
+    if (rankName.startsWith("Grand")) return "grandmaster";
+    if (rankName.startsWith("Master")) return "master";
+    if (rankName.startsWith("Beginner")) return "beginner";
+    return rankName.replace(/\d/g, "").trim().toLowerCase(); // D0 → d, AA2 → aa
+}
+
+// ランクの紋章（画像が無ければ fallbackHtml、省略時は絵文字）
+function rankIconHtml(rankName, size = 40, fallbackHtml = null) {
+    const row = RANK_TABLE.find((r) => r.name === rankName) || RANK_TABLE[0];
+    const fb = fallbackHtml != null ? fallbackHtml : `<span style="font-size:${Math.round(size * 0.8)}px;line-height:1">${row.icon}</span>`;
+    const holder = `rk${Math.random().toString(36).slice(2, 9)}`;
+    // 画像が読めなかったら代わりの表示に差し替える（HTML を data 属性に入れられないので、隣に隠しておく）
+    return `<span class="rank-icon" style="display:inline-flex;align-items:center;justify-content:center">`
+        + `<img src="img/ranks/${rankTierKey(rankName)}.webp" alt="${rankName}" width="${size}" height="${size}" style="object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))" `
+        + `onerror="var t=document.getElementById('${holder}'); if(t){t.style.display='';} this.remove();">`
+        + `<span id="${holder}" style="display:none">${fb}</span></span>`;
+}
+
 // マスター以上か（マスター = 100,000MP 以上）
 function isMasterRank(mp = 0) {
     return mp >= 100000;
