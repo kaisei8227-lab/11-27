@@ -127,7 +127,7 @@
         nav.bottom a .i { font-size: 28px; }
         nav.bottom a.active { color: #8fd0ff; text-shadow: 0 0 10px rgba(110, 190, 255, .8); }
 
-        @media (max-width: 1000px) {
+        @media (max-width: 1000px) and (min-height: 501px) {
             .panel { grid-template-columns: 1fr; margin: 20px 10px 0; }
             .modes { flex-direction: row; min-height: 110px; }
             .mode .ic { font-size: 36px; }
@@ -135,6 +135,73 @@
             .content { grid-template-columns: 1fr; }
             .content::before { display: none; }
             .battle-btn { margin: 30px auto 0; width: 170px; height: 170px; font-size: 34px; justify-self: center; }
+        }
+
+        /* デッキのリーダーを、パネルの後ろに大きく出す（シャドバのランダムマッチ画面のように） */
+        .panel { position: relative; overflow: hidden; }
+        .content > * { position: relative; z-index: 1; }
+        .leader-bg { position: absolute; left: 14%; bottom: 0; height: 118%; aspect-ratio: 3 / 4; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .4s; }
+        .leader-bg.show { opacity: 1; }
+        .leader-bg img { width: 100%; height: 100%; object-fit: cover; object-position: center top;
+            /* 下と左右をぼかして、絵の端の切れ目を目立たせない */
+            -webkit-mask-image: linear-gradient(to bottom, #000 75%, transparent), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+            -webkit-mask-composite: source-in;
+            mask-image: linear-gradient(to bottom, #000 75%, transparent), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+            mask-composite: intersect;
+            filter: drop-shadow(0 0 30px rgba(0, 0, 0, .5)); }
+        /* 文字が絵に埋もれないよう、説明やラベルに影を付ける */
+        .desc, .warn, .slot-label { text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 8px rgba(0,0,0,.6); }
+        .slot .leader-thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 18%; }
+        .slot .deck-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 8px; background: linear-gradient(0deg, rgba(0,0,0,.8), rgba(0,0,0,.2)); text-align: center; }
+        .slot .deck-cap .deck-name { font-size: 15px; }
+        .slot .deck-cap .deck-sub { margin-top: 1px; font-size: 11px; }
+
+        /* ===== スマホの横画面（高さが低い）用 ===== */
+        @media (max-height: 500px) {
+            body { padding-bottom: 58px; }
+            header { padding: 6px 14px; }
+            .back { font-size: 15px; letter-spacing: 3px; padding: 5px 18px 5px 10px; }
+            .back span { font-size: 18px; }
+            .panel { margin: 4px 0 0 2%; grid-template-columns: 110px 1fr; min-height: calc(100vh - 110px); }
+            .mode { font-size: 13px; letter-spacing: 2px; gap: 4px; }
+            .mode .ic { font-size: 30px; }
+            .mode.active::after { right: -10px; font-size: 12px; }
+            .content { grid-template-columns: 1.2fr 1fr 120px; gap: 10px; padding: 8px 14px; }
+            .content::before { width: 220px; height: 220px; right: 120px; }
+            .title { font-size: 17px; letter-spacing: 3px; padding: 2px 20px 2px 6px; }
+            .desc { font-size: 11px; margin: 6px 0 0 6px; line-height: 1.6; letter-spacing: 1px; }
+            .desc small { font-size: 10px !important; }
+            .warn { font-size: 13px; margin: 6px 0 0 6px; min-height: 18px; letter-spacing: 2px; }
+            .slots { gap: 10px; margin-top: 8px; }
+            .slot-label { font-size: 11px; letter-spacing: 2px; padding: 3px 8px; margin-bottom: 5px; }
+            .slot { height: 62px; font-size: 12px; letter-spacing: 1px; padding: 4px; }
+            .slot .deck-cap .deck-name { font-size: 12px; }
+            .slot .deck-cap .deck-sub { font-size: 9px; }
+            .slot .stage-name { font-size: 10px; padding: 2px; }
+            .slot .shuffle { font-size: 14px; left: 6px; top: 4px; }
+            .side { gap: 3px; }
+            .emblem { width: 66px; height: 74px; }
+            .rank-name { font-size: 24px; }
+            .mp-row { font-size: 15px; }
+            .bar { height: 8px; }
+            .next { font-size: 11px; }
+            .group { margin-top: 2px; gap: 8px; }
+            .group small { font-size: 10px; letter-spacing: 1px; }
+            .group b { font-size: 14px; letter-spacing: 2px; }
+            .cpu-opts { gap: 6px; }
+            .cpu-opts .lbl { font-size: 11px; }
+            .pill { padding: 3px 8px; font-size: 10px; }
+            .pills { gap: 4px; }
+            .battle-btn { width: 104px; height: 104px; font-size: 22px; letter-spacing: 3px; margin-bottom: 8px; border-width: 4px; }
+            .battle-btn .fmt { font-size: 9px; top: -16px; padding: 2px 10px; }
+            nav.bottom { padding: 3px 12px 4px; gap: 0; }
+            nav.bottom a { font-size: 10px; letter-spacing: 1px; padding: 2px 10px; gap: 1px; }
+            nav.bottom a .i { font-size: 19px; }
+            .modal-box { max-height: 92vh; padding: 12px; }
+            .modal-box h3 { font-size: 16px; margin-bottom: 8px; }
+            .list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+            .item { min-height: 60px; padding: 8px; }
+            .stage-item { height: 70px; }
         }
     </style>
 </head>
@@ -149,6 +216,7 @@
             <div class="mode" data-mode="free"><div class="ic">⚔️</div>フリーマッチ</div>
         </div>
         <div class="content">
+            <div class="leader-bg" id="leader-bg"><img id="leader-bg-img" alt=""></div>
             <div>
                 <div class="title"><span id="mode-icon">🛡️</span><span id="mode-title">ランクマッチ</span></div>
                 <p class="desc" id="mode-desc"></p>
@@ -184,6 +252,7 @@
 
     <script src="js/rank_util.js"></script>
     <script src="js/stages.js"></script>
+    <script src="js/cosmetics.js"></script>
     <script>
         const $ = (id) => document.getElementById(id);
         const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -266,9 +335,14 @@
             const active = activeDeck();
             if (active) {
                 const d = active.deck;
-                $("deck-slot").innerHTML = `<span class="sigil">${SIGIL[d.cls] || "✦"}</span><div style="padding-left:46px"><div class="deck-name">${esc(d.name)}</div><div class="deck-sub">${esc(d.cls || "")}・40枚</div></div>`;
+                const leaderId = typeof Cosmetics !== "undefined" ? Cosmetics.leaderFor(d.cls) : "";
+                $("deck-slot").innerHTML = `<span class="sigil">${SIGIL[d.cls] || "✦"}</span>
+                    ${leaderId ? `<img class="leader-thumb" src="img/leaders/${leaderId}.webp" alt="" onerror="this.remove()">` : ""}
+                    <div class="deck-cap"><div class="deck-name">${esc(d.name)}</div><div class="deck-sub">${esc(d.cls || "")}・40枚</div></div>`;
+                showLeaderBg(leaderId);
             } else {
                 $("deck-slot").innerHTML = "デッキを選択してください";
+                showLeaderBg("");
             }
             $("warn").textContent = active ? "" : "デッキが選択されていません";
             $("battle-btn").disabled = !active;
@@ -278,6 +352,15 @@
             $("stage-slot").style.background = st ? Stages.background(st) : "linear-gradient(135deg, #2a2a32, #121216)";
             $("stage-slot").innerHTML = st ? `<span class="stage-name">${esc(st.name)}</span>` : `<span class="shuffle">🔀</span><span>ランダム</span><span class="stage-name">ランダム</span>`;
             renderSide();
+        }
+
+        // デッキのリーダーの立ち絵をパネルの後ろに出す（画像が無ければ出さない）
+        function showLeaderBg(id) {
+            const box = $("leader-bg"), img = $("leader-bg-img");
+            if (!id) { box.classList.remove("show"); img.removeAttribute("src"); return; }
+            img.onload = () => box.classList.add("show");
+            img.onerror = () => box.classList.remove("show");
+            if (img.getAttribute("src") !== `img/leaders/${id}.webp`) { box.classList.remove("show"); img.src = `img/leaders/${id}.webp`; }
         }
 
         // ---------- デッキ選択 ----------
