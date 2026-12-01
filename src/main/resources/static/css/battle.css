@@ -291,7 +291,7 @@ body.big-leaders .field.mine { top: 50.8%; }
     text-align: center;
 }
 /* リーダーは中央・1.5倍（上下とも） */
-.leader { transform: translateX(-50%) scale(1.5); }
+.leader { --ls: 1.5; transform: translateX(-50%) scale(var(--ls)); }
 .leader.opp { top: calc(var(--u) * 2); transform-origin: 50% 0; }
 .leader.mine { bottom: calc(var(--u) * 2); transform-origin: 50% 100%; }
 .leader-frame {
@@ -462,10 +462,10 @@ body.big-leaders .field.mine { top: 50.8%; }
 @keyframes low-hp { 50% { box-shadow: 0 0 calc(var(--u) * 3) #ff2a4a; } }
 .leader.shake { animation: shake 0.35s; }
 @keyframes shake {
-    20% { transform: translateX(calc(-50% - 6px)) scale(1.5); }
-    40% { transform: translateX(calc(-50% + 6px)) scale(1.5); }
-    60% { transform: translateX(calc(-50% - 4px)) scale(1.5); }
-    80% { transform: translateX(calc(-50% + 4px)) scale(1.5); }
+    20% { transform: translateX(calc(-50% - 6px)) scale(var(--ls, 1)); }
+    40% { transform: translateX(calc(-50% + 6px)) scale(var(--ls, 1)); }
+    60% { transform: translateX(calc(-50% - 4px)) scale(var(--ls, 1)); }
+    80% { transform: translateX(calc(-50% + 4px)) scale(var(--ls, 1)); }
 }
 
 /* ===== PP・EP・山札 ===== */
@@ -1299,3 +1299,29 @@ body.big-leaders .field.mine { top: 50.8%; }
     position: absolute; inset: 0; width: 100%; height: 100%;
     object-fit: cover; object-position: center 25%; pointer-events: none; user-select: none;
 }
+
+/* ===== シャドバ風の配置（飾り枠があるとき） =====
+   相手のリーダーは画面の上端、自分のリーダーは下端に半分隠れるように置く。
+   相手の枠は上下を反転して、PP・進化ポイントの丸を下側に出す。自分の PP は右側（ターン終了の下）へ */
+body.big-leaders .leader.opp { --ls: 1.15; top: var(--opp-top, calc(var(--u) * 2)); }
+body.big-leaders .leader.mine { --ls: 1.8; bottom: var(--my-bottom, calc(var(--u) * -6)); }
+body.big-leaders .leader.opp .leader-ornament > img,
+body.big-leaders .leader.opp .lo-art { transform: scaleY(-1); }
+body.big-leaders .leader.opp .lo-art img { transform: scaleY(-1); }
+body.big-leaders .leader.opp .lo-pp,
+body.big-leaders .leader.opp .lo-ep { top: 85.8%; }
+body.big-leaders .leader.opp.framed .leader-hp { top: 68.8%; }
+body.big-leaders .leader.opp .leader-name { top: 20%; }
+body.big-leaders .leader.mine .leader-name { display: none; }
+body.big-leaders .side-info.mine { left: auto; right: calc(var(--u) * 3); bottom: auto; top: 60%; align-items: flex-end; }
+/* 山札・墓地の数は左下（シャドバと同じ） */
+body.big-leaders .side-info.mine .info-row { position: fixed; left: calc(var(--u) * 4); bottom: calc(var(--u) * 3); }
+/* 自分の枠は左右を反転して、体力の盾を左側に出す（右側は手札に隠れるため） */
+body.big-leaders .leader.mine .leader-ornament > img,
+body.big-leaders .leader.mine .lo-art { transform: scaleX(-1); }
+body.big-leaders .leader.mine .lo-art img { transform: scaleX(-1); }
+body.big-leaders .leader.mine .lo-pp { left: 74.8%; }
+body.big-leaders .leader.mine .lo-ep { left: 25.1%; }
+body.big-leaders .leader.mine.framed .leader-hp { left: 12.2%; }
+body.big-leaders .field.opp { top: 25.5%; }
+body.big-leaders .field.mine { top: 52.5%; }
