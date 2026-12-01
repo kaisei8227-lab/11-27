@@ -42,9 +42,10 @@ const LEADER_HP = 30;
 const MAX_PP = 10;
 const EVOLVE_POINTS = 2;
 const SUPER_EVOLVE_POINTS = 2;
-// 進化は 先攻4ターン目／後攻3ターン目から、超進化は その2ターン後（先攻6／後攻5）から
-const EVOLVE_TURN = { first: 4, second: 3 };
-const SUPER_EVOLVE_TURN = { first: 6, second: 5 };
+// シャドウバース ワールズビヨンドと同じ：進化は 先攻5ターン目／後攻4ターン目から、
+// 超進化は 先攻7ターン目／後攻6ターン目から（ターン数は自分のターンの回数）
+const EVOLVE_TURN = { first: 5, second: 4 };
+const SUPER_EVOLVE_TURN = { first: 7, second: 6 };
 // 後攻だけが使えるエクストラPP（5ターン目までに1回・6ターン目以降に1回）
 const EXTRA_PP_SPLIT_TURN = 5;
 const MAX_CRESTS = 5;
@@ -322,8 +323,8 @@ const Fx = {
         if (!card) return;
         const owner = game.getOwner(card);
         if (!owner) return;
-        // 超進化したカードは能力では破壊されない（戦闘などで体力が0になった時は破壊される）
-        if (card.superEvolved && card.hp > 0 && !force) return;
+        // 超進化したカードは、持ち主のターン中は能力で破壊されない（体力が0になった時は破壊される）
+        if (card.superEvolved && card.hp > 0 && !force && game.current === owner) return;
         // 破壊を防ぐ能力（不滅の大盾ブリュンヒルデなど）
         if (card.preventDestroy && card.preventDestroy(card)) return;
         Fx.removeFromField(card, game);
@@ -334,7 +335,8 @@ const Fx = {
 
     // 墓地に送らず消滅させる（超進化したカードは能力では消滅しない）
     banish(card, game, { force = false } = {}) {
-        if (!card || (card.superEvolved && !force)) return;
+        if (!card) return;
+        if (card.superEvolved && !force && game.current === game.getOwner(card)) return;
         Fx.removeFromField(card, game);
     },
 
@@ -799,23 +801,23 @@ const Rules = {
     // 超進化できるか（進化と超進化は合わせて1ターンに1回）
     canSuperEvolve(player, card) {
         const startTurn = player.isFirst ? SUPER_EVOLVE_TURN.first : SUPER_EVOLVE_TURN.second;
-        return player.superEvolvePoints > 0 && !player.evolvedThisTurn && !card.superEvolved &&
+        // 進化済みのカードは超進化できない（シャドバと同じ）
+        return player.superEvolvePoints > 0 && !player.evolvedThisTurn && !card.evolved && !card.superEvolved &&
             card.type === TYPE.FOLLOWER && player.turnCount >= startTurn && player.field.includes(card);
     },
 
-    // 超進化: 攻撃力+3・体力+3、突進。自分のターン中は無敵・能力で破壊されない・
-    // 相手のカードを攻撃で倒すと相手リーダーに1ダメージ。進化前なら「進化時」の効果も発動する
+    // 超進化: 攻撃力+3・体力+3、突進。自分のターン中はダメージを受けず、能力で破壊されない。
+    // 相手のカードを攻撃で倒すと相手リーダーに1ダメージ。「進化時」「超進化時」の両方が発動する
     superEvolve(game, player, card, options = {}) {
         if (!Rules.canSuperEvolve(player, card)) return false;
         player.superEvolvePoints--;
         player.evolvedThisTurn = true;
-        const wasEvolved = card.evolved;
-        if (wasEvolved) Fx.buff(card, 1, 1); // 進化済み(+2)から超進化(+3)への差分
-        else Fx.buff(card, 3, 3);
-        card.evolved = true;
+        Fx.buff(card, 3, 3);
+        card.evolved = true; // 超進化したカードは進化したカードとしても扱う
         card.superEvolved = true;
         Fx.giveKeyword(card, KEYWORD.RUSH);
-        if (!wasEvolved) Rules.callHook(game, card, "onEvolve", { player, ...options });
+        // 「進化時」と「超進化時」の両方が発動する
+        Rules.callHook(game, card, "onEvolve", { player, ...options });
         Rules.callHook(game, card, "onSuperEvolve", { player, ...options });
         game.log(`${player.name} が ${card.name} を超進化！`);
         return true;
