@@ -1543,3 +1543,19 @@ body.big-leaders .leader.opp .lo-slot.ready::after { transform: scale(-1, -1); }
     50% { box-shadow: 0 0 0 calc(var(--u) * 0.35) #ffffff, 0 0 0 calc(var(--u) * 0.9) #ffb83a, 0 0 calc(var(--u) * 3.4) calc(var(--u) * 1) rgba(255, 150, 30, 1), 0 0 calc(var(--u) * 6.5) rgba(255, 90, 0, 0.7); }
 }
 @keyframes flame-spin { to { filter: blur(calc(var(--u) * 0.8)) hue-rotate(25deg); transform: rotate(0.001deg); } }
+
+/* ===== 超進化：カードを1.2倍にして紫のオーラ（オレンジの縁から変更） ===== */
+.field .card.super-evolved { scale: 1.2; z-index: 6; margin: 0 calc(var(--fw) * 0.1); }
+.card.super-evolved {
+    box-shadow: 0 0 0 calc(var(--u) * 0.35) #f3e4ff, 0 0 0 calc(var(--u) * 0.75) #a24dff, 0 0 calc(var(--u) * 2.6) calc(var(--u) * 0.6) rgba(170, 80, 255, 0.95), 0 0 calc(var(--u) * 5.5) rgba(120, 40, 220, 0.7);
+    animation: super-aura-purple 1.6s ease-in-out infinite;
+}
+.card.super-evolved::before {
+    background: conic-gradient(from 0deg, #7b2fff, #e0b8ff, #a24dff, #ffffff, #7b2fff, #c77dff, #7b2fff);
+    opacity: 0.8;
+}
+.card.super-evolved::after { background: radial-gradient(circle, #fff, #c77dff 55%, #4b1080); color: #2b0050; border-color: #ffd76b; }
+@keyframes super-aura-purple {
+    0%, 100% { box-shadow: 0 0 0 calc(var(--u) * 0.35) #f3e4ff, 0 0 0 calc(var(--u) * 0.75) #a24dff, 0 0 calc(var(--u) * 2.6) calc(var(--u) * 0.6) rgba(170, 80, 255, 0.95), 0 0 calc(var(--u) * 5.5) rgba(120, 40, 220, 0.7); }
+    50% { box-shadow: 0 0 0 calc(var(--u) * 0.35) #ffffff, 0 0 0 calc(var(--u) * 0.9) #c27dff, 0 0 calc(var(--u) * 3.6) calc(var(--u) * 1.1) rgba(190, 110, 255, 1), 0 0 calc(var(--u) * 7) rgba(140, 60, 255, 0.8); }
+}
