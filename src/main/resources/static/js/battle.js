@@ -1766,9 +1766,8 @@ function openMenu() {
     if (UI.ended || !UI.game) return;
     const box = $("modal-box");
     box.innerHTML = `<h3>MENU</h3><div class="menu-list">
-        <button type="button" data-m="log">バトルログを見る</button>
-        <button type="button" data-m="surrender" class="danger">降参する</button>
-        <button type="button" data-m="close">閉じる</button></div>`;
+        <button type="button" data-m="surrender" class="danger">リタイア</button>
+        <button type="button" data-m="close">バトルに戻る</button></div>`;
     $("modal").classList.remove("hidden");
     box.onclick = (e) => {
         const b = e.target.closest("button");
@@ -1781,13 +1780,13 @@ function openMenu() {
             renderLogPanel();
         }
         if (m === "surrender") {
-            box.innerHTML = `<h3>本当に降参しますか？</h3><div class="choices">
-                <button type="button" data-m="yes" class="danger">降参する</button>
-                <button type="button" data-m="close">やめる</button></div>`;
+            box.innerHTML = `<h3>リタイアしますか？</h3><p class="menu-note">リタイアすると負けになります</p><div class="choices">
+                <button type="button" data-m="yes" class="danger">リタイアする</button>
+                <button type="button" data-m="close">バトルに戻る</button></div>`;
         }
         if (m === "yes") {
             $("modal").classList.add("hidden");
-            addLog("降参しました");
+            addLog("リタイアしました");
             if (UI.ctrl.surrender) UI.ctrl.surrender();
         }
     };
@@ -1978,6 +1977,19 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     $("target-cancel").addEventListener("click", () => endTargeting(undefined));
     $("menu-btn").addEventListener("click", openMenu);
+    // バトルログは左側のボタンから（メニューはリタイアとバトルに戻るだけ）
+    const logBtn = document.createElement("button");
+    logBtn.type = "button";
+    logBtn.id = "log-btn";
+    logBtn.className = "log-btn";
+    logBtn.title = "バトルログ";
+    logBtn.setAttribute("aria-label", "バトルログ");
+    logBtn.textContent = "📜";
+    logBtn.addEventListener("click", () => {
+        $("log-panel").classList.remove("hidden");
+        renderLogPanel();
+    });
+    $("board").appendChild(logBtn);
     $("extra-pp").addEventListener("click", useExtraPp);
     $("advice-btn").addEventListener("click", showAdvice);
     $("advice-close").addEventListener("click", () => {

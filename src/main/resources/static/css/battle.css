@@ -1340,3 +1340,46 @@ body.big-leaders .leader.mine .lo-ep { left: 25.1%; }
 body.big-leaders .leader.mine.framed .leader-hp { left: 12.2%; }
 body.big-leaders .field.opp { top: 25.5%; }
 body.big-leaders .field.mine { top: 52.5%; }
+
+/* ===== 左上のハンバーガーメニューと相手の手札（参考画像の配置） ===== */
+.menu-btn.hamburger {
+    width: calc(var(--u) * 5);
+    height: calc(var(--u) * 5);
+    border-radius: calc(var(--u) * 0.8);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: calc(var(--u) * 0.7);
+    padding: 0;
+    background: rgba(8, 6, 14, 0.75);
+}
+.menu-btn.hamburger span {
+    display: block;
+    width: 60%;
+    height: calc(var(--u) * 0.45);
+    border-radius: 2px;
+    background: var(--gold-hi);
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.8);
+}
+.top-left-ui { top: calc(var(--u) * 1.6); left: calc(var(--u) * 2.5); }
+/* TURN とデッキ名は相手の手札の下へ */
+.top-left-ui .turn-badge, .top-left-ui .deck-badge { position: absolute; top: calc(var(--u) * 11.5); white-space: nowrap; }
+.top-left-ui .turn-badge { left: 0; }
+.top-left-ui .deck-badge { left: calc(var(--u) * 11); }
+.opp-hand { top: calc(var(--u) * 1); left: calc(var(--u) * 9.5); }
+.log-btn {
+    position: absolute;
+    left: calc(var(--u) * 2.5);
+    top: 42%;
+    width: calc(var(--u) * 5.4);
+    height: calc(var(--u) * 5.4);
+    border: 1.5px solid #c9a050;
+    border-radius: calc(var(--u) * 1.2);
+    background: rgba(8, 6, 14, 0.75);
+    font-size: calc(var(--u) * 2.6);
+    cursor: pointer;
+    z-index: 10;
+}
+.log-btn:hover, .menu-btn.hamburger:hover { background: #2a2410; }
+.menu-note { margin: 0 0 calc(var(--u) * 1.5); font-size: calc(var(--u) * 1.5); color: #a792ba; }
