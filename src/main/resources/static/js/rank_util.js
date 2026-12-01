@@ -77,6 +77,7 @@ function getRankInfo(mp = 0) {
 // ===================================================
 // 2. グループ＆獲得MPボーナス定義
 // ===================================================
+// 勝利時の MP は「基本 100 × グループボーナス」（エメラルド×1.0 / トパーズ×1.1 / ルビー×1.3 / サファイア×1.5 / ダイヤモンド×2.0）
 // グループは「直近10試合（AI戦を除く）の勝率」で1段階ずつ上がる。
 //   エメラルド → トパーズ    : 勝率 20% 以上
 //   トパーズ   → ルビー      : 勝率 40% 以上
@@ -85,11 +86,11 @@ function getRankInfo(mp = 0) {
 // 勝率は「直近10試合の勝ち数 ÷ 10」（10試合に満たない間は、足りない分を負け扱い）。
 // グループが下がることはない。
 const GROUP_TABLE = [
-    { key: "emerald",  name: "エメラルド",   promoteRate: 0,    mpBonus: 100, icon: "🟢", color: "#48bb78" },
-    { key: "topaz",    name: "トパーズ",     promoteRate: 0.2,  mpBonus: 110, icon: "🟠", color: "#ed8936" },
-    { key: "ruby",     name: "ルビー",       promoteRate: 0.4,  mpBonus: 120, icon: "🔴", color: "#e53e3e" },
-    { key: "sapphire", name: "サファイア",   promoteRate: 0.6,  mpBonus: 130, icon: "🔵", color: "#3182ce" },
-    { key: "diamond",  name: "ダイヤモンド", promoteRate: 0.8,  mpBonus: 150, icon: "💎", color: "#00f0ff" }
+    { key: "emerald",  name: "エメラルド",   promoteRate: 0,    mult: 1.0, mpBonus: 100, icon: "🟢", color: "#48bb78" },
+    { key: "topaz",    name: "トパーズ",     promoteRate: 0.2,  mult: 1.1, mpBonus: 110, icon: "🟠", color: "#ed8936" },
+    { key: "ruby",     name: "ルビー",       promoteRate: 0.4,  mult: 1.3, mpBonus: 130, icon: "🔴", color: "#e53e3e" },
+    { key: "sapphire", name: "サファイア",   promoteRate: 0.6,  mult: 1.5, mpBonus: 150, icon: "🔵", color: "#3182ce" },
+    { key: "diamond",  name: "ダイヤモンド", promoteRate: 0.8,  mult: 2.0, mpBonus: 200, icon: "💎", color: "#00f0ff" }
 ];
 const GROUP_RECENT_MATCHES = 10;
 

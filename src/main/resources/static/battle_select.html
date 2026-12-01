@@ -156,6 +156,16 @@
         .slot .deck-cap .deck-name { font-size: 15px; }
         .slot .deck-cap .deck-sub { margin-top: 1px; font-size: 11px; }
 
+        .group { cursor: pointer; }
+        .group:hover b { text-decoration: underline; }
+        .group-list { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+        .gl-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; border-radius: 10px; border: 1px solid rgba(201,160,80,.35); background: rgba(0,0,0,.35); text-align: center; }
+        .gl-item.cur { border-color: #ffd76b; box-shadow: 0 0 16px rgba(255,215,107,.45); }
+        .gl-name { font-size: 17px; font-weight: bold; letter-spacing: 2px; }
+        .gl-bonus { font-size: 12px; color: #fff4d0; }
+        .gl-cond { font-size: 11px; color: #d8ccb0; }
+        .gl-note { margin-top: 12px; font-size: 13px; line-height: 1.7; color: #d8ccb0; }
+
         /* ===== スマホの横画面（高さが低い）用 ===== */
         @media (max-height: 500px) {
             body { padding-bottom: 58px; }
@@ -202,6 +212,8 @@
             .list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
             .item { min-height: 60px; padding: 8px; }
             .stage-item { height: 70px; }
+            .gl-icon img { width: 56px !important; height: 56px !important; }
+            .gl-name { font-size: 13px; } .gl-bonus { font-size: 10px; } .gl-cond { font-size: 9px; } .gl-note { font-size: 10px; margin-top: 6px; }
         }
     </style>
 </head>
@@ -307,7 +319,8 @@
                     <div class="mp-row"><span>MP</span><span>${mp.toLocaleString()}</span></div>
                     <div class="bar"><div style="width:${pct}%"></div></div>
                     <div class="next">NEXT ${info.nextMp.toLocaleString()}</div>
-                    <div class="group"><span class="gem">${groupIconHtml(group, 56)}</span><div><small>グループ</small><b style="color:${group.color}">${esc(group.name)}</b></div></div>`;
+                    <div class="group" id="group-box" title="グループ一覧"><span class="gem">${groupIconHtml(group, 56)}</span><div><small>グループ　ボーナス ×${(group.mult || 1).toFixed(1)}</small><b style="color:${group.color}">${esc(group.name)}</b></div></div>`;
+                $("group-box").onclick = openGroupModal;
             } else {
                 const diff = localStorage.getItem("aiDifficulty") || "normal";
                 const cls = localStorage.getItem("freeCpuClass") || "ランダム";
@@ -382,6 +395,24 @@
                 closeModal();
                 render();
             });
+            $("modal").classList.add("open");
+        }
+
+        // ---------- グループ一覧 ----------
+        function openGroupModal() {
+            const user = JSON.parse(localStorage.getItem("user") || "{}");
+            const cur = getGroupInfo(user);
+            const wins = (user.recentPvp || []).filter(Boolean).length;
+            $("modal-box").innerHTML = `<h3>グループ一覧</h3>
+                <div class="group-list">${GROUP_TABLE.map((g) => `
+                    <div class="gl-item ${g === cur ? "cur" : ""}">
+                        <div class="gl-icon">${groupIconHtml(g, 96)}</div>
+                        <div class="gl-name" style="color:${g.color}">${esc(g.name)}</div>
+                        <div class="gl-bonus">グループボーナス ×${g.mult.toFixed(1)}</div>
+                        <div class="gl-cond">${g.promoteRate ? `直近10戦の勝率 ${g.promoteRate * 100}% 以上` : "はじめのグループ"}</div>
+                    </div>`).join("")}</div>
+                <p class="gl-note">対人戦の直近10戦の勝率で1つずつ上がります（CPU戦は数えません）。今：${wins}勝（${wins * 10}%）<br>勝ったときの MP は「100 × グループボーナス」です。</p>
+                <div class="modal-actions"><span></span><button class="mbtn" onclick="closeModal()">閉じる</button></div>`;
             $("modal").classList.add("open");
         }
 

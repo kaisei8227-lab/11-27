@@ -1149,6 +1149,8 @@ function handleBattleVictory() {
         streakLabel: "グループ",
         streakText: groupText(user, result),
         winStreak: user.winStreak,
+        groupMult: beforeGroup.mult || 1,
+        promotedGroup: result.promoted ? result.group : null,
         isRankUp: oldRank.name !== newRank.name,
         newRankName: newRank.name,
     };
@@ -1266,7 +1268,9 @@ function showResultModal(isWin, data) {
     // 2Pick・パズルは開始時に自分の戻り先ボタン名を入れているので、そのままにする
     if (!(window.BATTLE_CONFIG || {}).backTo) $("btn-home").textContent = "ホームへ戻る";
     const mp = $("res-mp");
-    mp.textContent = data.mpGain >= 0 ? `+${data.mpGain} MP${data.groupName ? ` (${data.groupName})` : ""}` : `${data.mpGain} MP`;
+    mp.textContent = data.mpGain >= 0
+        ? `+${data.mpGain} MP${data.groupName ? ` (${data.groupName}${data.groupMult ? ` ×${Number(data.groupMult).toFixed(1)}` : ""})` : ""}`
+        : `${data.mpGain} MP`;
     mp.classList.toggle("minus", data.mpGain < 0);
     $("res-coin").textContent = `+${data.coinGain}`;
     $("res-streak").textContent = data.streakText || (isWin ? `${data.winStreak} 連勝中` : "連勝リセット");
@@ -1283,6 +1287,36 @@ function showResultModal(isWin, data) {
     $("res-rank-row").classList.toggle("hidden", !data.isRankUp);
     $("res-rank").textContent = data.newRankName;
     r.classList.remove("hidden");
+    if (isWin && data.promotedGroup) showGroupPromotion(data.promotedGroup);
+}
+
+// グループ昇格の演出（結果画面の上に、金の枠と新しいグループの紋章を出す。タップで閉じる）
+function showGroupPromotion(group) {
+    let el = $("group-promo");
+    if (!el) {
+        el = document.createElement("div");
+        el.id = "group-promo";
+        el.className = "group-promo";
+        $("result").appendChild(el);
+    }
+    const icon = typeof groupIconHtml === "function" ? groupIconHtml(group, 170) : group.icon;
+    el.innerHTML = `
+        <div class="gp-rays"><span></span><span></span><span></span><span></span></div>
+        <div class="gp-frame" style="--gc:${group.color}"><div class="gp-gem">${icon}</div></div>
+        <div class="gp-title">グループ昇格</div>
+        <div class="gp-sub"><b style="color:${group.color}">${esc(group.name)}</b>　グループボーナス ×${Number(group.mult || 1).toFixed(1)}</div>
+        <div class="gp-tap">タップで閉じる</div>`;
+    el.classList.remove("hidden", "out");
+    if (typeof GothicSoundManager !== "undefined" && GothicSoundManager.playGothicVictoryAnthem) {
+        try { GothicSoundManager.playGothicVictoryAnthem(); } catch (e) { /* 音が鳴らなくても続ける */ }
+    }
+    const close = () => {
+        el.classList.add("out");
+        setTimeout(() => el.classList.add("hidden"), 350);
+    };
+    el.onclick = close;
+    clearTimeout(el._t);
+    el._t = setTimeout(close, 4500);
 }
 
 // ===================================================================
