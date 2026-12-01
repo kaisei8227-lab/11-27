@@ -466,8 +466,15 @@ function renderInfo(player, side) {
     const leaderEl = $(`${side}-leader`);
     const loPp = leaderEl && leaderEl.querySelector(".lo-pp");
     const loEp = leaderEl && leaderEl.querySelector(".lo-ep");
-    if (loPp) loPp.innerHTML = `<b>${player.pp}</b><small>/${player.maxPp}</small>`;
-    if (loEp) loEp.innerHTML = `<b>${player.evolvePoints}</b><small>EP</small>`;
+    // 枠の丸（シャドバと同じ）: 金＝進化ポイント、紫＝超進化ポイント。使えるターンは光る
+    if (loPp) {
+        loPp.innerHTML = `<b>${player.evolvePoints}</b><small>EP</small>`;
+        loPp.classList.toggle("active", mine && evolveOpen(player));
+    }
+    if (loEp) {
+        loEp.innerHTML = `<b>${player.superEvolvePoints}</b><small>SEP</small>`;
+        loEp.classList.toggle("active", mine && superEvolveOpen(player));
+    }
     if (side === "my") {
         $("my-pp-orbs").innerHTML = Array.from({ length: MAX_PP }, (_, i) =>
             `<span class="pp-orb ${i < player.maxPp ? "max" : ""} ${i < player.pp ? "on" : ""}"></span>`).join("");

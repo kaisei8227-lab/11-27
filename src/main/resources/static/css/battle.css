@@ -535,7 +535,7 @@ body.big-leaders .field.mine { top: 50.8%; }
 /* ===== 手札 ===== */
 .hand {
     position: absolute;
-    left: 75%;
+    left: 77%;
     bottom: calc(var(--u) * 3);
     transform: translateX(-50%);
     width: calc(var(--hw) * 6.2);
@@ -1313,7 +1313,22 @@ body.big-leaders .leader.opp .lo-ep { top: 85.8%; }
 body.big-leaders .leader.opp.framed .leader-hp { top: 68.8%; }
 body.big-leaders .leader.opp .leader-name { top: 20%; }
 body.big-leaders .leader.mine .leader-name { display: none; }
-body.big-leaders .side-info.mine { left: auto; right: calc(var(--u) * 3); bottom: auto; top: 60%; align-items: flex-end; }
+/* PP は参考画像のとおり、ターン終了ボタンの上（相手）と下（自分）に同じ幅で並べる */
+body.big-leaders .end-turn { right: calc(var(--u) * 7); }
+body.big-leaders .side-info.mine {
+    left: auto; right: calc(var(--u) * 2.5); bottom: auto; top: calc(50% + var(--u) * 9);
+    width: calc(var(--u) * 24); align-items: stretch;
+}
+body.big-leaders .side-info.mine .pp-box.big { max-width: none; }
+body.big-leaders #opp-info .pp-box {
+    position: fixed; right: calc(var(--u) * 2.5); bottom: calc(50% + var(--u) * 9);
+    width: calc(var(--u) * 24); box-sizing: border-box;
+}
+body.big-leaders .pp-box { justify-content: center; }
+body.big-leaders .pp-box .pp-num { font-size: calc(var(--u) * 3.6); }
+/* EP・SEP は枠の丸に出すので、横の点の列は隠す */
+body.big-leaders .ep-orbs { display: none; }
+.lo-slot.active { filter: drop-shadow(0 0 calc(var(--u) * 1) #fff3a8) drop-shadow(0 0 calc(var(--u) * 2) #ffd76b); animation: target-pulse 1.2s infinite; }
 /* 山札・墓地の数は左下（シャドバと同じ） */
 body.big-leaders .side-info.mine .info-row { position: fixed; left: calc(var(--u) * 4); bottom: calc(var(--u) * 3); }
 /* 自分の枠は左右を反転して、体力の盾を左側に出す（右側は手札に隠れるため） */
