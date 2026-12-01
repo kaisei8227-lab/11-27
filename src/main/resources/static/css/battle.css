@@ -1412,3 +1412,5 @@ body.big-leaders .leader.opp .leader-name { font-size: calc(var(--u) * 1.8); }
 .log { top: calc(var(--u) * 20); font-size: calc(var(--u) * 1.6); }
 body.big-leaders .leader.opp .lo-slot b { font-size: calc(var(--u) * 2.9); }
 body.big-leaders .leader.opp.framed .leader-hp { font-size: calc(var(--u) * 3.2); }
+/* 相手の名前も出さない（参考画像と同じ） */
+body.big-leaders .leader.opp .leader-name { display: none; }
