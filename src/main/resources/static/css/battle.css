@@ -1559,3 +1559,6 @@ body.big-leaders .leader.opp .lo-slot.ready::after { transform: scale(-1, -1); }
     0%, 100% { box-shadow: 0 0 0 calc(var(--u) * 0.35) #f3e4ff, 0 0 0 calc(var(--u) * 0.75) #a24dff, 0 0 calc(var(--u) * 2.6) calc(var(--u) * 0.6) rgba(170, 80, 255, 0.95), 0 0 calc(var(--u) * 5.5) rgba(120, 40, 220, 0.7); }
     50% { box-shadow: 0 0 0 calc(var(--u) * 0.35) #ffffff, 0 0 0 calc(var(--u) * 0.9) #c27dff, 0 0 calc(var(--u) * 3.6) calc(var(--u) * 1.1) rgba(190, 110, 255, 1), 0 0 calc(var(--u) * 7) rgba(140, 60, 255, 0.8); }
 }
+
+/* 「超」の印は出さない（1.2倍と紫のオーラで分かるため） */
+.card.super-evolved::after { display: none; }
