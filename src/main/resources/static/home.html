@@ -236,6 +236,8 @@
         .rank-subtitle {
             font-size: 15px; color: #a2c497; font-weight: bold; margin-top: 4px;
         }
+        /* 紋章を大きくした分、上下を少し詰めてひし形に収める */
+        .rank-badge-icon { margin: -26px 0 -12px; line-height: 0; }
 
         .bottom-left-banner {
             position: absolute; left: 28px; bottom: 110px; z-index: 10;
@@ -400,6 +402,7 @@
             .rank-title { font-size: 17px; letter-spacing: 1px; }
             .rank-subtitle { font-size: 10px; margin-top: 2px; }
             #active-deck-text { font-size: 9px !important; max-width: 150px; margin-top: 2px !important; }
+            .rank-badge-icon { margin: -14px 0 -8px; }
             .bottom-left-banner { left: 14px; bottom: 60px; width: 190px; height: 50px; padding: 4px 10px; gap: 8px; }
             .bottom-left-banner #home-avatar { width: 36px !important; }
             .bottom-left-banner div div { font-size: 10px !important; }
@@ -698,7 +701,7 @@
 
                 document.getElementById('rank-name-text').innerText = rankInfo.name;
                 // ランクの紋章（画像が無ければトロフィー）
-                document.querySelector('.rank-badge-icon').innerHTML = rankIconHtml(rankInfo.name, window.innerHeight <= 500 ? 40 : 70, '🏆');
+                document.querySelector('.rank-badge-icon').innerHTML = rankIconHtml(rankInfo.name, window.innerHeight <= 500 ? 72 : 128, '🏆');
                 document.getElementById('mp-text').innerText = userMp;
 
                 renderMissions(user);
