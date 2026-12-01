@@ -147,7 +147,7 @@
         .nav-item { color: #a792ba; font-size: 13px; text-decoration: none; font-weight: bold; cursor: pointer; }
         .nav-item:hover { color: #ffd700; }
 
-        @media screen and (max-width: 768px) {
+        @media screen and (max-width: 768px) and (min-height: 501px) {
             body { overflow-y: auto; }
             header { padding: 10px 15px; }
             .profile-container { grid-template-columns: 1fr; margin: 12px 15px; gap: 12px; }
@@ -155,6 +155,15 @@
             .chart-bars { height: 90px; }
             .bar-col { width: 28px; font-size: 10px; }
             .bar-fill { width: 10px; }
+        }
+        /* スマホの横画面：2列のまま小さく、はみ出す分はスクロール */
+        @media screen and (max-height: 500px) {
+            body { overflow-y: auto; height: auto; min-height: 100vh; }
+            header { padding: 6px 12px; }
+            .profile-container { grid-template-columns: 190px 1fr; margin: 6px 12px; gap: 10px; }
+            .profile-left-box, .profile-right-box { padding: 10px; gap: 8px; }
+            .prof-avatar, .prof-avatar svg { width: 70px !important; height: 70px !important; }
+            .chart-bars { height: 70px; }
         }
     </style>
 </head>

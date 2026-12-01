@@ -22,7 +22,20 @@
         .swatch { width: 56px; height: 56px; border-radius: 50%; border: 2px solid #c9a050; display: grid; place-items: center; font-size: 26px; color: #ffd76b; background: #1a1226; }
         .msg { min-height: 22px; color: #ffd76b; margin-top: 10px; }
         .lead { color: #d8ccb0; font-size: 14px; line-height: 1.7; }
-        @media (max-width: 800px) { main { grid-template-columns: 1fr; } .preview { position: static; } }
+        @media (max-width: 800px) and (min-height: 501px) { main { grid-template-columns: 1fr; } .preview { position: static; } }
+        /* スマホの横画面：左にアバター（小さく）、右にアイテム */
+        @media (max-height: 500px) {
+            main { grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 12px; }
+            .preview { top: 56px; padding: 8px; }
+            .preview svg { width: 90px; height: auto; }
+            .preview .name { font-size: 13px; margin-top: 2px; }
+            .sleeve-prev { width: 44px; height: 62px; font-size: 18px; margin-top: 6px; }
+            .lead { font-size: 11px; line-height: 1.5; }
+            .items { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-top: 8px; }
+            .it { padding: 8px; gap: 4px; font-size: 12px; }
+            .swatch { width: 40px; height: 40px; font-size: 18px; }
+            .it .gd-btn { font-size: 11px; padding: 4px 8px; }
+        }
     </style>
 </head>
 <body class="gd-page">

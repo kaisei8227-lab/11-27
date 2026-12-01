@@ -212,8 +212,30 @@
             .list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
             .item { min-height: 60px; padding: 8px; }
             .stage-item { height: 70px; }
+            .group-list { grid-template-columns: repeat(5, 1fr); gap: 5px; }
             .gl-icon img { width: 56px !important; height: 56px !important; }
-            .gl-name { font-size: 13px; } .gl-bonus { font-size: 10px; } .gl-cond { font-size: 9px; } .gl-note { font-size: 10px; margin-top: 6px; }
+            .gl-name { font-size: 13px; }
+            .content .leader-bg { left: 8%; height: 110%; } .gl-bonus { font-size: 10px; } .gl-cond { font-size: 9px; } .gl-note { font-size: 10px; margin-top: 6px; }
+        }
+        /* 小さいスマホの横画面（iPhone SE など） */
+        @media (max-height: 500px) and (max-width: 760px) {
+            .panel { grid-template-columns: 84px 1fr; margin-left: 0; }
+            .mode { font-size: 11px; letter-spacing: 1px; }
+            .mode .ic { font-size: 24px; }
+            .content { grid-template-columns: 1.3fr 1fr 96px; gap: 6px; padding: 6px 8px; }
+            .content::before { display: none; }
+            .title { font-size: 14px; letter-spacing: 2px; }
+            .desc { font-size: 10px; letter-spacing: 0; }
+            .desc small { display: none; }
+            .slots { gap: 6px; }
+            .slot { height: 52px; }
+            .emblem, .side .rank-icon img { width: 56px !important; height: 56px !important; }
+            .rank-name { font-size: 18px; }
+            .mp-row { font-size: 12px; }
+            .group b { font-size: 12px; }
+            .group small { font-size: 9px; }
+            .group .gem img { width: 36px !important; height: 36px !important; }
+            .battle-btn { width: 84px; height: 84px; font-size: 18px; }
         }
     </style>
 </head>
