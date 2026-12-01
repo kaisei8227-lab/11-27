@@ -1919,6 +1919,7 @@ function setupLeaderOrnaments() {
         img.draggable = false;
         img.onload = () => {
             leader.classList.add("framed");
+            document.body.classList.add("big-leaders");
             box.appendChild(leader.querySelector(".leader-hp")); // 体力を盾の上へ
         };
         img.onerror = () => box.remove();
