@@ -1414,3 +1414,16 @@ body.big-leaders .leader.opp .lo-slot b { font-size: calc(var(--u) * 2.9); }
 body.big-leaders .leader.opp.framed .leader-hp { font-size: calc(var(--u) * 3.2); }
 /* 相手の名前も出さない（参考画像と同じ） */
 body.big-leaders .leader.opp .leader-name { display: none; }
+/* 相手のリーダーにカーソルを合わせたときだけ名前（と称号）を出す */
+body.big-leaders .leader.opp:hover .leader-name {
+    display: block;
+    top: 30%;
+    right: calc(100% + var(--u) * 8);
+    padding: calc(var(--u) * 0.8) calc(var(--u) * 1.6);
+    border: 1px solid rgba(201, 165, 76, 0.7);
+    border-radius: calc(var(--u) * 1);
+    background: rgba(8, 6, 14, 0.88);
+    z-index: 20;
+    animation: name-pop 0.15s ease-out;
+}
+@keyframes name-pop { from { opacity: 0; transform: translateX(6px); } to { opacity: 1; transform: none; } }
