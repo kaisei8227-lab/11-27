@@ -266,7 +266,22 @@ function renderLeader(player, side) {
     if (portrait.dataset.skin !== skin || !portrait.dataset.ready) {
         portrait.dataset.skin = skin;
         portrait.dataset.ready = "1";
-        portrait.innerHTML = `<span class="leader-sigil">${esc(player.portrait || st.sigil)}</span>${typeof leaderImgHtml === "function" ? leaderImgHtml(skin, "leader-skin") : ""}`;
+        portrait.classList.remove("has-icon");
+        portrait.innerHTML = `<span class="leader-sigil">${esc(player.portrait || st.sigil)}</span>`;
+        if (skin) {
+            // 枠付きのアイコン（{id}_icon.webp）があればそれを、無ければ立ち絵の顔の部分を丸く切り抜いて使う
+            const img = document.createElement("img");
+            img.className = "leader-icon";
+            img.alt = "";
+            img.draggable = false;
+            img.onload = () => portrait.classList.add("has-icon");
+            img.onerror = () => {
+                img.remove();
+                if (typeof leaderImgHtml === "function") portrait.insertAdjacentHTML("beforeend", leaderImgHtml(skin, "leader-skin"));
+            };
+            img.src = `img/leaders/${skin}_icon.webp`;
+            portrait.appendChild(img);
+        }
     }
 }
 

@@ -311,6 +311,18 @@ button { font-family: inherit; }
     color: rgba(243, 217, 138, 0.35);
 }
 .leader-portrait { position: relative; overflow: hidden; }
+.leader-portrait .leader-icon { display: none; }
+.leader-portrait.has-icon { overflow: visible; background: none; box-shadow: none; }
+.leader-portrait.has-icon .leader-sigil { display: none; }
+.leader-portrait.has-icon .leader-icon {
+    display: block;
+    position: absolute;
+    left: -20%; top: -20%;
+    width: 140%; height: 140%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 calc(var(--u) * 1) rgba(0, 0, 0, 0.8));
+    pointer-events: none;
+}
 .leader-portrait .leader-skin { position: absolute; inset: 0; border-radius: 50%; object-position: center 12% !important; }
 /* リザルトの立ち絵（シャドバのように左側に大きく） */
 .result-leader {
