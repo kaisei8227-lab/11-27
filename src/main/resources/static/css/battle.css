@@ -1569,3 +1569,6 @@ body.big-leaders .leader.opp .lo-slot.ready::after { transform: scale(-1, -1); }
 .field .card.super-evolved { margin: 0 calc(var(--fw) * 0.05); }
 body.big-leaders .field.opp { top: 22.5%; }
 body.big-leaders .field.mine { top: 51%; }
+/* さらに小さく・間隔を広く */
+:root { --fw: calc(var(--u) * 12.5); }
+.field { gap: calc(var(--u) * 8); width: calc(var(--fw) * 5 + var(--u) * 40); }
