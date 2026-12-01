@@ -33,10 +33,10 @@
         .panel {
             margin: 30px 0 0 3%; display: grid; grid-template-columns: 200px 1fr; min-height: 520px;
             border-top: 2px solid #c9a050; border-bottom: 2px solid #c9a050;
-            background: linear-gradient(100deg, rgba(120, 90, 30, 0.92), rgba(150, 115, 40, 0.88) 40%, rgba(110, 82, 28, 0.9));
+            background: linear-gradient(100deg, rgba(120, 90, 30, 0.72), rgba(150, 115, 40, 0.62) 40%, rgba(110, 82, 28, 0.7)); backdrop-filter: blur(2px);
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
         }
-        .modes { display: flex; flex-direction: column; background: rgba(0, 0, 0, 0.25); }
+        .modes { display: flex; flex-direction: column; background: rgba(0, 0, 0, 0.25); position: relative; z-index: 2; }
         .mode {
             flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; cursor: pointer;
             border: 2px solid rgba(0, 0, 0, 0.3); color: #e8dcc0; font-size: 20px; letter-spacing: 4px; position: relative;
@@ -156,6 +156,21 @@
         .slot .deck-cap .deck-name { font-size: 15px; }
         .slot .deck-cap .deck-sub { margin-top: 1px; font-size: 11px; }
 
+        .rank-emblem-btn { cursor: pointer; transition: transform .15s; }
+        .rank-emblem-btn:hover { transform: scale(1.05); }
+        .modal-box.wide { width: min(1100px, 100%); }
+        .rank-table { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; align-items: end; }
+        .rt-col { display: flex; flex-direction: column; gap: 5px; align-items: stretch; }
+        .rt-icon { display: flex; justify-content: center; height: 92px; align-items: flex-end; }
+        .rt-cell { padding: 5px 2px; border-radius: 6px; border: 1px solid rgba(201,160,80,.55); text-align: center; line-height: 1.25;
+            background: linear-gradient(180deg, rgba(40,32,18,.95), rgba(18,14,8,.95)); }
+        .rt-cell b { display: block; font-family: 'Times New Roman', serif; font-size: 15px; color: #fff4d0; }
+        .rt-cell small { font-size: 11px; color: #d8ccb0; font-family: 'Times New Roman', serif; }
+        .rt-cell.cur { border-color: #6fb8ff; box-shadow: 0 0 12px rgba(111,184,255,.7); background: linear-gradient(180deg, #1f3a6a, #0c1a36); }
+        .rt-beginner .rt-cell { border-color: rgba(120,220,140,.6); } .rt-d .rt-cell { border-color: rgba(230,160,80,.6); }
+        .rt-c .rt-cell { border-color: rgba(230,120,70,.6); } .rt-b .rt-cell { border-color: rgba(220,70,80,.6); }
+        .rt-a .rt-cell { border-color: rgba(180,110,255,.6); } .rt-aa .rt-cell { border-color: rgba(90,140,255,.6); }
+        .rt-master .rt-cell, .rt-grandmaster .rt-cell { border-color: rgba(255,215,120,.8); }
         .group { cursor: pointer; }
         .group:hover b { text-decoration: underline; }
         .group-list { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
@@ -215,6 +230,8 @@
             .group-list { grid-template-columns: repeat(5, 1fr); gap: 5px; }
             .gl-icon img { width: 56px !important; height: 56px !important; }
             .gl-name { font-size: 13px; }
+            .rank-table { gap: 4px; } .rt-icon { height: 52px; } .rt-icon img { width: 50px !important; height: 50px !important; }
+            .rt-cell { padding: 2px 1px; } .rt-cell b { font-size: 10px; } .rt-cell small { font-size: 8px; }
             .content .leader-bg { left: 8%; height: 110%; } .gl-bonus { font-size: 10px; } .gl-cond { font-size: 9px; } .gl-note { font-size: 10px; margin-top: 6px; }
         }
         /* 小さいスマホの横画面（iPhone SE など） */
@@ -336,13 +353,14 @@
                 const pct = Math.min(100, ((mp - row.minMp) / span) * 100);
                 const group = getGroupInfo(user);
                 $("side").innerHTML = `
-                    ${rankIconHtml(info.name, window.innerHeight <= 500 ? 78 : 190, emblemSvg(info.name))}
+                    <div id="rank-emblem" class="rank-emblem-btn" title="ランク一覧">${rankIconHtml(info.name, window.innerHeight <= 500 ? 78 : 190, emblemSvg(info.name))}</div>
                     <div class="rank-name">${esc(info.name)}</div>
                     <div class="mp-row"><span>MP</span><span>${mp.toLocaleString()}</span></div>
                     <div class="bar"><div style="width:${pct}%"></div></div>
                     <div class="next">NEXT ${info.nextMp.toLocaleString()}</div>
                     <div class="group" id="group-box" title="グループ一覧"><span class="gem">${groupIconHtml(group, 56)}</span><div><small>グループ　ボーナス ×${(group.mult || 1).toFixed(1)}</small><b style="color:${group.color}">${esc(group.name)}</b></div></div>`;
                 $("group-box").onclick = openGroupModal;
+                $("rank-emblem").onclick = openRankModal;
             } else {
                 const diff = localStorage.getItem("aiDifficulty") || "normal";
                 const cls = localStorage.getItem("freeCpuClass") || "ランダム";
@@ -420,6 +438,31 @@
             $("modal").classList.add("open");
         }
 
+        // ---------- ランク一覧（ランク帯ごとに縦に並べる。上ほど高いランク） ----------
+        function openRankModal() {
+            const user = JSON.parse(localStorage.getItem("user") || "{}");
+            const cur = getRankInfo(user.mp || 0).name;
+            const tiers = [];
+            RANK_TABLE.forEach((r) => {
+                const key = rankTierKey(r.name);
+                let t = tiers.find((x) => x.key === key);
+                if (!t) tiers.push(t = { key, rows: [] });
+                t.rows.push(r);
+            });
+            const fmt = (r) => r.maxMp >= 999999999 ? `${r.minMp.toLocaleString()}〜` : `${r.minMp.toLocaleString()}〜${r.maxMp.toLocaleString()}`;
+            $("modal-box").classList.add("wide");
+            $("modal-box").innerHTML = `<h3>ランク一覧</h3>
+                <div class="rank-table">${tiers.map((t) => `
+                    <div class="rt-col rt-${t.key}">
+                        <div class="rt-icon">${rankIconHtml(t.rows[0].name, 84, "")}</div>
+                        ${t.rows.slice().reverse().map((r) => `
+                            <div class="rt-cell ${r.name === cur ? "cur" : ""}"><b>${esc(r.name)}</b><small>${fmt(r)}</small></div>`).join("")}
+                    </div>`).join("")}</div>
+                <p class="gl-note">ランクマッチで勝つと MP が増え、負けると減ります（1敗 −30）。数字は必要な MP です。</p>
+                <div class="modal-actions"><span></span><button class="mbtn" onclick="closeModal()">OK</button></div>`;
+            $("modal").classList.add("open");
+        }
+
         // ---------- グループ一覧 ----------
         function openGroupModal() {
             const user = JSON.parse(localStorage.getItem("user") || "{}");
@@ -451,7 +494,7 @@
             $("modal").classList.add("open");
         }
 
-        function closeModal() { $("modal").classList.remove("open"); }
+        function closeModal() { $("modal").classList.remove("open"); $("modal-box").classList.remove("wide"); }
 
         // ---------- 開始 ----------
         document.querySelectorAll(".mode").forEach((el) => el.onclick = () => {
