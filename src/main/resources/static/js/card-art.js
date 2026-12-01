@@ -111,3 +111,32 @@ function cardArtImg(card, className = "art-img", lazy = null) {
     if (pick.final && !useLazy) keepCardArt(pick.src);
     return `<img class="${className}" src="${pick.src}" data-stage="${pick.stage || ""}" data-final="${pick.final ? "1" : ""}" data-id="${card.isToken || card.id == null ? "" : card.id}" data-cls="${cls}" alt="" ${useLazy ? 'loading="lazy"' : ""} decoding="async" draggable="false" onload="cardArtLoaded(this)" onerror="cardArtFallback(this)">`;
 }
+
+// デッキの見た目：クラスの代用画像を背景に、その上にリーダースキンの立ち絵
+// （画像が無いものは出さない）。親要素は position:relative; overflow:hidden にしておく
+function deckArtHtml(cls) {
+    const key = CLASS_ART_FILES[cls] || "";
+    let bg = "";
+    if (key) {
+        const v = HAS_ART_MANIFEST ? ART_MANIFEST.classes[key] : ".webp";
+        if (v) bg = `<img class="deck-art-bg" src="${CLASS_ART_DIR}${key}${v}" alt="" onerror="this.remove()">`;
+    }
+    const leaderId = typeof Cosmetics !== "undefined" ? Cosmetics.leaderFor(cls) : "";
+    let leader = "";
+    if (leaderId) {
+        const v = HAS_ART_MANIFEST && ART_MANIFEST.leaders ? ART_MANIFEST.leaders[leaderId] : ".webp";
+        if (v) leader = `<img class="deck-art-leader" src="img/leaders/${leaderId}${v}" alt="" onerror="this.remove()">`;
+    }
+    return `<div class="deck-art">${bg}${leader}</div>`;
+}
+if (typeof document !== "undefined" && !document.getElementById("deck-art-style")) {
+    const st = document.createElement("style");
+    st.id = "deck-art-style";
+    st.textContent = `
+        .deck-art { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+        .deck-art-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; filter: brightness(.75); }
+        .deck-art-leader { position: absolute; right: -4%; bottom: -30%; height: 170%; width: auto; object-fit: contain;
+            filter: drop-shadow(0 0 10px rgba(0,0,0,.7)); }
+        .deck-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.75), rgba(0,0,0,.25) 55%, transparent); }`;
+    (document.head || document.documentElement).appendChild(st);
+}

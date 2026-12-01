@@ -21,6 +21,10 @@
             border: 2px solid #4a668c; background: linear-gradient(145deg, #18283b, #0d1624);
             display: flex; align-items: center; gap: 14px; transition: 0.15s; box-shadow: 0 6px 16px rgba(0,0,0,0.6);
         }
+        .deck-tile { overflow: hidden; }
+        .deck-tile > .cv-emblem, .deck-tile .dt-active { position: relative; z-index: 1; }
+        .deck-tile .dt-active { position: absolute; }
+        .deck-tile .dt-name, .deck-tile .dt-class, .deck-tile .dt-count { text-shadow: 0 1px 3px #000, 0 0 6px #000; }
         .deck-tile:hover { border-color: #ffd700; transform: translateY(-3px); }
         .deck-tile .cv-emblem { font-size: 64px; }
         .deck-tile .dt-name { font-size: 18px; font-weight: bold; color: #f1e6cf; font-family: "Shippori Mincho", serif; }
@@ -146,6 +150,7 @@
     <div class="toast" id="toast"></div>
 
     <script src="js/effects.js"></script>
+<script src="js/cosmetics.js"></script>
 <script src="js/art-manifest.js"></script>
 <script src="js/card-art.js"></script>
     <script src="js/cards.js"></script>
@@ -220,8 +225,9 @@
             grid.innerHTML = decks.map((d, i) => {
                 const total = deckTotal(d);
                 return `<div class="deck-tile" data-i="${i}">
+                    ${deckArtHtml(d.cls)}
                     ${CardView.emblem(d.cls || CLASS.NEUTRAL)}
-                    <div>
+                    <div style="position:relative;z-index:1">
                         <div class="dt-name">${CardView.esc(d.name || `デッキ ${i + 1}`)}</div>
                         <div class="dt-class">${d.cls || "クラス未設定"}</div>
                         <div class="dt-count ${total === MAX_DECK ? "" : "ng"}">${total} / ${MAX_DECK}</div>

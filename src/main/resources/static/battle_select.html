@@ -108,6 +108,8 @@
         .modal-box { width: min(760px, 100%); max-height: 85vh; overflow: auto; background: linear-gradient(160deg, #2a1e10, #120c06); border: 2px solid #c9a050; border-radius: 12px; padding: 22px; }
         .modal-box h3 { font-size: 22px; letter-spacing: 4px; color: #ffd76b; margin-bottom: 14px; }
         .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+        .item { overflow: hidden; } .item .sg { z-index: 1; }
+        .slot .deck-cap { z-index: 1; }
         .item { border: 2px solid rgba(201,160,80,.45); border-radius: 8px; padding: 14px; cursor: pointer; background: rgba(0,0,0,.35); position: relative; min-height: 96px; }
         .item:hover { border-color: #ffd76b; }
         .item.sel { border-color: #6fb8ff; box-shadow: 0 0 14px rgba(111,184,255,.5); }
@@ -304,6 +306,8 @@
     <script src="js/rank_util.js"></script>
     <script src="js/stages.js"></script>
     <script src="js/cosmetics.js"></script>
+    <script src="js/art-manifest.js"></script>
+    <script src="js/card-art.js"></script>
     <script>
         const $ = (id) => document.getElementById(id);
         const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -390,7 +394,7 @@
                 const d = active.deck;
                 const leaderId = typeof Cosmetics !== "undefined" ? Cosmetics.leaderFor(d.cls) : "";
                 $("deck-slot").innerHTML = `<span class="sigil">${SIGIL[d.cls] || "✦"}</span>
-                    ${leaderId ? `<img class="leader-thumb" src="img/leaders/${leaderId}.webp" alt="" onerror="this.remove()">` : ""}
+                    ${deckArtHtml(d.cls)}
                     <div class="deck-cap"><div class="deck-name">${esc(d.name)}</div><div class="deck-sub">${esc(d.cls || "")}・40枚</div></div>`;
                 showLeaderBg(leaderId);
             } else {
@@ -425,8 +429,8 @@
                     const n = total(d);
                     const ok = n === 40;
                     return `<div class="item ${ok ? "" : "invalid"} ${ok && i === cur ? "sel" : ""}" data-i="${i}" data-ok="${ok}">
-                        <span class="sg">${SIGIL[d.cls] || "✦"}</span><b>${esc(d.name || `デッキ${i + 1}`)}</b>
-                        <small>${esc(d.cls || "")}・${n}枚${ok ? "" : "（40枚にしてください）"}</small></div>`;
+                        ${deckArtHtml(d.cls)}<span class="sg">${SIGIL[d.cls] || "✦"}</span><b style="position:relative;z-index:1">${esc(d.name || `デッキ${i + 1}`)}</b>
+                        <small style="position:relative;z-index:1">${esc(d.cls || "")}・${n}枚${ok ? "" : "（40枚にしてください）"}</small></div>`;
                 }).join("")}</div>` : `<p style="line-height:1.8">まだデッキがありません。デッキ編成で40枚のデッキを作りましょう。</p>`}
                 <div class="modal-actions"><button class="mbtn" onclick="location.href='deck.html'">🃏 デッキ編成へ</button><button class="mbtn" onclick="closeModal()">閉じる</button></div>`;
             document.querySelectorAll("[data-i]").forEach((el) => el.onclick = () => {
