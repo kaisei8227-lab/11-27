@@ -202,7 +202,13 @@
         $("btn-back").onclick = () => {
             if (view === "list") location.href = "home.html";
             else if (view === "class") show("list");
-            else if (confirm("保存せずにデッキ一覧へ戻りますか？")) show("list");
+            else openModal(`<div style="display:flex;flex-direction:column;gap:10px;min-width:280px;text-align:center">
+                <div class="cd-name" style="font-size:18px">保存せずにデッキ一覧へ戻りますか？</div>
+                <button class="gd-btn danger" data-a="leave">保存せずに戻る</button>
+                <button class="gd-btn" data-a="stay">編集を続ける</button></div>`, (a) => {
+                closeModal();
+                if (a === "leave") show("list");
+            });
         };
 
         // ---------- デッキ一覧 ----------
@@ -481,6 +487,16 @@
             draw();
         }
 
+        // モーダルを開く。中の [data-a] ボタンを押すと onAction(a) が呼ばれる
+        function openModal(html, onAction) {
+            const box = $("modal-box");
+            box.innerHTML = html;
+            box.onclick = (e) => {
+                const el = e.target.closest("[data-a]");
+                if (el && !el.disabled && onAction) onAction(el.dataset.a);
+            };
+            $("modal").classList.add("open");
+        }
         function closeModal() { $("modal").classList.remove("open"); }
         $("modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
 
