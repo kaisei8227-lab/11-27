@@ -447,6 +447,11 @@ function renderInfo(player, side) {
     ep.classList.toggle("active", mine && evolveOpen(player));
     ep.classList.toggle("super-active", mine && superEvolveOpen(player));
     renderCrests(player, side);
+    const leaderEl = $(`${side}-leader`);
+    const loPp = leaderEl && leaderEl.querySelector(".lo-pp");
+    const loEp = leaderEl && leaderEl.querySelector(".lo-ep");
+    if (loPp) loPp.innerHTML = `<b>${player.pp}</b><small>/${player.maxPp}</small>`;
+    if (loEp) loEp.innerHTML = `<b>${player.evolvePoints}</b><small>EP</small>`;
     if (side === "my") {
         $("my-pp-orbs").innerHTML = Array.from({ length: MAX_PP }, (_, i) =>
             `<span class="pp-orb ${i < player.maxPp ? "max" : ""} ${i < player.pp ? "on" : ""}"></span>`).join("");
@@ -1904,7 +1909,28 @@ function startRank(opts = {}) {
 // ===================================================================
 // 初期化
 // ===================================================================
+// リーダーのまわりの飾り枠（img/ui/leader_frame.webp）。金の丸=PP、紫の丸=進化ポイント、盾=体力
+function setupLeaderOrnaments() {
+    document.querySelectorAll(".leader").forEach((leader) => {
+        const box = document.createElement("div");
+        box.className = "leader-ornament";
+        const img = document.createElement("img");
+        img.alt = "";
+        img.draggable = false;
+        img.onload = () => {
+            leader.classList.add("framed");
+            box.appendChild(leader.querySelector(".leader-hp")); // 体力を盾の上へ
+        };
+        img.onerror = () => box.remove();
+        img.src = "img/ui/leader_frame.webp";
+        box.innerHTML = `<div class="lo-slot lo-pp"></div><div class="lo-slot lo-ep"></div>`;
+        box.prepend(img);
+        leader.prepend(box);
+    });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+    setupLeaderOrnaments();
     const board = $("board");
     // 選んだステージ（盤面の背景）
     if (typeof Stages !== "undefined") {
