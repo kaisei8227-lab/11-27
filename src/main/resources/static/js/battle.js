@@ -472,13 +472,24 @@ function renderInfo(player, side) {
     const loPp = leaderEl && leaderEl.querySelector(".lo-pp");
     const loEp = leaderEl && leaderEl.querySelector(".lo-ep");
     // 枠の丸（シャドバと同じ）: 金＝進化ポイント、紫＝超進化ポイント。使えるターンは光る
+    // 使えるターンになると翼が生えて光る（シャドバと同じ）。まだ使えない・使い切った時は暗い色
+    const evoTurn = player.isFirst ? EVOLVE_TURN.first : EVOLVE_TURN.second;
+    const supTurn = player.isFirst ? SUPER_EVOLVE_TURN.first : SUPER_EVOLVE_TURN.second;
+    const evoReady = player.evolvePoints > 0 && player.turnCount >= evoTurn;
+    const supReady = player.superEvolvePoints > 0 && player.turnCount >= supTurn;
     if (loPp) {
         loPp.innerHTML = `<b>${player.evolvePoints}</b><small>EP</small>`;
+        loPp.classList.toggle("ready", evoReady);
+        loPp.classList.toggle("locked", !evoReady);
         loPp.classList.toggle("active", mine && evolveOpen(player));
+        loPp.title = evoReady ? "進化できます" : `進化は${evoTurn}ターン目から`;
     }
     if (loEp) {
         loEp.innerHTML = `<b>${player.superEvolvePoints}</b><small>SEP</small>`;
+        loEp.classList.toggle("ready", supReady);
+        loEp.classList.toggle("locked", !supReady);
         loEp.classList.toggle("active", mine && superEvolveOpen(player));
+        loEp.title = supReady ? "超進化できます" : `超進化は${supTurn}ターン目から`;
     }
     if (side === "my") {
         $("my-pp-orbs").innerHTML = Array.from({ length: MAX_PP }, (_, i) =>

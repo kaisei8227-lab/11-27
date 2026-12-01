@@ -1493,3 +1493,53 @@ body.big-leaders .field.mine { top: 50.5%; }
 }
 
 .hand .card:hover, .hand .card.playable:hover { z-index: 50 !important; }
+
+/* ===== 進化・超進化の丸：使えるターンは翼が生える、まだなら暗く ===== */
+.lo-slot { overflow: visible; }
+.lo-slot.locked::after {
+    content: ""; position: absolute; inset: 6%; border-radius: 50%; z-index: -1;
+    background: radial-gradient(circle at 40% 35%, #6a6a74, #2a2a32 70%);
+    box-shadow: inset 0 0 6px #000;
+}
+.lo-slot.locked b, .lo-slot.locked small { color: #b9b9c4; text-shadow: 0 0 3px #000; }
+.lo-slot.ready::before, .lo-slot.ready::after {
+    content: ""; position: absolute; top: 2%; width: 95%; height: 80%; z-index: -1; pointer-events: none;
+    clip-path: polygon(100% 70%, 78% 40%, 92% 38%, 60% 12%, 72% 8%, 30% 0%, 40% 18%, 0% 22%, 28% 46%, 10% 58%, 50% 66%, 40% 82%);
+    animation: wing-in 0.45s ease-out both;
+}
+.lo-slot.ready::before { right: 74%; }
+.lo-slot.ready::after { left: 74%; transform: scaleX(-1); }
+.lo-pp.ready::before, .lo-pp.ready::after { background: linear-gradient(160deg, #fff7d0, #ffd76b 45%, #a8741a); filter: drop-shadow(0 0 4px #ffd76b); }
+.lo-ep.ready::before, .lo-ep.ready::after { background: linear-gradient(160deg, #f3e4ff, #b77dff 45%, #5a1aa8); filter: drop-shadow(0 0 4px #b77dff); }
+.lo-slot.ready.locked::before, .lo-slot.ready.locked::after { display: none; }
+.lo-slot.active { animation: target-pulse 1.2s infinite; }
+.lo-pp.active { filter: drop-shadow(0 0 calc(var(--u) * 1) #fff3a8) drop-shadow(0 0 calc(var(--u) * 2) #ffd76b); }
+.lo-ep.active { filter: drop-shadow(0 0 calc(var(--u) * 1) #f0d8ff) drop-shadow(0 0 calc(var(--u) * 2) #b77dff); }
+@keyframes wing-in { from { opacity: 0; clip-path: polygon(100% 70%, 100% 70%, 100% 70%, 100% 70%, 100% 70%, 100% 70%, 100% 70%, 100% 70%, 100% 70%, 100% 70%, 100% 70%, 100% 70%); } to { opacity: 1; } }
+/* 相手の枠は上下反転しているので、翼も下向きに */
+body.big-leaders .leader.opp .lo-slot.ready::before, body.big-leaders .leader.opp .lo-slot.ready::after { top: auto; bottom: 2%; }
+body.big-leaders .leader.opp .lo-slot.ready::before { transform: scaleY(-1); }
+body.big-leaders .leader.opp .lo-slot.ready::after { transform: scale(-1, -1); }
+
+/* ===== 進化・超進化したカードを分かりやすく ===== */
+/* 進化：黄緑と金の光る縁 */
+.field .card.evolved:not(.super-evolved) {
+    box-shadow: 0 0 0 calc(var(--u) * 0.35) #e8ff9a, 0 0 0 calc(var(--u) * 0.7) rgba(140, 220, 90, 0.85), 0 0 calc(var(--u) * 2.4) rgba(170, 255, 120, 0.75);
+}
+/* 超進化：燃えるようなオレンジの縁（左の画像のように） */
+.card.super-evolved {
+    box-shadow: 0 0 0 calc(var(--u) * 0.35) #fff1a8, 0 0 0 calc(var(--u) * 0.8) #ff9a1f, 0 0 calc(var(--u) * 2.5) calc(var(--u) * 0.6) rgba(255, 120, 20, 0.95), 0 0 calc(var(--u) * 5) rgba(255, 70, 0, 0.6);
+    animation: super-flame 1.4s ease-in-out infinite;
+}
+.card.super-evolved::before {
+    content: ""; position: absolute; inset: calc(var(--u) * -1.2); border-radius: calc(var(--u) * 1.8); z-index: -1; pointer-events: none;
+    background: conic-gradient(from 0deg, #ff5a00, #ffd24a, #ff7a00, #ffef9a, #ff5a00, #ffb000, #ff5a00);
+    filter: blur(calc(var(--u) * 0.8)); opacity: 0.85;
+    animation: flame-spin 3s linear infinite;
+}
+.card.super-evolved::after { background: radial-gradient(circle, #fff6c8, #ffae2b 55%, #b03a00); color: #4a1200; border-color: #fff1a8; }
+@keyframes super-flame {
+    0%, 100% { box-shadow: 0 0 0 calc(var(--u) * 0.35) #fff1a8, 0 0 0 calc(var(--u) * 0.8) #ff9a1f, 0 0 calc(var(--u) * 2.5) calc(var(--u) * 0.6) rgba(255, 120, 20, 0.95), 0 0 calc(var(--u) * 5) rgba(255, 70, 0, 0.6); }
+    50% { box-shadow: 0 0 0 calc(var(--u) * 0.35) #ffffff, 0 0 0 calc(var(--u) * 0.9) #ffb83a, 0 0 calc(var(--u) * 3.4) calc(var(--u) * 1) rgba(255, 150, 30, 1), 0 0 calc(var(--u) * 6.5) rgba(255, 90, 0, 0.7); }
+}
+@keyframes flame-spin { to { filter: blur(calc(var(--u) * 0.8)) hue-rotate(25deg); transform: rotate(0.001deg); } }
