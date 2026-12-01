@@ -263,6 +263,22 @@ function renderLeader(player, side) {
     portrait.style.setProperty("--art", `radial-gradient(circle at 50% 35%, hsl(${st.hue} ${st.sat}% 30%), hsl(${st.hue} ${st.sat}% 8%) 70%)`);
     // リーダースキンの画像（無ければ紋章の文字）。毎回作り直すとちらつくので、変わった時だけ
     const skin = player.leaderSkin || "";
+    // 飾り枠があるときは、枠の内側いっぱいに立ち絵（胸から上）を出す
+    const art = el.querySelector(".lo-art");
+    if (art && art.dataset.skin !== skin + "|" + cls) {
+        art.dataset.skin = skin + "|" + cls;
+        art.style.setProperty("--art", `radial-gradient(circle at 50% 35%, hsl(${st.hue} ${st.sat}% 30%), hsl(${st.hue} ${st.sat}% 8%) 75%)`);
+        art.innerHTML = `<span class="lo-sigil">${esc(player.portrait || st.sigil)}</span>`;
+        if (skin) {
+            const im = document.createElement("img");
+            im.alt = "";
+            im.draggable = false;
+            im.onload = () => art.classList.add("has-art");
+            im.onerror = () => im.remove();
+            im.src = `img/leaders/${skin}.webp`;
+            art.appendChild(im);
+        }
+    }
     if (portrait.dataset.skin !== skin || !portrait.dataset.ready) {
         portrait.dataset.skin = skin;
         portrait.dataset.ready = "1";
@@ -1924,7 +1940,8 @@ function setupLeaderOrnaments() {
         };
         img.onerror = () => box.remove();
         img.src = "img/ui/leader_frame.webp";
-        box.innerHTML = `<div class="lo-slot lo-pp"></div><div class="lo-slot lo-ep"></div>`;
+        // 枠の内側いっぱいにリーダーの絵を出す（lo-art）。枠の穴の形で切り抜く
+        box.innerHTML = `<div class="lo-art"></div><div class="lo-slot lo-pp"></div><div class="lo-slot lo-ep"></div>`;
         box.prepend(img);
         leader.prepend(box);
     });
