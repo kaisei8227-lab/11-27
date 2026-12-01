@@ -411,6 +411,27 @@
             .nav-item .icon { font-size: 18px; }
             .menu-drawer { width: min(420px, 90vw); padding: 12px; gap: 10px; }
         }
+
+        /* ===== ランクマッチのひし形（紋章を大きく、ランク名とタイトルを下に） ===== */
+        .rank-match-emblem { width: 360px; height: 340px; }
+        .emblem-shape { width: 240px; height: 240px; }
+        .rank-badge-icon { margin: -70px 0 -18px; line-height: 0; filter: drop-shadow(0 0 18px rgba(120,200,255,.6)); }
+        .rank-name-big { font-family: 'Times New Roman', serif; font-size: 30px; font-weight: 900; line-height: 1.1;
+            background: linear-gradient(180deg, #e9fff4, #8fe3c0 55%, #3fb888); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,.8)); }
+        .rank-title { font-family: 'Shippori Mincho', 'Yu Mincho', serif; font-size: 34px; letter-spacing: 3px; line-height: 1.15;
+            background: linear-gradient(180deg, #ffffff, #e6ecff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-shadow: none; filter: drop-shadow(0 0 8px rgba(110,170,255,.9)) drop-shadow(0 2px 2px rgba(0,0,0,.8)); }
+        .rank-mp { font-size: 12px; color: #cfe4ff; margin-top: 2px; letter-spacing: 1px; text-shadow: 0 1px 2px #000; }
+        @media (max-height: 500px) {
+            .rank-match-emblem { width: 200px; height: 190px; }
+            .emblem-shape { width: 128px; height: 128px; }
+            .rank-badge-icon { margin: -38px 0 -10px; }
+            .rank-name-big { font-size: 16px; }
+            .rank-title { font-size: 18px; letter-spacing: 1px; }
+            .rank-mp { font-size: 9px; margin-top: 0; }
+            .main-content { bottom: 66px; }
+        }
     </style>
 </head>
 <body>
@@ -476,8 +497,9 @@
                 <div class="emblem-shape"></div>
                 <div class="emblem-content">
                     <div class="rank-badge-icon">🏆</div>
+                    <div class="rank-name-big" id="rank-name-text">Beginner 0</div>
                     <div class="rank-title">ランクマッチ</div>
-                    <div class="rank-subtitle"><span id="rank-name-text">Beginner 0</span> (MP <span id="mp-text">0</span>)</div>
+                    <div class="rank-mp" title="MP">MP <span id="mp-text">0</span></div>
                     <div class="rank-subtitle" id="active-deck-text" style="font-size:12px;color:#f1e6cf;margin-top:6px"></div>
                 </div>
             </div>
@@ -701,7 +723,7 @@
 
                 document.getElementById('rank-name-text').innerText = rankInfo.name;
                 // ランクの紋章（画像が無ければトロフィー）
-                document.querySelector('.rank-badge-icon').innerHTML = rankIconHtml(rankInfo.name, window.innerHeight <= 500 ? 72 : 128, '🏆');
+                document.querySelector('.rank-badge-icon').innerHTML = rankIconHtml(rankInfo.name, window.innerHeight <= 500 ? 120 : 230, '🏆');
                 document.getElementById('mp-text').innerText = userMp;
 
                 renderMissions(user);
@@ -759,7 +781,7 @@
                 const d = decks[parseInt(localStorage.getItem('activeDeckIndex') || '0', 10)];
                 const total = d ? (d.cards || []).reduce((s, c) => s + (Number(c.count) || 0), 0) : 0;
                 if (!d || total !== 40) return '使用中のデッキ：なし（デッキ編成で40枚のデッキを作ってください）';
-                return `使用中のデッキ：${d.name}${d.cls ? `（${d.cls}）` : ''}`;
+                return ''; // デッキがあるときは表示しない（紋章を大きく見せるため）
             } catch (e) {
                 return '';
             }
