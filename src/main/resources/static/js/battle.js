@@ -423,9 +423,15 @@ function renderHand() {
     box.appendChild(probe);
     const cardW = probe.offsetWidth || box.clientWidth / 6.2;
     probe.remove();
-    const spacing = Math.min(cardW * 0.82, (box.clientWidth - cardW) / Math.max(n - 1, 1));
+    // 両端のカードは扇形に傾くぶん外にはみ出すので、その分の余白をとる
+    const spacing = Math.min(cardW * 0.82, (box.clientWidth - cardW * 1.45) / Math.max(n - 1, 1));
+    // 前回の表示から新しく増えたカード（ドロー）は、右端に山札の方からすべり込ませる
+    const prev = UI.handSeen || new Set();
+    const fresh = UI.handSeen ? hand.filter((c) => !prev.has(c.uid)).map((c) => c.uid) : [];
+    UI.handSeen = new Set(hand.map((c) => c.uid));
     hand.forEach((card, i) => {
         const el = cardEl(card, "hand");
+        if (fresh.includes(card.uid)) { el.classList.add("drawn"); el.style.animationDelay = `${fresh.indexOf(card.uid) * 0.12}s`; }
         const off = i - (n - 1) / 2;
         el.style.setProperty("--x", `${off * spacing}px`);
         el.style.setProperty("--y", `${off * off * 2}px`);

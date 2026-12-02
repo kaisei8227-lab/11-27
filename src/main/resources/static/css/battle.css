@@ -1810,3 +1810,10 @@ body.big-leaders .leader.opp.framed .leader-ornament .leader-hp { top: calc(100%
 .evo-cutin.normal.out .ec-band, .evo-cutin.normal.enemy.out .ec-band { opacity: 0; transform: scale(1); transition: opacity 0.35s; }
 .evo-cutin.normal .ec-band::after { background: none; box-shadow: inset 0 0 120px rgba(255, 190, 80, 0.7); }
 @supports (height: 100dvh) { .evo-cutin .ec-band { max-height: 100dvh; } }
+
+/* ドローしたカード：右（山札側）からすべり込んで、手札の右端に入る */
+.hand .card.drawn { animation: hand-draw 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes hand-draw {
+    from { opacity: 0; transform: translateX(calc(-50% + var(--x, 0px) + var(--hw) * 2.2)) translateY(calc(var(--y, 0px) - var(--hw) * 0.6)) rotate(18deg) scale(1.1); }
+    to { opacity: 1; transform: translateX(calc(-50% + var(--x, 0px))) translateY(var(--y, 0px)) rotate(var(--r, 0deg)); }
+}
