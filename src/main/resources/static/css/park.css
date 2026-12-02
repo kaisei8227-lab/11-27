@@ -60,3 +60,21 @@
 .err { color: #ff8a9a; font-size: 13px; }
 .hidden { display: none !important; }
 @media (max-width: 900px) { .park-main { grid-template-columns: 1fr; } .side { max-height: none; } }
+
+/* 広場の背景：パークの絵（ゆっくり動く） */
+.plaza { background: #0b0d1e url("../img/bg/park.webp") center / cover no-repeat; }
+.plaza .moon, .plaza .cathedral, .plaza .fountain { display: none; }
+
+/* ===== パークを開いたときの導入 ===== */
+.park-intro { position: fixed; inset: 0; z-index: 500; overflow: hidden; cursor: pointer; background: #050816; transition: opacity 0.7s; }
+.park-intro.out { opacity: 0; pointer-events: none; }
+.park-intro .pi-bg { position: absolute; inset: -3%; background: url("../img/bg/park.webp") center / cover no-repeat; animation: pi-zoom 3.5s ease-out both; }
+.park-intro::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 8, 22, 0.15), transparent 40%, rgba(5, 8, 22, 0.55)); pointer-events: none; }
+@keyframes pi-zoom { from { transform: scale(1.12); filter: brightness(0.3); } 30% { filter: brightness(1.05); } to { transform: scale(1); filter: brightness(1); } }
+.park-intro .pi-title { position: absolute; left: 0; right: 0; bottom: 16%; z-index: 1; text-align: center;
+    font-family: var(--title); font-size: min(6vw, 10vh); letter-spacing: 0.15em; color: #fff;
+    text-shadow: 0 0 18px rgba(120, 170, 255, 0.9), 0 0 40px rgba(80, 120, 255, 0.6), 0 3px 4px #000; animation: pi-title 1.2s ease-out both 0.6s; }
+.park-intro .pi-title small { display: block; font-size: 0.32em; letter-spacing: 0.5em; color: #dfe8ff; margin-bottom: 0.3em; }
+@keyframes pi-title { from { opacity: 0; transform: translateY(20px); letter-spacing: 0.4em; } to { opacity: 1; transform: none; } }
+.park-intro .pi-tap { position: absolute; left: 0; right: 0; bottom: 6%; z-index: 1; text-align: center; color: rgba(240, 245, 255, 0.75); font-size: min(1.6vw, 2.8vh); letter-spacing: 0.3em; text-shadow: 0 1px 3px #000; animation: pi-blink 1.6s ease-in-out infinite 1.5s; opacity: 0; }
+@keyframes pi-blink { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.9; } }

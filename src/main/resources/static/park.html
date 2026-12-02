@@ -11,6 +11,12 @@
     <link rel="stylesheet" href="css/park.css">
 </head>
 <body class="gd-page park-page">
+    <!-- パークを開いたときの導入（広場の絵を全画面で見せてから中へ。タップで飛ばせる） -->
+    <div id="park-intro" class="park-intro" onclick="closeParkIntro()">
+        <div class="pi-bg"></div>
+        <div class="pi-title"><small>WELCOME TO</small>GOTHIC PARK</div>
+        <div class="pi-tap">タップで入る</div>
+    </div>
     <header class="gd-header">
         <button class="gd-btn" onclick="location.href='home.html'">‹ ホームへ戻る</button>
         <div class="gd-title">GOTHIC PARK</div>
@@ -57,5 +63,14 @@
     <script src="js/missions.js"></script>
     <script src="js/park.js"></script>
     <script src="js/ui-icons.js"></script>
+    <script>
+        function closeParkIntro() {
+            const el = document.getElementById("park-intro");
+            if (!el || el.classList.contains("out")) return;
+            el.classList.add("out");
+            setTimeout(() => el.remove(), 700);
+        }
+        setTimeout(closeParkIntro, 3500);
+    </script>
 </body>
 </html>
