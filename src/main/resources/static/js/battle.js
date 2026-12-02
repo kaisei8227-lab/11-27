@@ -263,6 +263,7 @@ function renderLeader(player, side) {
     portrait.style.setProperty("--art", `radial-gradient(circle at 50% 35%, hsl(${st.hue} ${st.sat}% 30%), hsl(${st.hue} ${st.sat}% 8%) 70%)`);
     // リーダースキンの画像（無ければ紋章の文字）。毎回作り直すとちらつくので、変わった時だけ
     const skin = player.leaderSkin || "";
+    setLeaderFrame(el, cls);
     // 飾り枠があるときは、枠の内側いっぱいに立ち絵（胸から上）を出す
     const art = el.querySelector(".lo-art");
     if (art && art.dataset.skin !== skin + "|" + cls) {
@@ -2018,6 +2019,28 @@ function startRank(opts = {}) {
 // ===================================================================
 // 初期化
 // ===================================================================
+// 枠の穴の形（絵を切り抜く形）。クラス専用の枠なら専用の形を使う
+function setFrameMask(box, key) {
+    const art = box && box.querySelector(".lo-art");
+    if (!art) return;
+    const url = `url("img/ui/leader_frame${key ? "_" + key : ""}_mask.png")`;
+    art.style.webkitMaskImage = url;
+    art.style.maskImage = url;
+}
+
+// クラス専用のリーダー枠 img/ui/leader_frame_{クラス}.webp（無ければ共通の枠）
+function setLeaderFrame(leaderEl, cls) {
+    const box = leaderEl && leaderEl.querySelector(".leader-ornament");
+    const img = box && box.querySelector(":scope > img");
+    if (!img) return;
+    const key = (typeof CLASS_ART_FILES !== "undefined" && CLASS_ART_FILES[cls]) || "";
+    if (img.dataset.want === key) return;
+    img.dataset.want = key;
+    img.dataset.cls = key;
+    img.src = key ? `img/ui/leader_frame_${key}.webp` : "img/ui/leader_frame.webp";
+    setFrameMask(box, key);
+}
+
 // リーダーのまわりの飾り枠（img/ui/leader_frame.webp）。金の丸=PP、紫の丸=進化ポイント、盾=体力
 function setupLeaderOrnaments() {
     document.querySelectorAll(".leader").forEach((leader) => {
@@ -2027,11 +2050,16 @@ function setupLeaderOrnaments() {
         img.alt = "";
         img.draggable = false;
         img.onload = () => {
+            if (leader.classList.contains("framed")) return;
             leader.classList.add("framed");
             document.body.classList.add("big-leaders");
             box.appendChild(leader.querySelector(".leader-hp")); // 体力を盾の上へ
         };
-        img.onerror = () => box.remove();
+        img.onerror = () => {
+            // クラス専用の枠が無ければ共通の枠に戻す。共通の枠も無ければ枠なし
+            if (img.dataset.cls) { img.dataset.cls = ""; img.src = "img/ui/leader_frame.webp"; setFrameMask(box, ""); return; }
+            if (!leader.classList.contains("framed")) box.remove();
+        };
         img.src = "img/ui/leader_frame.webp";
         // 枠の内側いっぱいにリーダーの絵を出す（lo-art）。枠の穴の形で切り抜く
         box.innerHTML = `<div class="lo-art"></div><div class="lo-slot lo-pp"></div><div class="lo-slot lo-ep"></div>`;
