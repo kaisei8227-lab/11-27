@@ -972,6 +972,18 @@ function attackTargetAt(p, attacker) {
     return null;
 }
 
+function cancelDrag() {
+    const drag = UI.drag;
+    if (!drag) return;
+    UI.drag = null;
+    $("arrow-path").setAttribute("d", "");
+    $("my-field").classList.remove("drop-ok");
+    document.querySelectorAll(".target-hover").forEach((x) => x.classList.remove("target-hover"));
+    if (drag.ghost) drag.ghost.remove();
+    drag.el.classList.remove("dragging");
+    render();
+}
+
 function onPointerUp(e) {
     const drag = UI.drag;
     if (!drag) return;
@@ -2205,6 +2217,10 @@ document.addEventListener("DOMContentLoaded", () => {
     board.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
+    // iPhone の Safari などで、指の動きがスクロールとして扱われると pointerup が来ずに pointercancel になる。
+    // そのとき掴んでいたカードが「ドラッグ中（非表示）」のまま残り、手札が消えたようになっていたので、元に戻す
+    window.addEventListener("pointercancel", cancelDrag);
+    window.addEventListener("blur", cancelDrag);
     board.addEventListener("click", onClick);
     board.addEventListener("pointerover", onPointerOver);
     board.addEventListener("pointerout", onPointerOut);

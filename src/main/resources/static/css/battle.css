@@ -1795,3 +1795,8 @@ body.big-leaders .leader.opp.framed .leader-ornament .leader-hp { top: calc(100%
 @media (max-height: 500px) {
     .hand { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--u) * 5); }
 }
+
+/* スマホ：盤面の上で指を動かしてもスクロール・拡大・長押しメニューにしない（カードのドラッグを優先） */
+#board, #board .card, #drag-layer { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* ログやモーダルなど、中をスクロールする所は縦スクロールだけ許す */
+#board #log-panel, #board #log-panel *, #board .modal-box, #board .modal-box *, #board #detail, #board #detail * { touch-action: pan-y; }
