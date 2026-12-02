@@ -360,6 +360,7 @@ body.big-leaders .field.mine { top: 50.8%; }
     width: 72%; height: 81%;
     object-fit: cover;
     object-position: center 0%;
+    max-width: none;
 }
 .lo-sigil { font-size: calc(var(--u) * 7); color: rgba(243, 217, 138, 0.35); }
 .lo-art.has-art .lo-sigil { display: none; }

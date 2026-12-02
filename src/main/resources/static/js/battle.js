@@ -270,16 +270,22 @@ function renderLeader(player, side) {
         art.dataset.skin = skin + "|" + cls;
         art.style.setProperty("--art", `radial-gradient(circle at 50% 35%, hsl(${st.hue} ${st.sat}% 30%), hsl(${st.hue} ${st.sat}% 8%) 75%)`);
         art.innerHTML = `<span class="lo-sigil">${esc(player.portrait || st.sigil)}</span>`;
+        // 立ち絵の透けた部分には、クラスの代表画像を暗めに敷く（単色のグラデーションだと浮いて見えるため）
+        const ck = typeof CLASS_ART_FILES !== "undefined" && CLASS_ART_FILES[cls];
+        const cv = ck && typeof ART_MANIFEST !== "undefined" && ART_MANIFEST.classes && ART_MANIFEST.classes[ck];
+        if (skin && cv) art.style.setProperty("--art", `linear-gradient(rgba(6, 4, 12, 0.55), rgba(6, 4, 12, 0.7)), url("img/classes/${ck}${cv}") center 30% / cover`);
         if (skin) {
             const im = document.createElement("img");
             im.alt = "";
             im.draggable = false;
-            im.onload = () => art.classList.add("has-art");
+            im.dataset.skin = skin;
+            im.onload = () => { art.classList.add("has-art"); placeLeaderArt(el); };
             im.onerror = () => im.remove();
             im.src = `img/leaders/${skin}.webp`;
             art.appendChild(im);
         }
     }
+    placeLeaderArt(el);
     if (portrait.dataset.skin !== skin || !portrait.dataset.ready) {
         portrait.dataset.skin = skin;
         portrait.dataset.ready = "1";
@@ -2036,15 +2042,51 @@ function setFrameMask(box, key) {
 
 // クラス専用の枠ごとの丸（金＝EP、右＝SEP）と盾の位置（%）
 const LEADER_FRAME_SLOTS = {
-    "": { pp: [25.1, 14.2], ep: [74.8, 14.2], sh: [87.8, 31.2] },
-    monster: { pp: [24.8, 16.4], ep: [75.2, 16.4], sh: [87.8, 33.0] },
-    ghost: { pp: [21.2, 24.1], ep: [76.0, 24.1], sh: [88.1, 40.4] },
-    witch: { pp: [21.7, 24.5], ep: [76.3, 24.5], sh: [88.2, 42.4] },
-    puppet: { pp: [22.5, 23.7], ep: [77.6, 23.7], sh: [88.8, 41.5] },
-    hunter: { pp: [23.3, 23.2], ep: [76.2, 23.2], sh: [87.5, 41.7] },
-    pirate: { pp: [23.4, 23.8], ep: [78.2, 23.8], sh: [90.0, 41.0] },
+    "": { pp: [25.1, 14.2], ep: [74.8, 14.2], sh: [87.8, 31.2], hole: [15.8, 10.4, 68.3, 77.6] },
+    monster: { pp: [24.8, 16.4], ep: [75.2, 16.4], sh: [87.8, 33.0], hole: [16.8, 11.9, 66.1, 72.6] },
+    ghost: { pp: [21.2, 24.1], ep: [76.0, 24.1], sh: [88.1, 40.4], hole: [11.5, 19.3, 79.0, 61.9] },
+    witch: { pp: [21.7, 24.5], ep: [76.3, 24.5], sh: [88.2, 42.4], hole: [10.7, 18.7, 78.1, 61.7] },
+    puppet: { pp: [22.5, 23.7], ep: [77.6, 23.7], sh: [88.8, 41.5], hole: [17.8, 8.5, 67.9, 69.4] },
+    hunter: { pp: [23.3, 23.2], ep: [76.2, 23.2], sh: [87.5, 41.7], hole: [12.8, 17.2, 71.7, 58.3] },
+    pirate: { pp: [23.4, 23.8], ep: [78.2, 23.8], sh: [90.0, 41.0], hole: [16.8, 20.0, 68.3, 61.1] },
 };
+// 立ち絵の顔の位置（画像の幅・高さに対する割合）と、穴に対する絵の大きさ（穴の幅の何倍か）
+const LEADER_FACE = {
+    leader_noble: { fx: 0.50, fy: 0.24, zoom: 1.25 },
+    leader_monster: { fx: 0.48, fy: 0.23, zoom: 1.25 },
+    leader_ghost: { fx: 0.44, fy: 0.22, zoom: 1.35 },
+    leader_witch: { fx: 0.43, fy: 0.22, zoom: 1.35 },
+    leader_puppet: { fx: 0.53, fy: 0.19, zoom: 1.4 },
+    leader_hunter: { fx: 0.51, fy: 0.21, zoom: 1.5 },
+    leader_pirate: { fx: 0.53, fy: 0.19, zoom: 1.45 },
+};
+// 枠の穴の中で、顔が穴の真ん中より少し上に来るように立ち絵を置く。
+// 自分の枠は左右、相手の枠は上下に反転しているので、その分も計算で戻す
+function placeLeaderArt(leaderEl) {
+    const box = leaderEl && leaderEl.querySelector(".leader-ornament");
+    const im = box && box.querySelector(".lo-art img");
+    if (!im || !im.naturalWidth) return;
+    const slot = LEADER_FRAME_SLOTS[box.dataset.frameKey || ""] || LEADER_FRAME_SLOTS[""];
+    const [hx, hy, hw, hh] = slot.hole;
+    const face = LEADER_FACE[im.dataset.skin] || { fx: 0.5, fy: 0.12, zoom: 1.25 };
+    const big = document.body.classList.contains("big-leaders");
+    const mx = big && leaderEl.classList.contains("mine");
+    const my = big && leaderEl.classList.contains("opp");
+    const fx = mx ? 1 - face.fx : face.fx;
+    const fy = my ? 1 - face.fy : face.fy;
+    const ty = my ? 0.54 : 0.46;
+    const w = hw * face.zoom; // 枠の幅に対する %
+    const h = (w * im.naturalHeight / im.naturalWidth) / 0.75; // 枠は 4:3 なので高さの % に直す
+    let left = hx + hw / 2 - fx * w;
+    let top = hy + hh * ty - fy * h;
+    left = Math.min(hx, Math.max(hx + hw - w, left)); // 穴に隙間ができないように
+    top = Math.min(hy, Math.max(hy + hh - h, top));
+    Object.assign(im.style, { left: left + "%", top: top + "%", width: w + "%", height: h + "%" });
+}
 function setFrameSlots(box, key) {
+    box.dataset.frameKey = key || "";
+    const leaderEl = box.closest(".leader");
+    if (leaderEl) placeLeaderArt(leaderEl);
     const s = LEADER_FRAME_SLOTS[key] || LEADER_FRAME_SLOTS[""];
     box.style.setProperty("--pp-x", s.pp[0] + "%");
     box.style.setProperty("--pp-y", s.pp[1] + "%");
@@ -2079,6 +2121,7 @@ function setupLeaderOrnaments() {
             if (leader.classList.contains("framed")) return;
             leader.classList.add("framed");
             document.body.classList.add("big-leaders");
+            document.querySelectorAll(".leader").forEach(placeLeaderArt);
             box.appendChild(leader.querySelector(".leader-hp")); // 体力を盾の上へ
         };
         img.onerror = () => {
