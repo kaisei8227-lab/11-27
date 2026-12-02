@@ -4,500 +4,586 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gothic Duel - プロフィール</title>
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
-
+    <link rel="stylesheet" href="css/card.css">
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        /* シャドバのプロフィール画面の配置（左：エンブレム・名前・称号／右：ランク・グループ・クラス別勝利数） */
+        :root { --u: min(1vw, 1.78vh); --gold: #c9a050; --gold-hi: #f3d98a; }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; height: 100%; }
         body {
-            font-family: 'EB Garamond', serif;
-            background: #080d1a;
-            color: #e0d8e8;
-            min-height: 100vh;
-            overflow-x: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
+            overflow: hidden; display: flex; flex-direction: column; color: #efe6cf; font-family: "EB Garamond", "Shippori Mincho", serif;
+            background: linear-gradient(rgba(8, 5, 14, 0.45), rgba(8, 5, 14, 0.75)), url("img/bg/home.webp") center / cover no-repeat fixed, #0b0812;
         }
+        button { font-family: inherit; }
 
-        /* ヘッダー */
-        header {
-            display: flex; align-items: center; padding: 12px 25px;
-            background: rgba(15, 10, 23, 0.9); border-bottom: 1px solid rgba(201, 160, 80, 0.3);
-            position: sticky; top: 0; z-index: 50;
+        /* 上の帯 */
+        .pf-top { display: flex; align-items: center; gap: calc(var(--u) * 2); padding: calc(var(--u) * 1.6) calc(var(--u) * 6) 0; flex: none; }
+        .pf-back {
+            display: flex; align-items: center; gap: calc(var(--u) * 1.2); cursor: pointer; border: 0; min-width: calc(var(--u) * 42);
+            padding: calc(var(--u) * 0.6) calc(var(--u) * 4) calc(var(--u) * 0.6) calc(var(--u) * 1.2);
+            background: linear-gradient(90deg, rgba(30, 22, 46, 0.95) 60%, transparent); clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%);
+            border-top: 1px solid rgba(243, 217, 138, 0.35); border-bottom: 1px solid rgba(243, 217, 138, 0.35);
+            color: #f1e6cf; font-family: "Shippori Mincho", serif; font-size: calc(var(--u) * 2.6); letter-spacing: 0.12em; text-align: left;
         }
-        .btn-back {
-            background: rgba(45, 27, 78, 0.6); border: 1px solid #c9a050; color: #c9a050;
-            padding: 6px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s;
-            font-size: 13px;
-        }
-        .btn-back:hover { background: #2b1a3a; color: #fff; }
+        .pf-back .arw { color: var(--gold-hi); font-size: calc(var(--u) * 3.2); line-height: 1; font-family: serif; }
+        .spacer { flex: 1; }
+        .coin { display: flex; align-items: center; gap: calc(var(--u) * 1.5); min-width: calc(var(--u) * 20); justify-content: space-between;
+            padding: calc(var(--u) * 0.6) calc(var(--u) * 2); background: linear-gradient(90deg, transparent, rgba(20, 14, 30, 0.9) 15%, rgba(20, 14, 30, 0.9) 85%, transparent);
+            border-top: 1px solid rgba(201, 160, 80, 0.4); border-bottom: 1px solid rgba(201, 160, 80, 0.4); font-size: calc(var(--u) * 2.4); font-family: var(--title); }
+        .gear { width: calc(var(--u) * 4.4); height: calc(var(--u) * 4.4); border-radius: 50%; border: 2px solid var(--gold); background: #1c1530; color: var(--gold-hi);
+            font-size: calc(var(--u) * 2.2); cursor: pointer; display: grid; place-items: center; }
 
-        /* メインコンテナ */
-        .profile-container {
-            flex: 1; margin: 20px 30px; display: grid; grid-template-columns: 280px 1fr; gap: 20px;
+        /* 本体 */
+        .pf-main { flex: 1; min-height: 0; display: grid; grid-template-columns: calc(var(--u) * 52) 1fr; align-items: center; padding: calc(var(--u) * 1.5) calc(var(--u) * 10) calc(var(--u) * 3); }
+        .pf-card {
+            position: relative; height: 100%; max-height: calc(var(--u) * 62); padding: calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 2.4); display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.8);
+            border: 2px solid var(--gold); background: linear-gradient(180deg, rgba(28, 20, 42, 0.96), rgba(12, 9, 20, 0.96));
+            box-shadow: 0 0 0 1px #000, 0 0 30px rgba(201, 160, 80, 0.2), 0 20px 50px rgba(0, 0, 0, 0.7); z-index: 2;
         }
+        .pf-card::before { content: ""; position: absolute; inset: calc(var(--u) * 0.6); border: 1px solid rgba(201, 160, 80, 0.25); pointer-events: none; }
+        .emb-wrap { position: relative; }
+        .emb { width: calc(var(--u) * 18); height: calc(var(--u) * 18); border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+            background: radial-gradient(circle, #3b2a5a, #0b0b18 75%); box-shadow: 0 0 0 3px var(--gold-hi), 0 0 24px rgba(243, 217, 138, 0.45); }
+        .emb img { width: 118%; height: 118%; object-fit: cover; }
+        .emb svg { width: 100%; height: 100%; }
+        .wrench { position: absolute; width: calc(var(--u) * 5); height: calc(var(--u) * 5); border: 2px solid var(--gold); background: linear-gradient(180deg, #2b2140, #140f22);
+            color: var(--gold-hi); font-size: calc(var(--u) * 2.4); cursor: pointer; display: grid; place-items: center; }
+        .emb-wrap .wrench { right: calc(var(--u) * -5); bottom: 0; }
+        .name-row { width: 100%; display: flex; align-items: center; gap: calc(var(--u) * 1); padding-left: calc(var(--u) * 5);
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06) 20%, rgba(255, 255, 255, 0.06) 80%, transparent); }
+        .name-row .nm { flex: 1; text-align: center; font-family: "Shippori Mincho", serif; font-size: calc(var(--u) * 2.6); letter-spacing: 0.1em; padding: calc(var(--u) * 0.8) 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pen { width: calc(var(--u) * 4.2); height: calc(var(--u) * 4.2); border-radius: 50%; border: 2px solid var(--gold); background: #1c1530; color: var(--gold-hi); cursor: pointer; font-size: calc(var(--u) * 1.8); flex: none; }
+        .title-row { position: relative; display: flex; align-items: center; gap: calc(var(--u) * 1.4); }
+        /* 称号のプレート（名前から色を決める） */
+        .plate {
+            --p1: #5a2a7a; --p2: #1a0f2a; --pc: #f3d98a;
+            position: relative; min-width: calc(var(--u) * 30); padding: calc(var(--u) * 1.2) calc(var(--u) * 4); text-align: center;
+            font-family: "Shippori Mincho", serif; font-weight: 800; font-size: calc(var(--u) * 2.3); letter-spacing: 0.2em; color: #fff;
+            text-shadow: 0 0 8px var(--pc), 0 2px 2px #000;
+            background: linear-gradient(180deg, var(--p1), var(--p2)); border: 2px solid var(--pc);
+            clip-path: polygon(6% 0, 94% 0, 100% 50%, 94% 100%, 6% 100%, 0 50%);
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.7);
+        }
+        .plate::before, .plate::after { content: "◆"; position: absolute; top: 50%; transform: translateY(-50%); color: var(--pc); font-size: calc(var(--u) * 1.4); }
+        .plate::before { left: 8%; } .plate::after { right: 8%; }
+        .pf-btns { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1.6); width: 100%; }
+        .sv-btn {
+            cursor: pointer; font-family: "Shippori Mincho", serif; font-weight: 700; letter-spacing: 0.12em; white-space: nowrap;
+            padding: calc(var(--u) * 0.9) calc(var(--u) * 2); font-size: calc(var(--u) * 1.8); color: #f1e6cf;
+            border: 2px solid var(--gold); background: linear-gradient(180deg, #2b2140, #140f22);
+            clip-path: polygon(calc(var(--u) * 0.8) 0, calc(100% - var(--u) * 0.8) 0, 100% 50%, calc(100% - var(--u) * 0.8) 100%, calc(var(--u) * 0.8) 100%, 0 50%);
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+        }
+        .sv-btn:hover { filter: brightness(1.25); }
+        .sv-btn.primary { color: #1b1206; border-color: var(--gold-hi); background: linear-gradient(180deg, #f6dc8f, #c08a2c); }
+        .sv-btn.danger { border-color: #b94a5c; color: #ffc9d1; background: linear-gradient(180deg, #4a1822, #220a10); }
+        .sv-btn:disabled { opacity: 0.45; cursor: default; filter: none; }
+        .hr { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, rgba(201, 160, 80, 0.5), transparent); }
+        .uid { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 1); padding: calc(var(--u) * 1) calc(var(--u) * 1.6);
+            background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(201, 160, 80, 0.25); font-size: calc(var(--u) * 1.6); cursor: pointer; }
+        .uid .v { color: #cfc4b2; letter-spacing: 0.1em; }
 
-        /* 左パネル */
-        .profile-left-box {
-            background: rgba(18, 12, 28, 0.9); border: 1px solid rgba(201, 160, 80, 0.4); border-radius: 10px;
-            padding: 20px; text-align: center; display: flex; flex-direction: column; align-items: center;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.6);
-        }
-        .prof-avatar {
-            width: 100px; height: 100px; border-radius: 50%; border: 3px solid #c9a050;
-            background: #1a1028; font-size: 50px; display: flex; justify-content: center; align-items: center;
-            margin-bottom: 12px; box-shadow: 0 0 15px rgba(201, 160, 80, 0.4); overflow: hidden;
-        }
+        /* 右側 */
+        .pf-info { height: calc(100% - var(--u) * 4); max-height: calc(var(--u) * 58); display: grid; grid-template-columns: 1fr 1fr; gap: 0 calc(var(--u) * 3);
+            padding: calc(var(--u) * 2.4) calc(var(--u) * 3) calc(var(--u) * 2.4) calc(var(--u) * 4);
+            background: linear-gradient(90deg, rgba(14, 10, 22, 0.92), rgba(18, 13, 28, 0.82)); border-top: 1px solid rgba(201, 160, 80, 0.4); border-bottom: 1px solid rgba(201, 160, 80, 0.4); }
+        .col { display: flex; flex-direction: column; gap: calc(var(--u) * 1.4); min-width: 0; }
+        .sec { display: flex; align-items: center; gap: calc(var(--u) * 1); padding-bottom: calc(var(--u) * 0.6); border-bottom: 1px solid rgba(201, 160, 80, 0.45);
+            font-family: "Shippori Mincho", serif; font-size: calc(var(--u) * 2); letter-spacing: 0.15em; color: #f1e6cf; }
+        .sec::before { content: "◆"; color: var(--gold-hi); font-size: calc(var(--u) * 1.3); }
+        .sec .i { margin-left: auto; width: calc(var(--u) * 3.4); height: calc(var(--u) * 3.4); border-radius: 50%; border: 2px solid var(--gold); background: #1c1530;
+            color: var(--gold-hi); font-family: serif; font-style: italic; font-weight: bold; font-size: calc(var(--u) * 1.8); cursor: pointer; }
+        .rank-box { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: calc(var(--u) * 2.2); }
+        .rank-emb { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 0.4); }
+        .rank-name { font-family: "Times New Roman", serif; font-weight: 900; font-size: calc(var(--u) * 2.9); color: #fff0b8; text-shadow: 0 2px 0 #6b4a10, 0 0 14px rgba(255, 220, 120, 0.6); white-space: nowrap; }
+        .kv { display: flex; justify-content: space-between; font-family: "Times New Roman", serif; font-size: calc(var(--u) * 2.2); }
+        .kv.small { font-size: calc(var(--u) * 1.8); color: #d8ccb0; }
+        .bar { height: calc(var(--u) * 1.2); background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(201, 160, 80, 0.5); margin: calc(var(--u) * 0.6) 0; }
+        .bar i { display: block; height: 100%; background: linear-gradient(90deg, #6fb8ff, #c7e7ff); box-shadow: 0 0 8px #6fb8ff; }
+        .stat-box { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1); }
+        .stat { background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(201, 160, 80, 0.2); padding: calc(var(--u) * 0.8) calc(var(--u) * 1.2); }
+        .stat small { display: block; font-size: calc(var(--u) * 1.3); color: #a99cbd; letter-spacing: 0.08em; }
+        .stat b { font-family: "Times New Roman", serif; font-size: calc(var(--u) * 2.4); color: #fff4d6; }
+        .group-box { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: calc(var(--u) * 1.6); }
+        .group-box .gname { font-family: "Shippori Mincho", serif; font-weight: 800; font-size: calc(var(--u) * 2.4); letter-spacing: 0.15em; }
+        .group-box .gsub { font-size: calc(var(--u) * 1.4); color: #cfc4b2; margin-top: calc(var(--u) * 0.3); }
+        .bars { display: flex; justify-content: space-between; gap: calc(var(--u) * 0.6); align-items: flex-end; flex: 1; min-height: 0; }
+        .bc { flex: 1; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 0.6); height: 100%; }
+        .bc .tube { flex: 1; width: calc(var(--u) * 2.6); min-height: calc(var(--u) * 6); background: rgba(40, 36, 50, 0.9); border: 1px solid rgba(0, 0, 0, 0.6); display: flex; align-items: flex-end; }
+        .bc .tube i { display: block; width: 100%; background: var(--c); box-shadow: 0 0 8px var(--c); transition: height 0.6s ease-out; }
+        .bc .cv-emblem { font-size: calc(var(--u) * 3); }
+        .bc .n { font-family: "Times New Roman", serif; font-size: calc(var(--u) * 1.9); }
+        .wins-row { display: flex; align-items: center; gap: calc(var(--u) * 2); }
+        .wins-row small { font-size: calc(var(--u) * 1.7); color: #cfc4b2; letter-spacing: 0.1em; }
+        .wins-row b { font-family: "Times New Roman", serif; font-size: calc(var(--u) * 3.4); flex: 1; text-align: center; }
 
-        /* プレイヤー名表示＆編集領域 */
-        .name-container {
-            display: flex; align-items: center; justify-content: center; gap: 8px;
-            margin-bottom: 12px; width: 100%;
-        }
-        .prof-name {
-            font-size: 18px; font-weight: bold; color: #f1e6cf;
-            font-family: 'Cinzel Decorative', serif;
-            max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-        }
-        .btn-edit-name {
-            background: rgba(201, 160, 80, 0.2); border: 1px solid #c9a050; color: #c9a050;
-            width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
-            display: flex; justify-content: center; align-items: center; font-size: 12px;
-            transition: all 0.2s; flex-shrink: 0;
-        }
-        .btn-edit-name:hover { background: #c9a050; color: #080d19; transform: scale(1.1); }
+        /* モーダル */
+        .sv-modal { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(3px); }
+        .sv-modal.open { display: flex; }
+        .sv-box { position: relative; width: min(94vw, calc(var(--u) * 120)); max-height: 94vh; overflow: auto; border: 2px solid var(--gold);
+            background: linear-gradient(180deg, rgba(24, 18, 38, 0.98), rgba(10, 8, 18, 0.98)); box-shadow: 0 0 0 1px #000, 0 0 40px rgba(201, 160, 80, 0.3); }
+        .sv-title { text-align: center; padding: calc(var(--u) * 1.3); font-family: "Shippori Mincho", serif; font-size: calc(var(--u) * 2.5); letter-spacing: 0.18em;
+            background: linear-gradient(90deg, transparent, rgba(201, 160, 80, 0.18), transparent); border-bottom: 1px solid rgba(201, 160, 80, 0.35); }
+        .sv-x { position: absolute; top: calc(var(--u) * 0.8); right: calc(var(--u) * 1.6); cursor: pointer; font-size: calc(var(--u) * 3.2); color: #f6ecd6; background: none; border: 0; line-height: 1; }
+        .sv-body { padding: calc(var(--u) * 2.4) calc(var(--u) * 3); }
+        .sv-foot { display: flex; gap: calc(var(--u) * 2); justify-content: center; padding: 0 calc(var(--u) * 3) calc(var(--u) * 2.4); }
+        .sv-foot .sv-btn { min-width: calc(var(--u) * 24); }
+        .sv-lead { text-align: center; font-size: calc(var(--u) * 1.8); margin: 0 0 calc(var(--u) * 1.6); }
+        .sv-field { width: 100%; padding: calc(var(--u) * 1); font-size: calc(var(--u) * 1.8); border: 1px solid var(--gold); background: #0b0812; color: #f1e6cf; margin-bottom: calc(var(--u) * 1); }
+        .sv-msg { min-height: 1.4em; font-size: calc(var(--u) * 1.5); color: #ff9aa9; text-align: center; }
+        /* 選ぶ画面：左にプレビュー、右に一覧＋ページ送り */
+        .pick { display: grid; grid-template-columns: calc(var(--u) * 34) 1fr; gap: calc(var(--u) * 2.4); align-items: center; }
+        .pick-prev { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.6); }
+        .pick-prev .emb { width: calc(var(--u) * 24); height: calc(var(--u) * 24); }
+        .pick-prev .cap { font-family: "Shippori Mincho", serif; font-size: calc(var(--u) * 2); padding: calc(var(--u) * 0.6) calc(var(--u) * 3);
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent); text-align: center; }
+        .pick-list { position: relative; padding: calc(var(--u) * 2) calc(var(--u) * 5) calc(var(--u) * 1); background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(201, 160, 80, 0.25); }
+        .pick-grid { display: grid; gap: calc(var(--u) * 2); justify-items: center; min-height: calc(var(--u) * 32); align-content: center; }
+        .pick-grid.emblems { grid-template-columns: repeat(5, 1fr); }
+        .pick-grid.titles { grid-template-columns: repeat(2, 1fr); }
+        .pick-item { cursor: pointer; transition: transform 0.12s; }
+        .pick-item:hover { transform: translateY(-3px); }
+        .pick-item.emb { width: calc(var(--u) * 12); height: calc(var(--u) * 12); }
+        .pick-item.on { outline: 3px solid #6fdcff; outline-offset: 3px; box-shadow: 0 0 20px rgba(111, 220, 255, 0.7); }
+        .pick-item.plate { min-width: 0; width: 100%; font-size: calc(var(--u) * 1.9); }
+        .arrow { position: absolute; top: 45%; transform: translateY(-50%); border: 0; background: none; cursor: pointer; font-size: calc(var(--u) * 5.5); color: var(--gold-hi); font-family: serif; text-shadow: 0 0 10px #000; }
+        .arrow.l { left: calc(var(--u) * 0.6); } .arrow.r { right: calc(var(--u) * 0.6); }
+        .arrow:disabled { opacity: 0.2; cursor: default; }
+        .page-no { text-align: center; margin-top: calc(var(--u) * 1); font-family: var(--title); color: #e6dccb; font-size: calc(var(--u) * 1.7); letter-spacing: 0.1em; }
+        .page-no::before, .page-no::after { content: "──"; color: rgba(201, 160, 80, 0.5); margin: 0 calc(var(--u) * 1); }
+        .custom-row { display: flex; gap: calc(var(--u) * 1); margin-top: calc(var(--u) * 1.4); }
+        .custom-row .sv-field { margin: 0; }
+        /* スキン変更：7クラスの縦長パネル */
+        .skins { display: grid; grid-template-columns: repeat(7, 1fr); gap: calc(var(--u) * 1.2); }
+        .skin { position: relative; aspect-ratio: 1 / 2.9; overflow: hidden; border: 2px solid rgba(201, 160, 80, 0.55); background: var(--sk-bg); }
+        .skin img.st { position: absolute; left: 50%; top: 0; height: 100%; transform: translateX(-50%); object-fit: cover; object-position: center top; }
+        .skin .shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.92) 85%); }
+        .skin .ft { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 1.6); display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1); }
+        .skin .ft .cv-emblem { font-size: calc(var(--u) * 4.4); }
+        .skin .ft .nm { font-family: "Shippori Mincho", serif; font-size: calc(var(--u) * 1.35); text-align: center; padding: 0 4%; text-shadow: 0 1px 3px #000; min-height: 2.6em; }
+        .skin .ft .sv-btn { font-size: calc(var(--u) * 1.6); padding: calc(var(--u) * 0.6) calc(var(--u) * 2.4); }
+        .skin-pick { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 2); justify-content: center; }
+        .skin-pick .opt { width: calc(var(--u) * 20); cursor: pointer; text-align: center; }
+        .skin-pick .opt .im { aspect-ratio: 3 / 4; overflow: hidden; border: 2px solid rgba(201, 160, 80, 0.5); background: #140f22; }
+        .skin-pick .opt .im img { width: 100%; height: 100%; object-fit: cover; object-position: center 10%; }
+        .skin-pick .opt.on .im { border-color: #6fdcff; box-shadow: 0 0 18px rgba(111, 220, 255, 0.7); }
+        .skin-pick .opt.lock { opacity: 0.45; cursor: default; }
+        .skin-pick .opt .nm { margin-top: calc(var(--u) * 0.6); font-size: calc(var(--u) * 1.5); }
+        .rank-list { display: grid; grid-template-columns: repeat(8, 1fr); gap: calc(var(--u) * 1); text-align: center; }
+        .rank-list .t { padding: calc(var(--u) * 1) 0; border: 1px solid rgba(201, 160, 80, 0.2); background: rgba(0, 0, 0, 0.3); }
+        .rank-list .t.on { border-color: var(--gold-hi); box-shadow: 0 0 14px rgba(243, 217, 138, 0.5); }
+        .rank-list .t div { font-size: calc(var(--u) * 1.4); margin-top: calc(var(--u) * 0.4); }
+        .rank-list .t small { display: block; font-size: calc(var(--u) * 1.1); color: #a99cbd; }
+        .recent { display: flex; gap: calc(var(--u) * 0.8); justify-content: center; margin: calc(var(--u) * 1.6) 0; }
+        .recent span { width: calc(var(--u) * 4.4); height: calc(var(--u) * 4.4); display: grid; place-items: center; font-family: var(--title); font-size: calc(var(--u) * 1.6); border: 1px solid rgba(201, 160, 80, 0.4); }
+        .recent .w { background: rgba(60, 140, 255, 0.35); } .recent .l { background: rgba(255, 70, 100, 0.25); } .recent .e { opacity: 0.3; }
+        .toast { position: fixed; left: 50%; bottom: calc(var(--u) * 4); transform: translateX(-50%); padding: calc(var(--u) * 1) calc(var(--u) * 2.4);
+            background: rgba(10, 8, 20, 0.95); border: 1px solid var(--gold); color: #ffe6a8; z-index: 300; display: none; font-size: calc(var(--u) * 1.6); }
 
-        .title-badge {
-            background: linear-gradient(135deg, #4a1d6d, #230d35); border: 1px solid #c9a050;
-            color: #ffd700; padding: 6px 20px; border-radius: 20px; font-size: 12px; font-weight: bold;
-            margin-bottom: 8px;
+        /* スマホの横画面 */
+        @media (max-height: 500px) {
+            :root { --u: min(1vw, 2.05vh); }
+            .pf-main { padding: calc(var(--u) * 1) calc(var(--u) * 4) calc(var(--u) * 1.5); grid-template-columns: calc(var(--u) * 46) 1fr; }
+            .pf-top { padding-top: calc(var(--u) * 0.8); }
+            .pf-card { gap: calc(var(--u) * 1.2); padding: calc(var(--u) * 2); }
+            .emb { width: calc(var(--u) * 14); height: calc(var(--u) * 14); }
         }
-        
-        /* 称号変更ボタン */
-        .btn-change-title {
-            background: rgba(201, 160, 80, 0.15); border: 1px solid #c9a050; color: #ffd700;
-            padding: 4px 12px; border-radius: 4px; font-size: 11px; font-weight: bold;
-            cursor: pointer; transition: all 0.2s; margin-bottom: 15px;
-        }
-        .btn-change-title:hover { background: #c9a050; color: #080d19; transform: scale(1.05); }
-
-        /* 右パネル */
-        .profile-right-box {
-            background: rgba(18, 12, 28, 0.9); border: 1px solid rgba(201, 160, 80, 0.4); border-radius: 10px;
-            padding: 20px; display: flex; flex-direction: column; gap: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.6);
-        }
-        .info-card {
-            background: rgba(12, 8, 18, 0.7); border: 1px solid rgba(201, 160, 80, 0.2);
-            border-radius: 8px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
-        }
-        .rank-title-display { font-family: 'Cinzel Decorative', serif; font-size: 20px; color: #ffd700; font-weight: bold; }
-        
-        /* 7クラス別勝利数グラフ */
-        .class-wins-section {
-            background: rgba(12, 8, 18, 0.7); border: 1px solid rgba(201, 160, 80, 0.2);
-            border-radius: 8px; padding: 14px 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between;
-        }
-        .chart-bars {
-            display: flex; justify-content: space-around; align-items: flex-end; height: 110px; padding: 0 5px; border-bottom: 1px solid rgba(255,255,255,0.1);
-        }
-        .bar-col { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; width: 36px; color: #d0c4de; }
-        .bar-fill { width: 14px; border-radius: 3px 3px 0 0; transition: height 0.4s ease-out; }
-        .bar-num { font-size: 10px; color: #c9a050; font-weight: bold; }
-
-        /* モーダル共通スタイル */
-        .modal-overlay, .title-modal-overlay {
-            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(6px);
-            display: none; justify-content: center; align-items: center; z-index: 100;
-        }
-        .edit-modal, .title-modal-box {
-            background: rgba(18, 12, 28, 0.95); border: 2px solid #c9a050; border-radius: 12px;
-            padding: 24px; width: 340px; text-align: center; box-shadow: 0 0 25px rgba(201, 160, 80, 0.4);
-            display: flex; flex-direction: column; gap: 12px;
-        }
-        .edit-input {
-            width: 100%; padding: 10px; margin: 10px 0; background: #080d19; border: 1px solid #4a3e56;
-            border-radius: 6px; color: #fff; font-size: 14px; text-align: center; outline: none;
-        }
-        .edit-input:focus { border-color: #c9a050; }
-
-        /* 称号リストコンテナ */
-        .title-list-container {
-            display: flex; flex-direction: column; gap: 6px;
-            max-height: 150px; overflow-y: auto; padding: 4px; text-align: left;
-        }
-        .title-item {
-            background: rgba(25, 18, 38, 0.9); border: 1px solid #4a3e56; border-radius: 6px;
-            padding: 10px; color: #f1e6cf; font-size: 13px; font-weight: bold; cursor: pointer; transition: all 0.2s;
-        }
-        .title-item:hover { border-color: #c9a050; background: rgba(45, 30, 68, 0.9); }
-        .title-item.selected {
-            border-color: #ffd700; background: linear-gradient(135deg, #3a2552, #1a102b);
-            color: #ffd700; box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
-        }
-
-        footer {
-            display: flex; justify-content: space-around; align-items: center;
-            background: rgba(12, 8, 18, 0.95); border-top: 1px solid rgba(201, 160, 80, 0.3); padding: 10px 0;
-        }
-        .nav-item { color: #a792ba; font-size: 13px; text-decoration: none; font-weight: bold; cursor: pointer; }
-        .nav-item:hover { color: #ffd700; }
-
-        @media screen and (max-width: 768px) and (min-height: 501px) {
+            /* 大きさの調整 */
+        .pf-main { grid-template-columns: calc(var(--u) * 38) 1fr; padding: calc(var(--u) * 1.5) calc(var(--u) * 5) calc(var(--u) * 2); }
+        .pf-card { gap: calc(var(--u) * 1.3); padding: calc(var(--u) * 2.4) calc(var(--u) * 2.4) calc(var(--u) * 2); max-height: none; height: auto; }
+        .pf-card .emb { width: calc(var(--u) * 14); height: calc(var(--u) * 14); }
+        .wrench { width: calc(var(--u) * 4); height: calc(var(--u) * 4); font-size: calc(var(--u) * 1.9); }
+        .emb-wrap .wrench { right: calc(var(--u) * -4.5); }
+        .name-row .nm { font-size: calc(var(--u) * 2.2); }
+        .pf-card .plate { min-width: calc(var(--u) * 24); font-size: calc(var(--u) * 1.9); padding: calc(var(--u) * 1) calc(var(--u) * 3); }
+        .pf-btns .sv-btn { font-size: calc(var(--u) * 1.55); padding: calc(var(--u) * 0.8) calc(var(--u) * 1); }
+        .pf-info { height: auto; max-height: none; min-height: calc(var(--u) * 44); padding: calc(var(--u) * 2) calc(var(--u) * 2.4) calc(var(--u) * 2) calc(var(--u) * 3); gap: 0 calc(var(--u) * 2.4); }
+        .sec { white-space: nowrap; font-size: calc(var(--u) * 1.8); }
+        .stat small { white-space: nowrap; }
+        .kv span:last-child { white-space: nowrap; }
+        .group-box .gname, .group-box .gsub { white-space: nowrap; }
+        .group-box .sv-btn { font-size: calc(var(--u) * 1.45); padding: calc(var(--u) * 0.7) calc(var(--u) * 1.4); }
+        .wins-row .sv-btn { font-size: calc(var(--u) * 1.6); }
+        .bars { min-height: calc(var(--u) * 12); }
+        .bc .tube { min-height: calc(var(--u) * 4); }
+        .pf-info { min-height: 0; }
+        .pf-info { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+        .rank-box { grid-template-columns: auto minmax(0, 1fr); gap: calc(var(--u) * 1.4); }
+        .group-box { grid-template-columns: auto minmax(0, 1fr); }
+        .group-box .sv-btn { grid-column: 2; justify-self: start; }
+        .wins-row small { white-space: nowrap; }
+        .kv { gap: calc(var(--u) * 1); }
+        .pick { grid-template-columns: calc(var(--u) * 28) minmax(0, 1fr); }
+        .pick-prev .emb { width: calc(var(--u) * 18); height: calc(var(--u) * 18); }
+        .pick-grid { min-height: calc(var(--u) * 24); }
+        .pick-grid.emblems { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        .pick-item.emb { width: min(calc(var(--u) * 10), 100%); height: auto; aspect-ratio: 1; }
+        .pick-item.plate { font-size: calc(var(--u) * 1.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: calc(var(--u) * 1.1) calc(var(--u) * 3); letter-spacing: 0.1em; }
+        .pick-prev .plate { min-width: 0; width: 100%; white-space: nowrap; font-size: calc(var(--u) * 1.8); }
+        .sv-body { padding: calc(var(--u) * 1.8) calc(var(--u) * 2.4); }
+        @media (max-height: 500px) {
+            :root { --u: min(1vw, 1.72vh); }
             body { overflow-y: auto; }
-            header { padding: 10px 15px; }
-            .profile-container { grid-template-columns: 1fr; margin: 12px 15px; gap: 12px; }
-            .profile-left-box, .profile-right-box { padding: 15px; }
-            .chart-bars { height: 90px; }
-            .bar-col { width: 28px; font-size: 10px; }
-            .bar-fill { width: 10px; }
-        }
-        /* スマホの横画面：2列のまま小さく、はみ出す分はスクロール */
-        @media screen and (max-height: 500px) {
-            body { overflow-y: auto; height: auto; min-height: 100vh; }
-            header { padding: 6px 12px; }
-            .profile-container { grid-template-columns: 190px 1fr; margin: 6px 12px; gap: 10px; }
-            .profile-left-box, .profile-right-box { padding: 10px; gap: 8px; }
-            .prof-avatar, .prof-avatar svg { width: 70px !important; height: 70px !important; }
-            .chart-bars { height: 70px; }
+            .pf-card .emb { width: calc(var(--u) * 12); height: calc(var(--u) * 12); }
+            .pf-main { padding-top: calc(var(--u) * 0.8); padding-bottom: calc(var(--u) * 1); }
         }
     </style>
 </head>
 <body>
+    <div class="pf-top">
+        <button class="pf-back" onclick="location.href='home.html'"><span class="arw">‹</span>プロフィール</button>
+        <div class="spacer"></div>
+        <div class="coin"><span>🪙</span><span id="coin">0</span></div>
+        <button class="gear" id="btn-gear" title="アカウント設定">⚙</button>
+    </div>
 
-    <header>
-        <button class="btn-back" onclick="location.href='home.html'">❮ ホームへ戻る</button>
-    </header>
-
-    <div class="profile-container">
-        <!-- 左カラム -->
-        <div class="profile-left-box">
-            <div class="prof-avatar">🧙‍♂️</div>
-            
-            <div class="name-container">
-                <div class="prof-name" id="prof-username">プレイヤー</div>
-                <button class="btn-edit-name" onclick="openNameModal()" title="名前を変更">✏️</button>
+    <div class="pf-main">
+        <!-- 左：エンブレム・名前・称号 -->
+        <div class="pf-card">
+            <div class="emb-wrap">
+                <div class="emb" id="emb"></div>
+                <button class="wrench" id="btn-emblem" title="エンブレム変更">🔧</button>
             </div>
-
-            <div class="title-badge" id="prof-current-title">称号なし</div>
-            <button class="btn-change-title" onclick="openTitleModal()">称号を変更</button>
-
-            <button class="btn-back" style="width: 100%; margin-top: auto;" onclick="location.href='shop.html'">👗 着せ替え</button>
-            <button class="btn-back" style="width: 100%; margin-top: 8px;" onclick="openPassModal()">🔑 パスワード変更</button>
-            <button class="btn-back" style="width: 100%; margin-top: 8px; border-color:#9b2c2c; color:#feb2b2;" onclick="logout()">ログアウト</button>
+            <div class="name-row"><span class="nm" id="name">プレイヤー</span><button class="pen" id="btn-name" title="名前を変更">✎</button></div>
+            <div class="title-row"><div class="plate" id="title-plate">称号なし</div><button class="wrench" style="position:static" id="btn-title" title="称号変更">🔧</button></div>
+            <div class="pf-btns">
+                <button class="sv-btn" id="btn-skin">スキン変更</button>
+                <button class="sv-btn" onclick="location.href='catalog.html'">📖 コレクション</button>
+            </div>
+            <div class="hr"></div>
+            <div class="uid" id="uid"><span>ユーザーID</span><span class="v" id="uid-v">タップで表示</span><span>⧉</span></div>
         </div>
 
-        <!-- 右カラム -->
-        <div class="profile-right-box">
-            <!-- ランク情報 -->
-            <div class="info-card">
-                <div>
-                    <div style="font-size: 11px; color: #a792ba; margin-bottom: 2px;">ランクマッチ</div>
-                    <div class="rank-title-display" id="prof-rank-name">Beginner 0</div>
+        <!-- 右：ランク・グループ・クラス別勝利数 -->
+        <div class="pf-info">
+            <div class="col">
+                <div class="sec">ランク<button class="i" id="btn-rank-info">i</button></div>
+                <div class="rank-box">
+                    <div class="rank-emb"><span id="rank-icon"></span><span class="rank-name" id="rank-name">Beginner 0</span></div>
+                    <div>
+                        <div class="kv"><span>MP</span><span id="mp">0</span></div>
+                        <div class="bar"><i id="mp-bar" style="width:0"></i></div>
+                        <div class="kv small"><span></span><span>NEXT <span id="next">0</span></span></div>
+                    </div>
                 </div>
-                <div style="text-align: right;">
-                    <div style="font-size: 15px; color: #ffd700; font-weight: bold;" id="prof-mp-text">MP 0</div>
-                    <div style="font-size: 11px; color: #a792ba;" id="prof-next-mp">NEXT昇格まで あと 200 MP</div>
-                </div>
-            </div>
-
-            <!-- 所属グループ情報 -->
-            <div class="info-card" style="border-color: rgba(72, 187, 120, 0.3);">
-                <div>
-                    <div style="font-size: 11px; color: #a792ba; margin-bottom: 2px;">所属グループ</div>
-                    <div style="font-family: 'Cinzel Decorative', serif; font-size: 18px; font-weight: bold;" id="prof-group-name">🟢 エメラルド</div>
-                </div>
-                <div style="text-align: right;">
-                    <div style="font-size: 13px; color: #ffd700; font-weight: bold;" id="prof-group-bonus">勝利時 MP +100</div>
-                    <div style="font-size: 11px; color: #a792ba;" id="prof-win-streak">0 連勝中</div>
-                    <div style="font-size: 12px; color: #ffd36e; font-weight: bold;" id="prof-streak-count"></div>
+                <div class="sec">戦績</div>
+                <div class="stat-box">
+                    <div class="stat"><small>連勝</small><b id="streak">0</b></div>
+                    <div class="stat"><small>直近10戦の勝率</small><b id="recent-rate">0%</b></div>
                 </div>
             </div>
-
-            <!-- 7クラス別勝利数グラフ -->
-            <div class="class-wins-section">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <span style="font-size: 13px; color: #c9a050; font-weight: bold;">ランクマッチ：クラス別勝利数</span>
-                    <span style="font-size: 13px; color: #f1e6cf;">総勝利数: <strong id="total-wins" style="color:#ffd700;">0</strong></span>
+            <div class="col">
+                <div class="sec">グループ<button class="i" id="btn-group-info">i</button></div>
+                <div class="group-box">
+                    <span id="group-icon"></span>
+                    <div><div class="gname" id="group-name">エメラルド</div><div class="gsub" id="group-sub"></div></div>
+                    <button class="sv-btn" id="btn-group-rec">グループ戦績</button>
                 </div>
-
-                <div class="chart-bars">
-                    <div class="bar-col"><span class="bar-num" id="win-noble">0</span><div class="bar-fill" id="bar-noble" style="height: 0px; background: #ecc94b;"></div><span>貴族</span></div>
-                    <div class="bar-col"><span class="bar-num" id="win-monster">0</span><div class="bar-fill" id="bar-monster" style="height: 0px; background: #ed8936;"></div><span>怪物</span></div>
-                    <div class="bar-col"><span class="bar-num" id="win-ghost">0</span><div class="bar-fill" id="bar-ghost" style="height: 0px; background: #a0aec0;"></div><span>幽霊</span></div>
-                    <div class="bar-col"><span class="bar-num" id="win-witch">0</span><div class="bar-fill" id="bar-witch" style="height: 0px; background: #9f7aea;"></div><span>魔女</span></div>
-                    <div class="bar-col"><span class="bar-num" id="win-doll">0</span><div class="bar-fill" id="bar-doll" style="height: 0px; background: #f687b3;"></div><span>人形</span></div>
-                    <div class="bar-col"><span class="bar-num" id="win-hunter">0</span><div class="bar-fill" id="bar-hunter" style="height: 0px; background: #48bb78;"></div><span>狩人</span></div>
-                    <div class="bar-col"><span class="bar-num" id="win-pirate">0</span><div class="bar-fill" id="bar-pirate" style="height: 0px; background: #319795;"></div><span>海賊</span></div>
-                </div>
+                <div class="sec">クラス別勝利数<small style="margin-left:auto;font-size:calc(var(--u)*1.3);color:#a99cbd;letter-spacing:0">ランクマッチ</small></div>
+                <div class="bars" id="bars"></div>
+                <div class="wins-row"><small>勝利数</small><b id="total">0</b><button class="sv-btn" onclick="location.href='ranking.html'">ランキング</button></div>
             </div>
         </div>
     </div>
 
-    <!-- 名前変更モーダル -->
-    <div id="name-modal" class="modal-overlay">
-        <div class="edit-modal">
-            <div style="color: #c9a050; font-weight: bold; font-size: 16px;">プレイヤー名の変更</div>
-            <input type="text" id="new-name-input" class="edit-input" maxlength="20" placeholder="新しい名前を入力">
-            <div style="display: flex; gap: 10px;">
-                <button class="btn-back" style="flex: 1;" onclick="closeNameModal()">キャンセル</button>
-                <button class="btn-back" style="flex: 1; background: #c9a050; color: #080d19;" onclick="saveName()">保存</button>
-            </div>
-        </div>
-    </div>
+    <div class="sv-modal" id="modal"><div class="sv-box" id="modal-box"></div></div>
+    <div class="toast" id="toast"></div>
 
-    <!-- パスワード変更モーダル -->
-    <div id="pass-modal" class="modal-overlay">
-        <div class="edit-modal">
-            <div style="color: #c9a050; font-weight: bold; font-size: 16px;">パスワードの変更</div>
-            <input type="password" id="pass-current" class="edit-input" maxlength="64" placeholder="今のパスワード" autocomplete="current-password">
-            <input type="password" id="pass-new" class="edit-input" maxlength="64" placeholder="新しいパスワード（4文字以上）" autocomplete="new-password">
-            <input type="password" id="pass-new2" class="edit-input" maxlength="64" placeholder="新しいパスワード（確認）" autocomplete="new-password">
-            <div id="pass-msg" style="font-size: 13px; min-height: 18px; color: #ff9aa9;"></div>
-            <div style="display: flex; gap: 10px;">
-                <button class="btn-back" style="flex: 1;" onclick="closePassModal()">キャンセル</button>
-                <button class="btn-back" id="pass-save" style="flex: 1; background: #c9a050; color: #080d19;" onclick="savePassword()">変更する</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 称号選択・追加モーダル -->
-    <div id="title-select-modal" class="title-modal-overlay" onclick="closeTitleModal()">
-        <div class="title-modal-box" onclick="event.stopPropagation()">
-            <div style="font-family: 'Cinzel Decorative', serif; font-size: 18px; color: #ffd700; font-weight: bold;">TITLE MANAGEMENT</div>
-            <div style="font-size: 11px; color: #a792ba;">称号の選択、または新しい称号の作成</div>
-
-            <!-- 称号追加用入力フィールド -->
-            <div style="display: flex; gap: 6px; margin-top: 4px;">
-                <input type="text" id="new-title-input" class="edit-input" style="margin: 0; font-size: 12px;" maxlength="15" placeholder="新しい称号を入力...">
-                <button class="btn-back" style="background: #c9a050; color: #080d19; white-space: nowrap; padding: 0 10px;" onclick="addNewTitle()">追加</button>
-            </div>
-
-            <div class="title-list-container" id="title-list-box">
-                <!-- 動的に解放済み称号リストが生成されます -->
-            </div>
-
-            <button class="btn-back" style="width: 100%; margin-top: 4px;" onclick="closeTitleModal()">閉じる</button>
-        </div>
-    </div>
-
-    <footer>
-        <a class="nav-item" href="home.html">🏠 ホームへ戻る</a>
-    </footer>
-
-    <!-- ランク・グループ判定スクリプト -->
     <script src="js/auth-check.js"></script>
     <script src="js/orientation.js"></script>
     <script src="js/rank_util.js"></script>
     <script src="js/sync.js"></script>
+    <script src="js/effects.js"></script>
     <script src="js/cosmetics.js"></script>
-
+    <script src="js/art-manifest.js"></script>
+    <script src="js/card-art.js"></script>
+    <script src="js/cards.js"></script>
+    <script src="js/card-view.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            loadUserData();
-        });
+        const $ = (id) => document.getElementById(id);
+        const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const CLASS_KEYS = [["貴族", "noble", "#d8344e"], ["怪物", "monster", "#e07a2c"], ["幽霊", "ghost", "#7fb7e8"], ["魔女", "witch", "#a06bff"],
+            ["人形", "doll", "#e0b05a"], ["狩人", "hunter", "#5fb0d8"], ["海賊", "pirate", "#3f7fe0"]];
 
-        function loadUserData() {
-            const storedUser = localStorage.getItem('user');
-            if (!storedUser) {
-                document.getElementById('prof-username').innerText = 'プレイヤー';
-                document.getElementById('prof-current-title').innerText = '称号なし';
-                return;
-            }
+        function toast(msg) {
+            const t = $("toast"); t.textContent = msg; t.style.display = "block";
+            clearTimeout(t._t); t._t = setTimeout(() => { t.style.display = "none"; }, 1800);
+        }
+        const user = () => Cosmetics.load();
+        const manifest = (k) => typeof ART_MANIFEST !== "undefined" && ART_MANIFEST.leaders && ART_MANIFEST.leaders[k];
 
-            try {
-                const user = JSON.parse(storedUser);
-                const userMp = user.mp || 0;
-                const winStreak = user.winStreak || 0;
+        // ---------- 称号プレートの色（名前から決める） ----------
+        const PLATE_COLORS = [["#7a1f3a", "#22060f", "#ff9ab4"], ["#4a2a7a", "#140a26", "#d8b4ff"], ["#1f4a7a", "#06142a", "#9fd4ff"],
+            ["#6b4a10", "#1f1404", "#f3d98a"], ["#1f5a3a", "#06190e", "#9fe8b6"], ["#5a5a6a", "#16161c", "#e6e6f0"]];
+        function plateStyle(name) {
+            let h = 0; for (const ch of String(name)) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+            const [a, b, c] = PLATE_COLORS[h % PLATE_COLORS.length];
+            return `--p1:${a};--p2:${b};--pc:${c}`;
+        }
+        function setPlate(el, name) { el.textContent = name || "称号なし"; el.setAttribute("style", plateStyle(name || "称号なし")); }
 
-                // 1. プレイヤー名 & 称号の反映
-                document.getElementById('prof-username').innerText = user.username || 'プレイヤー';
-                document.getElementById('prof-current-title').innerText = Cosmetics.titleName(Cosmetics.ensure(user)) || '称号なし';
-                document.querySelector('.prof-avatar').innerHTML = Cosmetics.avatarSvg(Cosmetics.equipped(user), 96);
+        // ---------- エンブレム（持っているリーダーのアイコンから選ぶ） ----------
+        function emblemList(u) {
+            return COSMETICS.filter((c) => c.kind === "leader" && Cosmetics.owns(u, c.id) && manifest(`${c.id}_icon`))
+                .map((c) => ({ id: c.id, name: c.name, src: `img/leaders/${c.id}_icon${manifest(`${c.id}_icon`)}` }));
+        }
+        function emblemHtml(id, u) {
+            const e = emblemList(u).find((x) => x.id === id);
+            return e ? `<img src="${e.src}" alt="">` : Cosmetics.avatarSvg(Cosmetics.equipped(u), 200);
+        }
+        function currentEmblem(u) { return u.cosmetics.emblem || (emblemList(u)[0] || {}).id || ""; }
 
-                // 2. ランク情報の動的計算
-                const rankInfo = typeof getRankInfo === 'function' ? getRankInfo(userMp) : { name: 'Beginner 0', nextMp: 200 };
-                document.getElementById('prof-rank-name').innerHTML = `${rankIconHtml(rankInfo.name, 44, '')} ${rankInfo.name}`;
-                document.getElementById('prof-mp-text').innerText = 'MP ' + userMp;
-                document.getElementById('prof-next-mp').innerText = 'NEXT あと ' + (rankInfo.nextMp || 200) + ' MP';
+        // ---------- 表示 ----------
+        function render() {
+            const u = user();
+            $("coin").textContent = u.coin || 0;
+            $("name").textContent = u.username || "プレイヤー";
+            $("emb").innerHTML = emblemHtml(currentEmblem(u), u);
+            setPlate($("title-plate"), Cosmetics.titleName(u));
+            // ランク
+            const mp = u.mp || 0;
+            const info = getRankInfo(mp);
+            const row = RANK_TABLE.find((r) => r.name === info.name) || RANK_TABLE[0];
+            $("rank-icon").innerHTML = rankIconHtml(info.name, Math.round(Math.min(innerWidth / 100, innerHeight / 56) * 9.5));
+            $("rank-name").textContent = info.name;
+            $("mp").textContent = mp;
+            $("next").textContent = info.nextMp;
+            const span = Math.max(1, row.maxMp + 1 - row.minMp);
+            $("mp-bar").style.width = `${Math.min(100, ((mp - row.minMp) / span) * 100)}%`;
+            // 戦績
+            const recent = (u.recentPvp || []).slice(-10);
+            $("streak").textContent = u.winStreak || 0;
+            $("recent-rate").textContent = `${recent.filter(Boolean).length * 10}%`;
+            // グループ
+            const g = getGroupInfo(u);
+            $("group-icon").innerHTML = groupIconHtml(g, Math.round(Math.min(innerWidth / 100, innerHeight / 56) * 7));
+            $("group-name").textContent = g.name;
+            $("group-name").style.color = g.color;
+            $("group-sub").textContent = `グループボーナス ×${(g.mult || 1).toFixed(1)}`;
+            // クラス別勝利数
+            const wins = u.classWins || {};
+            const max = Math.max(1, ...CLASS_KEYS.map(([, k]) => wins[k] || 0));
+            let total = 0;
+            $("bars").innerHTML = CLASS_KEYS.map(([cls, k, c]) => {
+                const n = wins[k] || 0; total += n;
+                return `<div class="bc" title="${cls}"><div class="tube"><i style="--c:${c};height:${n ? Math.max(4, (n / max) * 100) : 0}%"></i></div>
+                    ${CardView.emblem(cls)}<span class="n">${n}</span></div>`;
+            }).join("");
+            $("total").textContent = total;
+        }
 
-                // 3. グループ情報の動的計算
-                const groupInfo = typeof getGroupInfo === 'function' ? getGroupInfo(user) : { name: 'エメラルド', mpBonus: 100, icon: '🟢', color: '#48bb78' };
-                document.getElementById('prof-group-name').innerHTML = `${groupIconHtml(groupInfo, 28)} <span style="color:${groupInfo.color}">${groupInfo.name}</span>`;
-                document.getElementById('prof-group-bonus').innerText = `グループボーナス ×${(groupInfo.mult || 1).toFixed(1)}（勝利時 MP +${groupInfo.mpBonus}）`;
-                // 直近10試合（対人戦）の勝率と、次のグループに上がる条件
-                const recentWins = (user.recentPvp || []).filter(Boolean).length;
-                const nextGroup = typeof GROUP_TABLE !== 'undefined' ? GROUP_TABLE[GROUP_TABLE.indexOf(groupInfo) + 1] : null;
-                document.getElementById('prof-win-streak').innerText = nextGroup
-                    ? `直近10戦 ${recentWins}勝（${recentWins * 10}%）／${nextGroup.name}まで勝率${nextGroup.promoteRate * 100}%`
-                    : `直近10戦 ${recentWins}勝（${recentWins * 10}%）／最高グループ`;
+        // ---------- モーダル ----------
+        function openModal(title, body, buttons, onAction, width) {
+            const box = $("modal-box");
+            box.style.width = width || "";
+            box.innerHTML = `<div class="sv-title">${esc(title)}</div><button class="sv-x" data-a="__x">×</button>
+                <div class="sv-body">${body}</div>
+                ${buttons && buttons.length ? `<div class="sv-foot">${buttons.map(([a, l, k]) => `<button class="sv-btn ${k || ""}" data-a="${a}">${l}</button>`).join("")}</div>` : ""}`;
+            box.onclick = (e) => {
+                const el = e.target.closest("[data-a]");
+                if (!el || el.disabled) return;
+                if (el.dataset.a === "__x") return closeModal();
+                if (onAction) onAction(el.dataset.a, el);
+            };
+            $("modal").classList.add("open");
+            return box;
+        }
+        function closeModal() { $("modal").classList.remove("open"); }
+        $("modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
 
-                document.getElementById('prof-streak-count').innerText = winStreak >= 2 ? `🔥 ${winStreak}連勝中` : '';
-
-                // 4. 7クラス勝利数データの反映
-                const wins = user.classWins || { noble: 0, monster: 0, ghost: 0, witch: 0, doll: 0, hunter: 0, pirate: 0 };
-                const classes = ['noble', 'monster', 'ghost', 'witch', 'doll', 'hunter', 'pirate'];
-                let total = 0;
-                let maxWin = 1;
-
-                classes.forEach(c => {
-                    const count = wins[c] || 0;
-                    total += count;
-                    if (count > maxWin) maxWin = count;
+        // ページ送りつきの選択画面（エンブレム・称号で共通）
+        function openPicker({ title, items, per, gridClass, current, itemHtml, previewHtml, onDecide, extra }) {
+            let sel = current, page = Math.max(0, Math.floor(Math.max(0, items.findIndex((x) => x.id === current)) / per));
+            const pages = Math.max(1, Math.ceil(items.length / per));
+            const box = openModal(title, `<div class="pick"><div class="pick-prev" id="pk-prev"></div>
+                <div><div class="pick-list"><button class="arrow l" data-a="prev">‹</button><div class="pick-grid ${gridClass}" id="pk-grid"></div>
+                <button class="arrow r" data-a="next">›</button><div class="page-no" id="pk-page"></div></div>${extra || ""}</div></div>`,
+                [["cancel", "キャンセル"], ["ok", "決定", "primary"]], (a, el) => {
+                    if (a === "prev") { page--; draw(); }
+                    if (a === "next") { page++; draw(); }
+                    if (a === "pick") { sel = el.dataset.id; draw(); }
+                    if (a === "cancel") closeModal();
+                    if (a === "ok") { onDecide(sel); closeModal(); }
+                    if (extra && a.startsWith("x:")) extra.onAction && extra.onAction(a, { refresh: (list, s) => { items.splice(0, items.length, ...list); sel = s; draw(); } });
                 });
-
-                classes.forEach(c => {
-                    const count = wins[c] || 0;
-                    document.getElementById(`win-${c}`).innerText = count;
-                    const height = count === 0 ? 0 : Math.max(12, Math.min(85, Math.round((count / maxWin) * 85)));
-                    document.getElementById(`bar-${c}`).style.height = `${height}px`;
-                });
-
-                document.getElementById('total-wins').innerText = total;
-
-            } catch (e) {
-                console.error('UserData Load Error:', e);
+            function draw() {
+                page = Math.max(0, Math.min(pages - 1, page));
+                const part = items.slice(page * per, page * per + per);
+                box.querySelector("#pk-grid").innerHTML = part.map((it) => itemHtml(it, it.id === sel)).join("");
+                box.querySelector("#pk-page").textContent = `Page ${page + 1} / ${Math.max(1, Math.ceil(items.length / per))}`;
+                box.querySelector("[data-a=prev]").disabled = page === 0;
+                box.querySelector("[data-a=next]").disabled = page >= Math.ceil(items.length / per) - 1;
+                box.querySelector("#pk-prev").innerHTML = previewHtml(items.find((x) => x.id === sel));
             }
+            draw();
+            return box;
         }
 
-        // --- パスワード変更 ---
-        function openPassModal() {
-            ['pass-current', 'pass-new', 'pass-new2'].forEach((id) => { document.getElementById(id).value = ''; });
-            document.getElementById('pass-msg').textContent = '';
-            document.getElementById('pass-modal').style.display = 'flex';
-            document.getElementById('pass-current').focus();
+        // エンブレム変更
+        $("btn-emblem").onclick = () => {
+            const u = user();
+            const items = emblemList(u);
+            if (!items.length) return toast("エンブレムがまだありません");
+            openPicker({
+                title: "エンブレム変更", items, per: 10, gridClass: "emblems", current: currentEmblem(u),
+                itemHtml: (it, on) => `<div class="emb pick-item ${on ? "on" : ""}" data-a="pick" data-id="${it.id}" title="${esc(it.name)}"><img src="${it.src}" alt=""></div>`,
+                previewHtml: (it) => it ? `<div class="emb"><img src="${it.src}" alt=""></div><div class="cap">${esc(it.name)}</div>` : "",
+                onDecide: (id) => { const v = user(); v.cosmetics.emblem = id; Cosmetics.save(v); render(); toast("エンブレムを変更しました"); },
+            });
+        };
+
+        // 称号変更（自分で作る称号も追加できる）
+        $("btn-title").onclick = () => {
+            const u = user();
+            const items = Cosmetics.titles(u).map((t) => ({ id: t.id, name: t.name }));
+            const box = openPicker({
+                title: "称号変更", items, per: 6, gridClass: "titles", current: Cosmetics.equipped(u).title,
+                itemHtml: (it, on) => `<div class="plate pick-item ${on ? "on" : ""}" data-a="pick" data-id="${esc(it.id)}" style="${plateStyle(it.name)}">${esc(it.name)}</div>`,
+                previewHtml: (it) => it ? `<div class="plate" style="${plateStyle(it.name)}">${esc(it.name)}</div><div class="cap">${esc(it.name)}</div>` : "",
+                onDecide: (id) => { Cosmetics.equipTitle(id); render(); toast("称号を変更しました"); },
+                extra: `<div class="custom-row"><input class="sv-field" id="new-title" maxlength="15" placeholder="自分で称号を作る（15文字まで）"><button class="sv-btn" data-a="x:add">作成</button></div>`,
+            });
+            box.addEventListener("click", (e) => {
+                if (!e.target.closest("[data-a='x:add']")) return;
+                const v = $("new-title").value.trim();
+                if (!v) return toast("称号を入力してください");
+                const w = user();
+                w.unlockedTitles = w.unlockedTitles || [];
+                if (Cosmetics.titles(w).some((t) => t.name === v)) return toast("その称号はすでにあります");
+                w.unlockedTitles.push(v); Cosmetics.save(w);
+                Cosmetics.equipTitle(`custom:${v}`); render(); closeModal(); toast(`称号「${v}」を作成して設定しました`);
+            });
+        };
+
+        // スキン変更（7クラス）
+        function openSkins() {
+            const u = user();
+            const html = `<div class="skins">${CardView.CLASSES.map((cls) => {
+                const id = Cosmetics.leaderFor(cls, u);
+                const it = Cosmetics.get(id);
+                const v = id && manifest(id);
+                const st = CardView.style(cls);
+                return `<div class="skin" style="--sk-bg:linear-gradient(180deg, hsl(${st.hue} ${st.sat}% 26%), hsl(${st.hue} ${st.sat}% 6%))">
+                    ${v ? `<img class="st" src="img/leaders/${id}${v}" alt="">` : ""}<div class="shade"></div>
+                    <div class="ft">${CardView.emblem(cls)}<div class="nm">${esc(it ? it.name : cls)}</div><button class="sv-btn" data-a="cls:${cls}">変更</button></div></div>`;
+            }).join("")}</div>`;
+            openModal("リーダースキン変更", html, [["close", "閉じる"]], (a) => {
+                if (a === "close") closeModal();
+                if (a.startsWith("cls:")) openSkinPick(a.slice(4));
+            }, "min(96vw, calc(var(--u) * 130))");
         }
-        function closePassModal() { document.getElementById('pass-modal').style.display = 'none'; }
-        async function savePassword() {
-            const msg = document.getElementById('pass-msg');
-            const current = document.getElementById('pass-current').value;
-            const next = document.getElementById('pass-new').value;
-            const next2 = document.getElementById('pass-new2').value;
-            msg.style.color = '#ff9aa9';
-            if (!current || !next) return (msg.textContent = 'すべて入力してください');
-            if (next.length < 4) return (msg.textContent = '新しいパスワードは4文字以上にしてください');
-            if (next !== next2) return (msg.textContent = '確認用のパスワードが一致しません');
-            const user = JSON.parse(localStorage.getItem('user') || '{}');
-            const btn = document.getElementById('pass-save');
-            btn.disabled = true;
-            try {
-                const res = await fetch('/api/auth/password', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ userId: user.id, currentPassword: current, newPassword: next })
-                });
-                const data = await res.json().catch(() => ({}));
-                if (!res.ok) return (msg.textContent = data.message || '変更できませんでした');
-                msg.style.color = '#9ae6b4';
-                msg.textContent = data.message || 'パスワードを変更しました';
-                setTimeout(closePassModal, 1200);
-            } catch (e) {
-                msg.textContent = 'サーバーに接続できませんでした';
-            } finally {
-                btn.disabled = false;
-            }
-        }
-
-        // ログアウト: 進行をサーバーに保存してから、この端末のログイン情報を消す
-        async function logout() {
-            if (!confirm('ログアウトしますか？')) return;
-            if (window.GameSync) await GameSync.push(false);
-            localStorage.removeItem('user');
-            location.href = 'login.html';
-        }
-
-        // --- 名前変更モーダルのロジック ---
-        function openNameModal() {
-            const currentName = document.getElementById('prof-username').innerText;
-            document.getElementById('new-name-input').value = currentName;
-            document.getElementById('name-modal').style.display = 'flex';
-        }
-
-        function closeNameModal() {
-            document.getElementById('name-modal').style.display = 'none';
-        }
-
-        async function saveName() {
-            const inputVal = document.getElementById('new-name-input').value.trim();
-            if (!inputVal) return alert('名前を入力してください。');
-            if (inputVal.length > 20) return alert('名前は20文字以内で入力してください。');
-
-            let user = JSON.parse(localStorage.getItem('user') || '{}');
-            // ログイン名もサーバー側で変わる（同じ名前の人がいると変更できない）
-            if (user.id) {
-                try {
-                    const res = await fetch(`/api/users/${user.id}/name`, {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ username: inputVal })
-                    });
-                    const data = await res.json().catch(() => ({}));
-                    if (!res.ok) return alert(data.message || '名前を変更できませんでした。');
-                } catch (e) {
-                    return alert('サーバーに接続できませんでした。');
-                }
-            }
-            user = JSON.parse(localStorage.getItem('user') || '{}');
-            user.username = inputVal;
-            localStorage.setItem('user', JSON.stringify(user));
-
-            document.getElementById('prof-username').innerText = inputVal;
-            closeNameModal();
-        }
-
-        // --- 称号: 持っている称号アイテム（バトルパス・ショップ・2Pick など）＋自作の称号 ---
-        function openTitleModal() {
-            document.getElementById('new-title-input').value = '';
-            renderTitleList();
-            document.getElementById('title-select-modal').style.display = 'flex';
-        }
-
-        function renderTitleList() {
-            const user = Cosmetics.load();
-            const current = Cosmetics.equipped(user).title;
-            const listBox = document.getElementById('title-list-box');
-            listBox.innerHTML = '';
-            Cosmetics.titles(user).forEach((t) => {
-                const item = document.createElement('div');
-                item.className = `title-item ${t.id === current ? 'selected' : ''}`;
-                item.innerText = `👑 ${t.name}`;
-                item.onclick = () => selectNewTitle(t.id);
-                listBox.appendChild(item);
+        function openSkinPick(cls) {
+            const u = user();
+            const cur = Cosmetics.leaderFor(cls, u);
+            const list = COSMETICS.filter((c) => c.kind === "leader" && c.cls === cls);
+            const html = `<p class="sv-lead">${esc(cls)}のリーダーを選んでください</p><div class="skin-pick">${list.map((c) => {
+                const own = Cosmetics.owns(u, c.id), v = manifest(c.id);
+                return `<div class="opt ${c.id === cur ? "on" : ""} ${own ? "" : "lock"}" data-a="${own ? "set:" + c.id : "lock"}">
+                    <div class="im">${v ? `<img src="img/leaders/${c.id}${v}" alt="">` : ""}</div>
+                    <div class="nm">${esc(c.name)}${own ? "" : `<br><small>🔒 ショップ 🪙${c.price}</small>`}</div></div>`;
+            }).join("")}</div>`;
+            openModal("リーダースキン変更", html, [["back", "戻る"], ["shop", "ショップへ"]], (a) => {
+                if (a === "back") openSkins();
+                if (a === "shop") location.href = "shop.html";
+                if (a === "lock") toast("ショップで手に入ります");
+                if (a.startsWith("set:")) { Cosmetics.equip(a.slice(4)); toast("リーダーを変更しました"); openSkins(); }
             });
         }
+        $("btn-skin").onclick = openSkins;
 
-        function addNewTitle() {
-            const titleInput = document.getElementById('new-title-input');
-            const newTitle = titleInput.value.trim();
-            if (!newTitle) return alert('追加する称号を入力してください。');
-            if (newTitle.length > 20) return alert('称号は20文字以内で入力してください。');
+        // 名前変更
+        $("btn-name").onclick = () => {
+            openModal("名前の変更", `<input class="sv-field" id="new-name" maxlength="20" value="${esc(user().username || "")}"><div class="sv-msg" id="name-msg"></div>`,
+                [["close", "キャンセル"], ["ok", "変更する", "primary"]], async (a) => {
+                    if (a === "close") return closeModal();
+                    const v = $("new-name").value.trim(), msg = $("name-msg");
+                    if (!v) return (msg.textContent = "名前を入力してください");
+                    const u = JSON.parse(localStorage.getItem("user") || "{}");
+                    if (u.id) {
+                        try {
+                            const res = await fetch(`/api/users/${u.id}/name`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: v }) });
+                            const data = await res.json().catch(() => ({}));
+                            if (!res.ok) return (msg.textContent = data.message || "名前を変更できませんでした");
+                        } catch (e) { return (msg.textContent = "サーバーに接続できませんでした"); }
+                    }
+                    const w = JSON.parse(localStorage.getItem("user") || "{}");
+                    w.username = v; localStorage.setItem("user", JSON.stringify(w));
+                    closeModal(); render(); toast("名前を変更しました");
+                });
+            setTimeout(() => $("new-name").focus(), 50);
+        };
 
-            const user = Cosmetics.load();
-            user.unlockedTitles = user.unlockedTitles || [];
-            if (Cosmetics.titles(user).some((t) => t.name === newTitle)) return alert('その称号はすでに存在します。');
-            user.unlockedTitles.push(newTitle);
-            Cosmetics.save(user);
-            Cosmetics.equipTitle(`custom:${newTitle}`);
+        // ユーザーID：タップで表示、もう一度でコピー
+        $("uid").onclick = () => {
+            const id = String(user().id ?? "-");
+            const el = $("uid-v");
+            if (el.textContent !== id) { el.textContent = id; return; }
+            (navigator.clipboard ? navigator.clipboard.writeText(id) : Promise.reject()).then(() => toast("ユーザーIDをコピーしました"), () => {});
+        };
 
-            document.getElementById('prof-current-title').innerText = newTitle;
-            titleInput.value = '';
-            renderTitleList();
-            alert(`新しい称号「${newTitle}」を作成し、設定しました！`);
+        // ランク一覧
+        $("btn-rank-info").onclick = () => {
+            const cur = rankTierKey(getRankInfo(user().mp || 0).name);
+            const tiers = [["beginner", "Beginner"], ["d", "D"], ["c", "C"], ["b", "B"], ["a", "A"], ["aa", "AA"], ["master", "Master"], ["grandmaster", "Grand Master"]];
+            openModal("ランク一覧", `<div class="rank-list">${tiers.map(([k, n]) => {
+                const rows = RANK_TABLE.filter((r) => rankTierKey(r.name) === k);
+                return `<div class="t ${k === cur ? "on" : ""}">${rankIconHtml(rows[0].name, 64)}<div>${n}</div><small>${rows[0].minMp.toLocaleString()} MP〜</small></div>`;
+            }).join("")}</div>`, [["close", "閉じる"]], () => closeModal());
+        };
+        // グループの説明・戦績
+        function groupModal() {
+            const u = user(), g = getGroupInfo(u);
+            const recent = (u.recentPvp || []).slice(-10);
+            const cells = Array.from({ length: 10 }, (_, i) => { const r = recent[i]; return r === undefined ? `<span class="e">-</span>` : r ? `<span class="w">W</span>` : `<span class="l">L</span>`; }).join("");
+            const next = GROUP_TABLE[GROUP_TABLE.indexOf(g) + 1];
+            openModal("グループ", `<p class="sv-lead">${groupIconHtml(g, 60)}<br><b style="color:${g.color}">${esc(g.name)}</b>　グループボーナス ×${(g.mult || 1).toFixed(1)}</p>
+                <p class="sv-lead">直近10戦（対人戦）</p><div class="recent">${cells}</div>
+                <p class="sv-lead">${next ? `直近10戦の勝率が ${next.promoteRate * 100}% 以上で「${esc(next.name)}」に昇格（グループは下がりません）` : "最高のグループです"}</p>`,
+                [["close", "閉じる"]], () => closeModal());
         }
+        $("btn-group-info").onclick = groupModal;
+        $("btn-group-rec").onclick = groupModal;
 
-        function closeTitleModal() {
-            document.getElementById('title-select-modal').style.display = 'none';
+        // アカウント設定（パスワード変更・ログアウト）
+        $("btn-gear").onclick = () => {
+            openModal("アカウント設定", `<div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.4);max-width:calc(var(--u)*50);margin:0 auto">
+                <button class="sv-btn" data-a="pass">パスワード変更</button><button class="sv-btn danger" data-a="logout">ログアウト</button></div>`,
+                [["close", "閉じる"]], (a) => {
+                    if (a === "close") closeModal();
+                    if (a === "pass") openPass();
+                    if (a === "logout") openModal("ログアウト", `<p class="sv-lead">ログアウトしますか？</p>`, [["close", "キャンセル"], ["ok", "ログアウト", "danger"]], async (b) => {
+                        if (b === "close") return closeModal();
+                        if (window.GameSync) await GameSync.push(false);
+                        localStorage.removeItem("user"); location.href = "login.html";
+                    });
+                });
+        };
+        function openPass() {
+            openModal("パスワード変更", `<input type="password" class="sv-field" id="p-cur" placeholder="今のパスワード" autocomplete="current-password">
+                <input type="password" class="sv-field" id="p-new" placeholder="新しいパスワード（4文字以上）" autocomplete="new-password">
+                <input type="password" class="sv-field" id="p-new2" placeholder="新しいパスワード（確認）" autocomplete="new-password"><div class="sv-msg" id="p-msg"></div>`,
+                [["close", "キャンセル"], ["ok", "変更する", "primary"]], async (a, btn) => {
+                    if (a === "close") return closeModal();
+                    const cur = $("p-cur").value, nx = $("p-new").value, nx2 = $("p-new2").value, msg = $("p-msg");
+                    msg.style.color = "#ff9aa9";
+                    if (!cur || !nx) return (msg.textContent = "すべて入力してください");
+                    if (nx.length < 4) return (msg.textContent = "新しいパスワードは4文字以上にしてください");
+                    if (nx !== nx2) return (msg.textContent = "確認用のパスワードが一致しません");
+                    btn.disabled = true;
+                    try {
+                        const res = await fetch("/api/auth/password", { method: "POST", headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ userId: user().id, currentPassword: cur, newPassword: nx }) });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok) return (msg.textContent = data.message || "変更できませんでした");
+                        msg.style.color = "#9ae6b4"; msg.textContent = data.message || "パスワードを変更しました";
+                        setTimeout(closeModal, 1200);
+                    } catch (e) { msg.textContent = "サーバーに接続できませんでした"; }
+                    finally { btn.disabled = false; }
+                });
         }
-
-        function selectNewTitle(id) {
-            Cosmetics.equipTitle(id);
-            document.getElementById('prof-current-title').innerText = Cosmetics.titleName() || '称号なし';
-            closeTitleModal();
-        }
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+        window.addEventListener("resize", render);
+        render();
     </script>
 </body>
 </html>
