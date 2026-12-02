@@ -115,7 +115,8 @@ function cardArtImg(card, className = "art-img", lazy = null) {
 // デッキの見た目：クラスの代用画像を背景に、その上にリーダースキンの立ち絵
 // （画像が無いものは出さない）。親要素は position:relative; overflow:hidden にしておく
 // 立ち絵ごとの顔の高さ（画像の高さに対する割合）
-const DECK_LEADER_FACE_Y = { leader_noble: 0.21, leader_monster: 0.2, leader_ghost: 0.2, leader_witch: 0.2, leader_puppet: 0.17, leader_hunter: 0.19, leader_pirate: 0.17 };
+const DECK_LEADER_FACE_Y = { leader_noble: 0.21, leader_monster: 0.2, leader_ghost: 0.2, leader_witch: 0.2, leader_puppet: 0.17, leader_hunter: 0.19, leader_pirate: 0.17,
+    leader_noble2: 0.12, leader_monster2: 0.13, leader_ghost2: 0.12, leader_witch2: 0.12, leader_puppet2: 0.12, leader_hunter2: 0.11, leader_pirate2: 0.12 };
 function deckArtHtml(cls) {
     const key = CLASS_ART_FILES[cls] || "";
     let bg = "";

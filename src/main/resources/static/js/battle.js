@@ -263,7 +263,7 @@ function renderLeader(player, side) {
     portrait.style.setProperty("--art", `radial-gradient(circle at 50% 35%, hsl(${st.hue} ${st.sat}% 30%), hsl(${st.hue} ${st.sat}% 8%) 70%)`);
     // リーダースキンの画像（無ければ紋章の文字）。毎回作り直すとちらつくので、変わった時だけ
     const skin = player.leaderSkin || "";
-    setLeaderFrame(el, cls);
+    setLeaderFrame(el, cls, skin);
     // 飾り枠があるときは、枠の内側いっぱいに立ち絵（胸から上）を出す
     const art = el.querySelector(".lo-art");
     if (art && art.dataset.skin !== skin + "|" + cls) {
@@ -2085,6 +2085,13 @@ const LEADER_FRAME_SLOTS = {
     puppet: { pp: [24.7, 15.6], ep: [73.6, 15.6], sh: [86.2, 31.6], hole: [17.9, 13.7, 62.8, 67.0] },
     hunter: { pp: [25.2, 15.3], ep: [73.8, 15.3], sh: [86.0, 31.5], hole: [19.0, 13.5, 60.1, 67.8] },
     pirate: { pp: [25.0, 15.2], ep: [74.0, 15.2], sh: [86.3, 31.5], hole: [19.3, 13.5, 60.3, 64.8] },
+    noble2: { pp: [28.5, 15.9], ep: [71.7, 15.9], sh: [78.6, 29.8], hole: [21.1, 14.4, 57.9, 68.7] },
+    monster2: { pp: [28.8, 15.5], ep: [71.1, 15.5], sh: [78.2, 29.4], hole: [21.0, 13.5, 58.5, 69.8] },
+    ghost2: { pp: [29.6, 15.8], ep: [70.3, 15.8], sh: [77.4, 29.5], hole: [22.1, 14.1, 56.5, 69.6] },
+    witch2: { pp: [29.4, 16.1], ep: [70.3, 16.1], sh: [77.2, 29.9], hole: [21.9, 15.2, 56.2, 66.3] },
+    puppet2: { pp: [29.9, 15.4], ep: [70.2, 15.4], sh: [77.1, 29.1], hole: [22.2, 14.6, 56.4, 66.7] },
+    hunter2: { pp: [30.0, 16.1], ep: [70.3, 16.1], sh: [77.4, 29.9], hole: [22.1, 15.4, 56.4, 63.9] },
+    pirate2: { pp: [30.3, 15.8], ep: [69.7, 15.8], sh: [77.0, 29.4], hole: [22.4, 15.0, 56.0, 65.7] },
 };
 // 立ち絵の顔の位置（画像の幅・高さに対する割合）と、穴に対する絵の大きさ（穴の幅の何倍か）
 const LEADER_FACE = {
@@ -2095,6 +2102,13 @@ const LEADER_FACE = {
     leader_puppet: { fx: 0.53, fy: 0.19, zoom: 1.4 },
     leader_hunter: { fx: 0.51, fy: 0.21, zoom: 1.5 },
     leader_pirate: { fx: 0.53, fy: 0.19, zoom: 1.45 },
+    leader_noble2: { fx: 0.53, fy: 0.12, zoom: 1.2 },
+    leader_monster2: { fx: 0.48, fy: 0.13, zoom: 1.2 },
+    leader_ghost2: { fx: 0.55, fy: 0.12, zoom: 1.2 },
+    leader_witch2: { fx: 0.5, fy: 0.12, zoom: 1.2 },
+    leader_puppet2: { fx: 0.6, fy: 0.12, zoom: 1.2 },
+    leader_hunter2: { fx: 0.5, fy: 0.11, zoom: 1.2 },
+    leader_pirate2: { fx: 0.6, fy: 0.12, zoom: 1.2 },
 };
 // 枠の穴の中で、顔が穴の真ん中より少し上に来るように立ち絵を置く。
 // 自分の枠は左右、相手の枠は上下に反転しているので、その分も計算で戻す
@@ -2132,11 +2146,14 @@ function setFrameSlots(box, key) {
 }
 
 // クラス専用のリーダー枠 img/ui/leader_frame_{クラス}.webp（無ければ共通の枠）
-function setLeaderFrame(leaderEl, cls) {
+// スキン専用の枠があるスキン（leader_noble2 → leader_frame_noble2.webp）は、そのスキンの枠を使う
+function setLeaderFrame(leaderEl, cls, skin) {
     const box = leaderEl && leaderEl.querySelector(".leader-ornament");
     const img = box && box.querySelector(":scope > img");
     if (!img) return;
-    const key = (typeof CLASS_ART_FILES !== "undefined" && CLASS_ART_FILES[cls]) || "";
+    const ck = (typeof CLASS_ART_FILES !== "undefined" && CLASS_ART_FILES[cls]) || "";
+    const sk = skin ? skin.replace(/^leader_/, "") : "";
+    const key = sk && sk !== ck && LEADER_FRAME_SLOTS[sk] ? sk : ck;
     if (img.dataset.want === key) return;
     img.dataset.want = key;
     img.dataset.cls = key;

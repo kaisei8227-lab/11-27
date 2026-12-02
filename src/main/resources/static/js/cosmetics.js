@@ -60,6 +60,14 @@ const COSMETICS = [
     { id: "leader_puppet", kind: "leader", cls: "人形", name: "糸繰りの人形師 コッペリア", price: 0 },
     { id: "leader_hunter", kind: "leader", cls: "狩人", name: "銀弾の狩人 アッシュ", price: 0 },
     { id: "leader_pirate", kind: "leader", cls: "海賊", name: "蒼海の船長 ジーナ", price: 0 },
+    // 2人目のリーダー（専用の枠つき）
+    { id: "leader_noble2", kind: "leader", cls: "貴族", name: "深紅の覇王", price: 1500 },
+    { id: "leader_monster2", kind: "leader", cls: "怪物", name: "荒神の狂獣", price: 1500 },
+    { id: "leader_ghost2", kind: "leader", cls: "幽霊", name: "蒼月の亡霊", price: 1500 },
+    { id: "leader_witch2", kind: "leader", cls: "魔女", name: "深淵の魔導王", price: 1500 },
+    { id: "leader_puppet2", kind: "leader", cls: "人形", name: "天命の傀儡師", price: 1500 },
+    { id: "leader_hunter2", kind: "leader", cls: "狩人", name: "天界の守護者", price: 1500 },
+    { id: "leader_pirate2", kind: "leader", cls: "海賊", name: "蒼海の神王", price: 1500 },
 ];
 
 const COSMETIC_KINDS = {
