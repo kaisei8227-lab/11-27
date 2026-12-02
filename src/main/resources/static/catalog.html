@@ -32,8 +32,10 @@
         <div class="cost-chips" id="costs"></div>
         <select class="gd-input" id="rarity">
             <option value="">すべてのレアリティ</option>
-            <option value="エース">エース</option>
-            <option value="一般">一般</option>
+            <option value="レジェンド">レジェンド</option>
+            <option value="ゴールド">ゴールド</option>
+            <option value="シルバー">シルバー</option>
+            <option value="ブロンズ">ブロンズ</option>
         </select>
         <input class="gd-input" id="search" placeholder="カード名・効果で検索" style="width:220px">
     </div>
@@ -79,8 +81,7 @@
             list = ALL.filter((c) => {
                 if (cls !== "すべて" && c.class !== cls) return false;
                 if (cost === "8+") { if (c.cost < 8) return false; } else if (cost !== "all" && c.cost !== cost) return false;
-                if (rar === "エース" && !c.isAce) return false;
-                if (rar === "一般" && c.isAce) return false;
+                if (rar && c.rarity !== rar) return false;
                 if (kw && !c.name.toLowerCase().includes(kw) && !(c.desc || "").toLowerCase().includes(kw)) return false;
                 return true;
             });

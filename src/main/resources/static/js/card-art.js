@@ -140,3 +140,7 @@ if (typeof document !== "undefined" && !document.getElementById("deck-art-style"
         .deck-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.75), rgba(0,0,0,.25) 55%, transparent); }`;
     (document.head || document.documentElement).appendChild(st);
 }
+
+// レアリティ（シャドバと同じ4段階）→ カードの枠の色に使うクラス名
+const RARITY_CLASS = { "ブロンズ": "r-bronze", "シルバー": "r-silver", "ゴールド": "r-gold", "レジェンド": "r-legend" };
+function rarityClass(card) { return (card && RARITY_CLASS[card.rarity]) || ""; }

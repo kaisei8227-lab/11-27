@@ -1611,3 +1611,11 @@ body.big-leaders .field.mine { top: 51%; }
     color: #fff; font-family: var(--title); font-size: calc(var(--u) * 3.2); font-weight: 800; letter-spacing: 0.1em; text-shadow: 0 0 8px #2f8cff; }
 .mg-ok:hover:not(:disabled) { filter: brightness(1.15); transform: scale(1.04); }
 .mg-ok:disabled { filter: grayscale(0.8) brightness(0.6); cursor: default; }
+
+/* ===== レアリティの枠（ブロンズ・シルバー・ゴールド・レジェンド） ===== */
+.card:not(.spell).r-bronze { background: linear-gradient(160deg, #f0c9a0, #b06a3a 30%, #6b3a1c 70%, #c98a5a) !important; }
+.card:not(.spell).r-silver { background: linear-gradient(160deg, #ffffff, #c9d2de 30%, #7d8898 70%, #e6ebf2) !important; }
+.card:not(.spell).r-gold   { background: linear-gradient(160deg, #fff4c0, #f0c040 30%, #a8741a 70%, #ffe08a) !important; }
+.card:not(.spell).r-legend { background: linear-gradient(160deg, #fff7d0, #ffcf4d 22%, #ff9ad9 45%, #8ad7ff 70%, #c79cff 85%, #fff7d0) !important;
+    box-shadow: 0 0 calc(var(--u, 4px) * 1.2) rgba(255, 220, 140, 0.55); }
+.card.spell.r-bronze,.card.spell.r-silver,.card.spell.r-gold,.card.spell.r-legend { }

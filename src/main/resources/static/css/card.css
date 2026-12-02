@@ -254,3 +254,10 @@
     .gd-chip { padding: 3px 10px; font-size: 12px; }
     .gd-tab { padding: 4px 10px; font-size: 12px; }
 }
+
+/* ===== レアリティの枠（ブロンズ・シルバー・ゴールド・レジェンド） ===== */
+.cv-card:not(.spell).r-bronze { background: linear-gradient(160deg, #f0c9a0, #b06a3a 30%, #6b3a1c 70%, #c98a5a) !important; }
+.cv-card:not(.spell).r-silver { background: linear-gradient(160deg, #ffffff, #c9d2de 30%, #7d8898 70%, #e6ebf2) !important; }
+.cv-card:not(.spell).r-gold   { background: linear-gradient(160deg, #fff4c0, #f0c040 30%, #a8741a 70%, #ffe08a) !important; }
+.cv-card:not(.spell).r-legend { background: linear-gradient(160deg, #fff7d0, #ffcf4d 22%, #ff9ad9 45%, #8ad7ff 70%, #c79cff 85%, #fff7d0) !important;
+    box-shadow: 0 0 calc(var(--u, 4px) * 1.2) rgba(255, 220, 140, 0.55); }

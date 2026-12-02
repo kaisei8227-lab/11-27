@@ -42,8 +42,7 @@ const CardView = {
         const spell = card.type === TYPE.SPELL;
         const atk = spell ? "" : card.attack + (opts.evolved ? 2 : 0);
         const hp = spell ? "" : card.hp + (opts.evolved ? 2 : 0);
-        const cls = ["cv-card", spell ? "spell" : "", card.isAce ? "ace" : "",
-            String(card.rarity).includes("準エース") ? "semi" : "", opts.evolved ? "evolved" : "",
+        const cls = ["cv-card", spell ? "spell" : "", card.isAce ? "ace" : "", rarityClass(card), opts.evolved ? "evolved" : "",
             opts.dim ? "dim" : "", opts.extraClass || ""].join(" ");
         return `<div class="${cls}" data-id="${card.id}">
             <div class="cv-art" style="--art:${CardView.art(card)}">

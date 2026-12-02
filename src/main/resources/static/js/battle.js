@@ -308,6 +308,7 @@ function cardEl(card, where) {
     const st = CLASS_STYLE[card.class] || CLASS_STYLE[CLASS.NEUTRAL];
     const isSpell = card.type === TYPE.SPELL;
     if (isSpell) el.classList.add("spell");
+    if (typeof rarityClass === "function" && rarityClass(card)) el.classList.add(rarityClass(card));
 
     let gems = "";
     if (where === "hand") {
@@ -608,7 +609,7 @@ function showDetail(card) {
             <div class="d-cost">${card.cost}</div>
             <div>
                 <div class="d-name">${esc(card.name)}</div>
-                <div class="d-sub">${esc(card.class)} ・ ${isSpell ? "魔法" : "クリーチャー"}${card.isAce ? " ・ エース" : ""}${card.isToken ? " ・ トークン" : ""}</div>
+                <div class="d-sub">${esc(card.class)} ・ ${isSpell ? "魔法" : "クリーチャー"}${card.rarity && !card.isToken ? ` ・ ${esc(card.rarity)}` : ""}${card.isToken ? " ・ トークン" : ""}</div>
             </div>
         </div>
         ${isSpell ? "" : `<div class="d-stats"><span class="a">⚔ ${atk}</span>　<span class="h">❤ ${card.hp}${card.hp !== card.maxHp ? ` / ${card.maxHp}` : ""}</span></div>`}

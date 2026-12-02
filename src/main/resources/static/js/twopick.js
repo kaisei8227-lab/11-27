@@ -24,11 +24,11 @@ const TwoPick = {
         return CARD_DATABASE.filter((c) => !c.isToken && c.implemented !== false && (c.class === cls || c.class === CLASS.NEUTRAL));
     },
 
-    // 1枚選ぶ（エースは出にくい）
+    // 1枚選ぶ（レジェンドは出にくい）
     drawOne(cls, exclude = new Set()) {
         const pool = TwoPick.pool(cls).filter((c) => !exclude.has(c.id));
-        const aces = pool.filter((c) => c.rarity === "エース");
-        const normal = pool.filter((c) => c.rarity !== "エース");
+        const aces = pool.filter((c) => c.isAce);
+        const normal = pool.filter((c) => !c.isAce);
         const list = Math.random() < 0.12 && aces.length ? aces : normal;
         return list[Math.floor(Math.random() * list.length)];
     },
@@ -44,14 +44,14 @@ const TwoPick = {
         return [pair(), pair()];
     },
 
-    // 新しく始める: クラス候補3つ（それぞれ見本のエースを1枚表示）
+    // 新しく始める: クラス候補3つ（それぞれ見本のレジェンドを1枚表示）
     start() {
         const classes = [CLASS.NOBLE, CLASS.MONSTER, CLASS.GHOST, CLASS.WITCH, CLASS.PUPPET, CLASS.HUNTER, CLASS.PIRATE]
             .sort(() => Math.random() - 0.5).slice(0, 3);
         const run = {
             state: "class",
             classOptions: classes.map((cls) => {
-                const aces = CARD_DATABASE.filter((c) => c.class === cls && c.rarity === "エース" && !c.isToken);
+                const aces = CARD_DATABASE.filter((c) => c.class === cls && c.isAce && !c.isToken);
                 return { cls, ace: aces[Math.floor(Math.random() * aces.length)].id };
             }),
             cls: null, deck: [], offer: null, rerolls: TwoPick.REROLLS, wins: 0, losses: 0, results: [],
@@ -64,7 +64,7 @@ const TwoPick = {
     chooseClass(run, cls) {
         const opt = run.classOptions.find((o) => o.cls === cls);
         run.cls = cls;
-        run.deck = opt ? [opt.ace] : []; // 見本のエースは最初の1枚としてもらえる（このぶん最後の組は1枚だけ選ぶ）
+        run.deck = opt ? [opt.ace] : []; // 見本のレジェンドは最初の1枚としてもらえる（このぶん最後の組は1枚だけ選ぶ）
         run.state = "pick";
         run.offer = TwoPick.offer(cls);
         TwoPick.save(run);

@@ -64,7 +64,7 @@ public class CardController {
 
     /**
      * 条件絞り込み検索（詳細検索用）
-     * GET /api/cards/search?cardClass=貴族&cost=3&rarity=エース
+     * GET /api/cards/search?cardClass=貴族&cost=3&rarity=レジェンド
      */
     @GetMapping("/search")
     public ResponseEntity<List<Card>> searchCards(

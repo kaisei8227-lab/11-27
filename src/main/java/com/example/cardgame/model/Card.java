@@ -6,7 +6,7 @@ public class Card {
     private String cardClass;     // クラス (貴族, 怪物, 幽霊, 魔女, 人形, 狩人, 海賊, 無所属)
     private String name;          // カード名
     private String type;          // 種別 (クリーチャー, 魔法)
-    private String rarity;        // レアリティ (一般, エース, 一般（準エース級）)
+    private String rarity;        // レアリティ (ブロンズ, シルバー, ゴールド, レジェンド)
     private int attack;           // 攻撃力
     private int maxHp;            // 体力（最大値）
     private String description;   // 効果テキスト
