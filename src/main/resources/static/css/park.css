@@ -87,3 +87,7 @@
     color: #e8dcc0; font-size: 12px; letter-spacing: 1px; border: 1px solid rgba(201, 160, 80, 0.45); border-radius: 8px; background: rgba(14, 10, 24, 0.85); }
 .park-links a .ui-ic-wrap img.ui-ic, .park-links a img.ui-ic { width: 30px; height: 30px; }
 .park-links a:hover { border-color: #f3d98a; box-shadow: 0 0 10px rgba(243, 217, 138, 0.4); }
+/* 広場は絵だけを見せる（アバター・エモート・移動は出さない） */
+.plaza #avatars, .park-bar .emotes, .plaza-wrap .hint { display: none !important; }
+.plaza { cursor: default; }
+.park-bar { justify-content: center; }
