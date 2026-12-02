@@ -1773,3 +1773,4 @@ body.big-leaders .leader.opp.framed .leader-ornament .leader-hp { top: calc(100%
 .group-promo::before { content: ""; position: absolute; inset: -5%; background: url("../img/bg/group_up.webp") center / cover no-repeat; filter: blur(18px) brightness(0.5); }
 .gp-stage .gp-gem img, .gp-stage .gp-gem span { width: min(19vw, 34vh) !important; height: min(19vw, 34vh) !important; }
 .gp-stage .gp-sub { top: 85.5%; padding: 0.5% 0; background: linear-gradient(90deg, transparent 25%, rgba(4, 8, 24, 0.75) 40%, rgba(4, 8, 24, 0.75) 60%, transparent 75%); }
+.gp-stage .gp-gem img, .gp-stage .gp-gem span { width: min(22.8vw, 40.8vh) !important; height: min(22.8vw, 40.8vh) !important; }
