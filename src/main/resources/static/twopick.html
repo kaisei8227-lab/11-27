@@ -83,7 +83,8 @@
             background: linear-gradient(90deg, transparent, rgba(8, 5, 14, 0.7), transparent); }
         .ccard .cards { flex: 1; display: flex; gap: calc(var(--u) * 3); align-items: center; justify-content: center; --cw: min(calc(var(--u) * 15), 15vw); padding-top: calc(var(--u) * 1); }
         .ccard .sv-btn { margin-bottom: calc(var(--u) * 2.2); font-size: calc(var(--u) * 2); padding: calc(var(--u) * 0.8) calc(var(--u) * 7); }
-        .ccard:not(.c0) .sv-btn { visibility: hidden; }
+        .ccard:not(.c0) .sv-btn, .ccard:not(.c0) .img-btn { visibility: hidden; }
+        .ccard .img-btn.sel { margin-bottom: calc(var(--u) * 2); }
         .car-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 6; border: 0; background: none; cursor: pointer;
             font-size: calc(var(--u) * 7); color: var(--gold-hi); font-family: serif; text-shadow: 0 0 12px #000, 0 0 16px rgba(201, 160, 80, 0.6); }
         .car-arrow.l { left: calc(var(--u) * 2); } .car-arrow.r { right: calc(var(--u) * 2); }
@@ -197,6 +198,19 @@
         .stage-list div.sel { border-color: #6fdcff; box-shadow: 0 0 14px rgba(111, 220, 255, 0.7); }
         .stage-list span { width: 100%; padding: calc(var(--u) * 0.4); background: rgba(0, 0, 0, 0.6); font-size: calc(var(--u) * 1.3); }
         @media (max-height: 500px) { .rn-title { font-size: calc(var(--u) * 7); } .big-btn { width: calc(var(--u) * 15); height: calc(var(--u) * 15); font-size: calc(var(--u) * 2.6); } }
+
+        /* 画像のボタン（選択・カード再抽選・デッキ確認・左右の矢印） */
+        .img-btn { border: 0; padding: 0; background: none; cursor: pointer; line-height: 0; transition: transform .12s, filter .12s; filter: drop-shadow(0 4px 8px rgba(0,0,0,.6)); }
+        .img-btn img { display: block; height: 100%; width: auto; }
+        .img-btn:hover { transform: translateY(-2px) scale(1.04); filter: drop-shadow(0 0 12px rgba(150, 200, 255, 0.7)); }
+        .img-btn:active { transform: translateY(1px) scale(0.98); }
+        .img-btn:disabled { filter: grayscale(1) brightness(0.55); cursor: default; transform: none; }
+        .img-btn.sel { height: calc(var(--u) * 6.4); }
+        .img-btn.rr { height: calc(var(--u) * 5.6); }
+        .img-btn.dk { height: calc(var(--u) * 4.2); }
+        .img-btn.arr { height: calc(var(--u) * 7); }
+        .car-arrow.img-btn { font-size: 0; text-shadow: none; }
+        @media (max-height: 500px) { .img-btn.sel { height: calc(var(--u) * 5); } .img-btn.rr { height: calc(var(--u) * 4.4); } .img-btn.dk { height: calc(var(--u) * 3.6); } }
 
         /* 選ぶ画面（旧） */
         .pick { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--u) * 34); gap: calc(var(--u) * 2.4); }
@@ -345,7 +359,7 @@
             const n = run.classOptions.length;
             $("main").innerHTML = `<div class="car">
                 <div class="car-ask">使用するクラスを選択してください</div>
-                <button class="car-arrow l" data-a="prev">‹</button>
+                <button class="car-arrow l img-btn arr" data-a="prev"><img src="img/ui/btn_prev.webp" alt="前へ" draggable="false"></button>
                 <div class="car-track">${run.classOptions.map((o, i) => {
                     const st = CardView.style(o.cls);
                     const id = Cosmetics.leaderFor(o.cls), v = id && ART_MANIFEST.leaders && ART_MANIFEST.leaders[id];
@@ -354,10 +368,10 @@
                         <span class="rr">再抽選回数:${TwoPick.REROLLS}回</span>
                         <h3>${classLogoHtml(o.cls, st.sigil)}${esc(o.cls)}</h3>
                         <div class="cards">${o.cards.map((cid) => `<div data-card="${cid}">${CardView.html(CARD_MAP.get(cid))}</div>`).join("")}</div>
-                        <button class="sv-btn primary" data-a="pick">選択</button>
+                        <button class="img-btn sel" data-a="pick"><img src="img/ui/btn_select.webp" alt="選択" draggable="false"></button>
                     </div>`;
                 }).join("")}</div>
-                <button class="car-arrow r" data-a="next">›</button>
+                <button class="car-arrow r img-btn arr" data-a="next"><img src="img/ui/btn_next.webp" alt="次へ" draggable="false"></button>
                 <div class="car-dots">${run.classOptions.map((_, i) => `<span data-dot="${i}"></span>`).join("")}</div>
             </div>`;
             const place = () => {
@@ -415,7 +429,7 @@
             const max = Math.max(4, ...curve);
             const side = (i) => `<div class="pk-side ${i ? "r" : "l"}" data-i="${i}">
                 <div class="two">${run.offer[i].map((id) => `<div data-card="${id}">${CardView.html(CARD_MAP.get(id))}</div>`).join("")}</div>
-                <button class="sv-btn primary">選択</button></div>`;
+                <button class="img-btn sel"><img src="img/ui/btn_select.webp" alt="選択" draggable="false"></button></div>`;
             $("main").innerHTML = `<div class="pk">
                 ${side(0)}
                 <div class="pk-mid">
@@ -423,13 +437,13 @@
                     <div class="rnd">${run.round}<small>/${TwoPick.ROUNDS}</small><em>Pick</em></div>
                     <span class="rar rar-tag ${esc(spec)}">${esc(label)}</span>
                     <div class="glow"></div>
-                    <div class="clsrow"><span>${classLogoHtml(run.cls)}${esc(run.cls)}</span><button class="sv-btn" id="btn-check">確認</button></div>
+                    <div class="clsrow"><span>${classLogoHtml(run.cls)}${esc(run.cls)}</span><button class="img-btn dk" id="btn-check"><img src="img/ui/btn_deck.webp" alt="デッキ確認" draggable="false"></button></div>
                     <div class="cnt"><span class="f">CREATURE</span><span class="f">${f}</span><span class="s">SPELL</span><span class="s">${sp}</span></div>
                     <div class="tot">🂠 ${run.deck.length}<small>/${TwoPick.DECK_SIZE}</small></div>
                     <div class="curve2">${curve.map((v, k) => `<div><span>${v}</span><span class="tube"><i style="height:${(v / max) * 100}%"></i></span><span class="num">${k === 0 ? "‹1" : k === 7 ? "8›" : k + 1}</span></div>`).join("")}</div>
                     <div class="rr-box">
                         <div>あと <b>${run.rerolls}</b>回</div>
-                        <button class="sv-btn primary" id="btn-reroll" ${run.rerolls <= 0 ? "disabled" : ""}>カード再抽選</button>
+                        <button class="img-btn rr" id="btn-reroll" ${run.rerolls <= 0 ? "disabled" : ""}><img src="img/ui/btn_reroll.webp" alt="カード再抽選" draggable="false"></button>
                         <small>全レアリティから再抽選されます</small>
                     </div>
                 </div>
@@ -494,7 +508,7 @@
                     </div>
                     <div class="rw-now"><small>${done ? "獲得報酬" : "現在の獲得報酬"}</small><b>🪙 ${r.coin}</b>${r.title ? `<em>＋称号「2Pick王者」</em>` : ""}</div>
                     <div class="slots2">
-                        <div><div class="slot-h">使用デッキ<button class="sv-btn" id="btn-check">確認</button></div>
+                        <div><div class="slot-h">使用デッキ<button class="img-btn dk" id="btn-check" style="height:calc(var(--u)*3.2)"><img src="img/ui/btn_deck.webp" alt="デッキ確認" draggable="false"></button></div>
                             <div class="slot2" id="deck-slot">${deckArtHtml(run.cls)}<div class="lock">挑戦中にデッキの変更はできません</div></div></div>
                         <div><div class="slot-h">ステージ</div>
                             <div class="slot2" id="stage-slot" style="background:${st ? Stages.background(st) : "linear-gradient(135deg,#2a2a32,#121216)"}"><span class="stage-name">${st ? esc(st.name) : "🔀 ランダム"}</span></div></div>
