@@ -1938,3 +1938,16 @@ body.big-leaders .leader.opp.framed .leader-ornament .leader-hp { top: calc(100%
 .detail .d-crest small { color: #b8ad92; }
 /* ターン終了ボタンの残り時間ゲージは青（シャドバと同じ） */
 .end-turn.timed::before { background: conic-gradient(#4db8ff calc(var(--p, 1) * 360deg), transparent 0); }
+
+/* 進化・超進化・起動ボタン：詳細パネルの下（画面左）に出す */
+.detail.has-actions { pointer-events: auto; }
+.detail .d-actions { display: flex; flex-direction: column; gap: calc(var(--u) * 0.8); margin-top: calc(var(--u) * 1.2); }
+.detail .d-actions .card-action {
+    position: static; transform: none; width: 100%;
+    padding: calc(var(--u) * 1.1) 0; font-size: calc(var(--u) * 2);
+    border-radius: calc(var(--u) * 0.8); letter-spacing: 0.1em;
+    animation: act-glow 1.4s ease-in-out infinite;
+}
+.detail .d-actions .card-action.evolve + .card-action.super { bottom: auto; }
+@keyframes act-glow { 50% { filter: brightness(1.2); box-shadow: 0 0 calc(var(--u) * 3) rgba(255, 220, 120, 0.95); } }
+@media (max-height: 500px) { .detail .d-actions .card-action { font-size: calc(var(--u) * 3); padding: calc(var(--u) * 1.6) 0; } }

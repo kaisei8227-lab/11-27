@@ -253,6 +253,8 @@ function render() {
     });
 
     showDamageNumbers();
+    // 固定表示中の詳細パネルを最新の状態に（攻撃力・体力・進化ボタン）
+    if (UI.detailPinned && UI.pinnedCard && !UI.drag) showPinned();
 }
 
 function renderLeader(player, side) {
@@ -399,15 +401,7 @@ function renderField(player, box, mine, prevUids) {
         }
         if (mine && UI.selectedUid === card.uid && myTurn && !UI.targeting) {
             el.classList.add("selected");
-            if (Rules.canEvolve(UI.me, card)) {
-                el.insertAdjacentHTML("beforeend", `<button class="card-action evolve" data-action="evolve" type="button">進化</button>`);
-            }
-            if (Rules.canSuperEvolve(UI.me, card)) {
-                el.insertAdjacentHTML("beforeend", `<button class="card-action super" data-action="super" type="button">超進化</button>`);
-            }
-            if (card.activate) {
-                el.insertAdjacentHTML("beforeend", `<button class="card-action activate" data-action="activate" type="button">起動</button>`);
-            }
+            // 進化・超進化・起動のボタンは、シャドバと同じく画面左の詳細パネルに出す（showDetail）
         }
         box.appendChild(el);
     }
@@ -653,8 +647,21 @@ function showDetail(card) {
         ${kws.length ? `<div class="d-kw">${kws.map((k) => `<span title="${esc(KW_HELP[k] || "")}"><b>${esc(k)}</b>${KW_HELP[k] ? `<small>${esc(KW_HELP[k])}</small>` : ""}</span>`).join("")}</div>` : ""}
         <div class="d-text">${esc(card.desc || "（能力なし）")}</div>
         ${card.evolveDesc ? `<div class="d-evolve"><b>進化後</b>${esc(card.evolveDesc)}</div>` : ""}
-        ${card.implemented === false ? `<div class="d-todo">※この効果は未実装です</div>` : ""}`;
+        ${card.implemented === false ? `<div class="d-todo">※この効果は未実装です</div>` : ""}
+        ${detailActions(card)}`;
+    d.classList.toggle("has-actions", !!d.querySelector(".d-actions"));
     d.classList.remove("hidden");
+}
+
+// 選んだ自分のフォロワーの進化・超進化・起動ボタン（シャドバ：フォロワーをタップ→画面左のボタン）
+function detailActions(card) {
+    if (!UI.game || UI.ended || UI.targeting || !UI.me.field.includes(card)) return "";
+    if (UI.game.current !== UI.me || !UI.ctrl || !UI.ctrl.canAct()) return "";
+    const btns = [];
+    if (Rules.canEvolve(UI.me, card)) btns.push(`<button class="card-action evolve" data-action="evolve" data-uid="${card.uid}" type="button">進化する</button>`);
+    if (Rules.canSuperEvolve(UI.me, card)) btns.push(`<button class="card-action super" data-action="super" data-uid="${card.uid}" type="button">超進化する</button>`);
+    if (card.activate) btns.push(`<button class="card-action activate" data-action="activate" data-uid="${card.uid}" type="button">起動</button>`);
+    return btns.length ? `<div class="d-actions">${btns.join("")}</div>` : "";
 }
 
 function hideDetail() {
@@ -975,10 +982,24 @@ function onPointerDown(e) {
     if (UI.ended || e.button > 0) return;
     // タップ判定用（自分のターンでなくても、カードをタップすれば詳細が見られる）
     const tapEl = e.target.closest(".card");
-    UI.tap = tapEl && !tapEl.closest("#drag-layer, #fx-layer, .modal, .cutin, #mulligan, .mulligan") && !e.target.closest(".card-action")
+    UI.tap = tapEl && !tapEl.closest("#drag-layer, #fx-layer, .modal, .cutin, #mulligan, .mulligan, #detail") && !e.target.closest(".card-action")
         ? { x: e.clientX, y: e.clientY, uid: Number(tapEl.dataset.uid) } : null;
     if (e.target.closest(".card-action, #end-turn, .modal, .target-hint")) return;
     if (UI.targeting) return; // 対象選択はクリックで処理
+    // リーダーの上の EP / SEP からフォロワーへドラッグして進化（シャドバと同じ）
+    // （EP/SEP の丸は pointer-events:none の重ね絵なので、位置で判定する）
+    const evoBtn = [...document.querySelectorAll("#my-leader .lo-pp, #my-leader .lo-ep")].find((x) => {
+        const r = x.getBoundingClientRect();
+        return r.width && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    });
+    if (evoBtn && UI.ctrl.canAct()) {
+        const sup = evoBtn.classList.contains("lo-ep");
+        if (sup ? superEvolveOpen(UI.me) : evolveOpen(UI.me)) {
+            UI.drag = { kind: sup ? "super" : "evo", el: evoBtn, start: boardPoint(e), moved: false, card: null };
+            e.preventDefault();
+        }
+        return;
+    }
     const el = e.target.closest(".card");
     if (!el || !UI.ctrl.canAct()) return;
     const uid = Number(el.dataset.uid);
@@ -1015,6 +1036,11 @@ function onPointerMove(e) {
         drag.ghost.style.left = p.x + "px";
         drag.ghost.style.top = p.y + "px";
         $("my-field").classList.toggle("drop-ok", p.y < window.innerHeight * 0.78);
+    } else if (drag.kind === "evo" || drag.kind === "super") {
+        drawArrow(centerOf(drag.el), p);
+        document.querySelectorAll(".target-hover").forEach((x) => x.classList.remove("target-hover"));
+        const t = evolveTargetAt(p, drag.kind === "super");
+        if (t) t.el.classList.add("target-hover");
     } else if (drag.kind === "attack") {
         drawArrow(centerOf(drag.el), p);
         document.querySelectorAll(".target-hover").forEach((x) => x.classList.remove("target-hover"));
@@ -1047,6 +1073,15 @@ function attackTargetAt(p, attacker) {
         if (def && Rules.canAttackFollower(UI.game, attacker, def)) return { el: cardEl, obj: def };
     }
     return null;
+}
+
+function evolveTargetAt(p, sup) {
+    const under = document.elementFromPoint(p.x, p.y);
+    const el = under && under.closest("#my-field .card");
+    if (!el) return null;
+    const card = UI.me.field.find((c) => c.uid === Number(el.dataset.uid));
+    if (!card || !(sup ? Rules.canSuperEvolve(UI.me, card) : Rules.canEvolve(UI.me, card))) return null;
+    return { el, card };
 }
 
 function cancelDrag() {
@@ -1086,6 +1121,12 @@ function onPointerUp(e) {
         else render();
         return;
     }
+    if (drag.kind === "evo" || drag.kind === "super") {
+        const t = drag.moved && evolveTargetAt(p, drag.kind === "super");
+        if (t) (drag.kind === "super" ? beginSuperEvolve : beginEvolve)(t.card);
+        else render();
+        return;
+    }
     if (drag.kind === "attack" && drag.moved) {
         const t = attackTargetAt(p, drag.card);
         if (t) doAttack(drag.card, t.obj);
@@ -1100,11 +1141,12 @@ function onClick(e) {
     // 進化・起動ボタン
     const action = e.target.closest(".card-action");
     if (action) {
-        const uid = Number(action.closest(".card").dataset.uid);
+        const uid = Number(action.dataset.uid || action.closest(".card").dataset.uid);
         const card = UI.me.field.find((c) => c.uid === uid);
         if (!card) return;
         if (action.dataset.action === "evolve") beginEvolve(card);
         if (action.dataset.action === "super") beginSuperEvolve(card);
+        unpinDetail();
         if (action.dataset.action === "activate") {
             UI.selectedUid = null;
             UI.ctrl.activate(card, {});
@@ -1122,6 +1164,7 @@ function onClick(e) {
         if (key != null && UI.targeting.keys.has(key)) endTargeting(objOf(key));
         return;
     }
+    if (e.target.closest("#detail")) return; // 詳細パネルの中のタップでは閉じない
     // リーダーエリア（クレスト・リーダー）をタップしたら、リーダーの能力を左に出す
     const leaderEl = e.target.closest(".leader");
     if (leaderEl && !e.target.closest(".card")) {
@@ -1141,7 +1184,7 @@ function onClick(e) {
 function onPointerOver(e) {
     if (UI.drag && UI.drag.moved) return;
     const el = e.target.closest(".card");
-    if (!el || el.closest("#drag-layer, #fx-layer, .modal")) return;
+    if (!el || el.closest("#drag-layer, #fx-layer, .modal, #detail")) return;
     const card = findCard(Number(el.dataset.uid));
     if (card) { showDetail(card); $("detail").dataset.uid = String(card.uid); }
 }
@@ -2433,6 +2476,15 @@ document.addEventListener("DOMContentLoaded", () => {
         location.href = conf.backTo || "home.html";
     });
     window.addEventListener("resize", () => render());
+    // PC: スペースキーでターン終了（シャドバと同じ）
+    window.addEventListener("keydown", (e) => {
+        if (e.code !== "Space" || e.repeat || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) return;
+        const btn = $("end-turn");
+        if (!btn || UI.ended || UI.targeting || !UI.ctrl || !UI.ctrl.canAct()) return;
+        if (!$("modal").classList.contains("hidden") || !$("mulligan").classList.contains("hidden")) return;
+        e.preventDefault();
+        btn.click();
+    });
 
     const mode = document.body.dataset.mode;
     if (mode === "rank") startRank();
