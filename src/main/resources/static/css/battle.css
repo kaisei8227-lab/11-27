@@ -1619,3 +1619,17 @@ body.big-leaders .field.mine { top: 51%; }
 .card:not(.spell).r-legend { background: linear-gradient(160deg, #fff7d0, #ffcf4d 22%, #ff9ad9 45%, #8ad7ff 70%, #c79cff 85%, #fff7d0) !important;
     box-shadow: 0 0 calc(var(--u, 4px) * 1.2) rgba(255, 220, 140, 0.55); }
 .card.spell.r-bronze,.card.spell.r-silver,.card.spell.r-gold,.card.spell.r-legend { }
+
+/* ===== 枠ごとの丸・盾の位置（クラス専用の枠で位置が違うので変数にする） ===== */
+.leader-ornament { --pp-x: 25.1%; --pp-y: 14.2%; --ep-x: 74.8%; --sh-x: 87.8%; --sh-y: 31.2%; }
+.leader .leader-ornament .lo-pp { left: var(--pp-x); top: var(--pp-y); }
+.leader .leader-ornament .lo-ep { left: var(--ep-x); top: var(--pp-y); }
+.leader.framed .leader-ornament .leader-hp { left: var(--sh-x); top: var(--sh-y); }
+/* 自分（左右反転） */
+body.big-leaders .leader.mine .leader-ornament .lo-pp { left: calc(100% - var(--pp-x)); }
+body.big-leaders .leader.mine .leader-ornament .lo-ep { left: calc(100% - var(--ep-x)); }
+body.big-leaders .leader.mine.framed .leader-ornament .leader-hp { left: calc(100% - var(--sh-x)); }
+/* 相手（上下反転） */
+body.big-leaders .leader.opp .leader-ornament .lo-pp,
+body.big-leaders .leader.opp .leader-ornament .lo-ep { top: calc(100% - var(--pp-y)); }
+body.big-leaders .leader.opp.framed .leader-ornament .leader-hp { top: calc(100% - var(--sh-y)); }

@@ -2028,6 +2028,22 @@ function setFrameMask(box, key) {
     art.style.maskImage = url;
 }
 
+// クラス専用の枠ごとの丸（金＝EP、右＝SEP）と盾の位置（%）
+const LEADER_FRAME_SLOTS = {
+    "": { pp: [25.1, 14.2], ep: [74.8, 14.2], sh: [87.8, 31.2] },
+    monster: { pp: [24.8, 16.4], ep: [75.2, 16.4], sh: [87.8, 33.0] },
+    ghost: { pp: [21.2, 24.1], ep: [76.0, 24.1], sh: [88.1, 40.4] },
+    witch: { pp: [21.7, 24.5], ep: [76.3, 24.5], sh: [88.2, 42.4] },
+};
+function setFrameSlots(box, key) {
+    const s = LEADER_FRAME_SLOTS[key] || LEADER_FRAME_SLOTS[""];
+    box.style.setProperty("--pp-x", s.pp[0] + "%");
+    box.style.setProperty("--pp-y", s.pp[1] + "%");
+    box.style.setProperty("--ep-x", s.ep[0] + "%");
+    box.style.setProperty("--sh-x", s.sh[0] + "%");
+    box.style.setProperty("--sh-y", s.sh[1] + "%");
+}
+
 // クラス専用のリーダー枠 img/ui/leader_frame_{クラス}.webp（無ければ共通の枠）
 function setLeaderFrame(leaderEl, cls) {
     const box = leaderEl && leaderEl.querySelector(".leader-ornament");
@@ -2039,6 +2055,7 @@ function setLeaderFrame(leaderEl, cls) {
     img.dataset.cls = key;
     img.src = key ? `img/ui/leader_frame_${key}.webp` : "img/ui/leader_frame.webp";
     setFrameMask(box, key);
+    setFrameSlots(box, key);
 }
 
 // リーダーのまわりの飾り枠（img/ui/leader_frame.webp）。金の丸=PP、紫の丸=進化ポイント、盾=体力
@@ -2057,7 +2074,7 @@ function setupLeaderOrnaments() {
         };
         img.onerror = () => {
             // クラス専用の枠が無ければ共通の枠に戻す。共通の枠も無ければ枠なし
-            if (img.dataset.cls) { img.dataset.cls = ""; img.src = "img/ui/leader_frame.webp"; setFrameMask(box, ""); return; }
+            if (img.dataset.cls) { img.dataset.cls = ""; img.src = "img/ui/leader_frame.webp"; setFrameMask(box, ""); setFrameSlots(box, ""); return; }
             if (!leader.classList.contains("framed")) box.remove();
         };
         img.src = "img/ui/leader_frame.webp";
