@@ -1317,7 +1317,43 @@ function showResultModal(isWin, data) {
     $("res-rank-row").classList.toggle("hidden", !data.isRankUp);
     $("res-rank").textContent = data.newRankName;
     r.classList.remove("hidden");
-    if (isWin && data.promotedGroup) showGroupPromotion(data.promotedGroup);
+    // ランクアップ → グループ昇格の順に演出を出す
+    const promo = () => { if (isWin && data.promotedGroup) showGroupPromotion(data.promotedGroup); };
+    if (isWin && data.isRankUp && data.newRankName) showRankUp(data.newRankName, promo);
+    else promo();
+}
+
+// ランクアップの演出（img/bg/rankup.webp の金の枠の真ん中に新しいランクの紋章が降りてくる。タップで閉じる）
+function showRankUp(rankName, onClose) {
+    let el = $("rank-up");
+    if (!el) {
+        el = document.createElement("div");
+        el.id = "rank-up";
+        el.className = "rankup-fx";
+        $("result").appendChild(el);
+    }
+    const icon = typeof rankIconHtml === "function" ? rankIconHtml(rankName, 260) : "";
+    el.innerHTML = `
+        <div class="ru-bg"></div>
+        <div class="ru-burst"></div>
+        <div class="ru-emblem">${icon}</div>
+        <div class="ru-text"><div class="ru-title">RANK UP</div><div class="ru-name">${esc(rankName)}</div></div>
+        <div class="gp-tap">タップで閉じる</div>`;
+    el.classList.remove("hidden", "out");
+    if (typeof GothicSoundManager !== "undefined" && GothicSoundManager.playGothicVictoryAnthem) {
+        try { GothicSoundManager.playGothicVictoryAnthem(); } catch (e) { /* 音が鳴らなくても続ける */ }
+    }
+    let done = false;
+    const close = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(el._t);
+        el.classList.add("out");
+        setTimeout(() => { el.classList.add("hidden"); if (onClose) onClose(); }, 400);
+    };
+    el.onclick = close;
+    clearTimeout(el._t);
+    el._t = setTimeout(close, 5000);
 }
 
 // グループ昇格の演出（結果画面の上に、金の枠と新しいグループの紋章を出す。タップで閉じる）
