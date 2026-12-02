@@ -265,10 +265,13 @@
             .ls-main { height: calc(var(--u) * 24); }
         }
     </style>
+<style>img.back-ic{height:1.9em;width:auto;vertical-align:middle;margin:-0.45em 0.35em -0.45em -0.2em;filter:drop-shadow(0 0 4px rgba(120,170,255,.5));transition:transform .15s}
+button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.06)}</style>
+<style>.arw img.back-ic{height:1.3em;margin:-0.3em 0.1em -0.3em 0}</style>
 </head>
 <body class="gd-page">
     <div class="dk-top">
-        <button class="dk-back" id="btn-back"><span class="arw">‹</span><span id="page-title">デッキ編成</span></button>
+        <button class="dk-back" id="btn-back"><span class="arw"><img class="back-ic" src="img/icons/back.webp" alt="" draggable="false"></span><span id="page-title">デッキ編成</span></button>
         <div class="dk-spacer"></div>
         <button class="sv-btn" id="btn-list-edit">一覧編集</button>
     </div>
