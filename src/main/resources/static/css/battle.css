@@ -1774,3 +1774,14 @@ body.big-leaders .leader.opp.framed .leader-ornament .leader-hp { top: calc(100%
 .gp-stage .gp-gem img, .gp-stage .gp-gem span { width: min(19vw, 34vh) !important; height: min(19vw, 34vh) !important; }
 .gp-stage .gp-sub { top: 85.5%; padding: 0.5% 0; background: linear-gradient(90deg, transparent 25%, rgba(4, 8, 24, 0.75) 40%, rgba(4, 8, 24, 0.75) 60%, transparent 75%); }
 .gp-stage .gp-gem img, .gp-stage .gp-gem span { width: min(22.8vw, 40.8vh) !important; height: min(22.8vw, 40.8vh) !important; }
+
+/* コストの丸：画像（img/ui/cost_gem.webp） */
+.card .gem.cost { background: url("../img/ui/cost_gem.webp") center / contain no-repeat !important; border: 0 !important; border-radius: 0; box-shadow: none !important;
+    width: calc(var(--fw) * 0.42); height: calc(var(--fw) * 0.42); filter: drop-shadow(0 2px 3px rgba(0,0,0,.8)); }
+.hand .card .gem.cost { width: calc(var(--hw) * 0.37); height: calc(var(--hw) * 0.37); }
+/* メニューのリタイア／バトルに戻る（画像ボタン） */
+.menu-list .img-mbtn, .choices .img-mbtn { border: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; cursor: pointer; line-height: 0;
+    transition: transform .12s, filter .12s; filter: drop-shadow(0 4px 8px rgba(0,0,0,.6)); }
+.img-mbtn img { display: block; height: calc(var(--u) * 6.4); width: auto; margin: 0 auto; }
+.img-mbtn:hover { transform: translateY(-2px) scale(1.04); filter: drop-shadow(0 0 12px rgba(150, 200, 255, 0.6)); }
+.img-mbtn .txt { display: block; line-height: 1.4; font-size: calc(var(--u) * 1.6); margin-top: calc(var(--u) * 0.4); }

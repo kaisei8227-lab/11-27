@@ -290,3 +290,7 @@
 .cv-card.r-bronze .cv-hp, .cv-card.r-silver .cv-hp, .cv-card.r-gold .cv-hp, .cv-card.r-legend .cv-hp { right: -11%; bottom: -8%; }
 .cv-card.r-bronze .cv-cost, .cv-card.r-silver .cv-cost, .cv-card.r-gold .cv-cost, .cv-card.r-legend .cv-cost { left: -10%; top: -7%; }
 .cv-card.r-bronze .cv-name, .cv-card.r-silver .cv-name, .cv-card.r-gold .cv-name, .cv-card.r-legend .cv-name { font-size: calc(var(--cw) * 0.088); }
+
+/* コストの丸：画像（img/ui/cost_gem.webp）。宝石の飾りぶん一回り大きく */
+.cv-card .cv-cost { background: url("../img/ui/cost_gem.webp") center / contain no-repeat !important; border: 0 !important; border-radius: 0; box-shadow: none !important;
+    width: calc(var(--cw) * 0.38); height: calc(var(--cw) * 0.38); filter: drop-shadow(0 2px 3px rgba(0,0,0,.8)); }
