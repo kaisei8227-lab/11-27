@@ -229,9 +229,10 @@ body.big-leaders .field.mine { top: 50.8%; }
 .field .card.ward {
     background: linear-gradient(160deg, #f4f8ff, var(--ward) 40%, #6c7a8c);
 }
-.field .card.ward::after {
+.field .card.ward::before {
     content: "";
     position: absolute;
+    z-index: 0;
     inset: -6%;
     border: 3px solid rgba(200, 215, 235, 0.85);
     border-radius: 45% 45% 30% 30% / 25% 25% 45% 45%;
@@ -1981,4 +1982,27 @@ body.big-leaders .leader.opp.framed .leader-ornament .leader-hp { top: calc(100%
     .turn-badge, .deck-badge { font-size: 10px; }
     .grave-count { font-size: 10px; }
     .deck-count, .info-row { font-size: max(11px, 1em); }
+}
+
+/* 守護：枠画像（::after）とぶつからないよう ::before で、枠の外側に盾形の光を出す */
+.field .card.ward.r-bronze::before, .field .card.ward.r-silver::before,
+.field .card.ward.r-gold::before, .field .card.ward.r-legend::before {
+    inset: -14% -17% -12% -17%;
+    border: calc(var(--fw) * 0.035) solid rgba(214, 228, 245, 0.95);
+    border-radius: 48% 48% 34% 34% / 22% 22% 40% 40%;
+    background: radial-gradient(ellipse at 50% 40%, rgba(200, 220, 245, 0.18), rgba(120, 150, 190, 0.05) 70%);
+    box-shadow: 0 0 calc(var(--fw) * 0.12) rgba(200, 225, 255, 0.75), inset 0 0 calc(var(--fw) * 0.08) rgba(200, 225, 255, 0.5);
+}
+/* スマホ横画面：手札が右のPP表示・EX PPボタンに重ならないよう、右端をPP表示の左で止める */
+@media (max-height: 500px) {
+    body.big-leaders .hand, .hand { right: calc(var(--u) * 33); }
+    .side-info.mine { z-index: 30; }
+}
+@media (max-height: 500px) {
+    body.big-leaders .hand {
+        bottom: calc(env(safe-area-inset-bottom, 0px) + var(--u) * 1.5);
+        left: calc(50% + var(--u) * 14);
+        right: calc(var(--u) * 33);
+    }
+    body.big-leaders { --hw: calc(var(--u) * 17.5); }
 }

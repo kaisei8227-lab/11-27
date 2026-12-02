@@ -430,8 +430,10 @@ function renderHand() {
         if (fresh.includes(card.uid)) { el.classList.add("drawn"); el.style.animationDelay = `${fresh.indexOf(card.uid) * 0.12}s`; }
         const off = i - (n - 1) / 2;
         el.style.setProperty("--x", `${off * spacing}px`);
-        el.style.setProperty("--y", `${off * off * 2}px`);
-        el.style.setProperty("--r", `${off * 3}deg`);
+        // 扇形のゆるい弧（枚数が多くても両端が画面の下に沈みすぎないよう、下がる量に上限）
+        const maxOff = Math.max((n - 1) / 2, 1);
+        el.style.setProperty("--y", `${(off / maxOff) ** 2 * Math.min(cardW * 0.1, maxOff * maxOff * 2)}px`);
+        el.style.setProperty("--r", `${(off / maxOff) * Math.min(9, maxOff * 3)}deg`);
         el.style.zIndex = 10 + i;
         if (canAct && Rules.canPlay(UI.game, UI.me, card)) el.classList.add("playable");
         if (UI.adviceUid === card.uid) el.classList.add("advice");
