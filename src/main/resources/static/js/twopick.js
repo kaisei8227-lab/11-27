@@ -62,7 +62,8 @@ const TwoPick = {
             classOptions: TwoPick.CLASSES().map((cls) => {
                 const legends = CARD_DATABASE.filter((c) => c.class === cls && c.rarity === "レジェンド" && !c.isToken);
                 const legend = TwoPick.rand(legends);
-                const other = TwoPick.drawOne(cls, Math.random() < 0.5 ? "シルバー" : "ゴールド", new Set([legend.id]));
+                // もう1枚は「レジェンド」か「ゴールド」（半々）
+                const other = TwoPick.drawOne(cls, Math.random() < 0.5 ? "レジェンド" : "ゴールド", new Set([legend.id]));
                 return { cls, cards: [legend.id, other.id] };
             }),
             cls: null, deck: [], round: 0, offer: null, rerolls: TwoPick.REROLLS, rerolled: false,
