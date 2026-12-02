@@ -9,174 +9,369 @@
     <title>Gothic Duel - デッキ編成</title>
     <link rel="stylesheet" href="css/card.css">
     <style>
-        body { overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
-        .view { flex: 1; min-height: 0; display: none; }
+        /* シャドバのデッキ編成の流れ：デッキ一覧 → デッキ新規作成 → リーダーセレクト → 編集 */
+        :root {
+            --u: min(1vw, 1.78vh);              /* 画面の大きさに合わせた単位（横長の画面で 1280px のとき約 12.8px） */
+            --gold: #c9a050; --gold-hi: #f3d98a;
+            --panel: linear-gradient(180deg, rgba(24, 18, 38, 0.96), rgba(10, 8, 18, 0.96));
+        }
+        html, body { height: 100%; }
+        body {
+            overflow: hidden; height: 100vh; display: flex; flex-direction: column; margin: 0;
+            background:
+                linear-gradient(rgba(8, 5, 14, 0.35), rgba(8, 5, 14, 0.6)),
+                url('img/bg/lobby.webp') center / cover no-repeat fixed, #0b0812;
+        }
+        .view { flex: 1; min-height: 0; display: none; position: relative; }
         .view.active { display: flex; }
 
-        /* ===== デッキ一覧 ===== */
-        #view-list { flex-direction: column; align-items: center; padding: 30px; overflow-y: auto; }
-        .deck-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; width: 100%; max-width: 1100px; }
-        .deck-tile {
-            position: relative; height: 150px; padding: 16px; border-radius: 12px; cursor: pointer;
-            border: 2px solid #4a668c; background: linear-gradient(145deg, #18283b, #0d1624);
-            display: flex; align-items: center; gap: 14px; transition: 0.15s; box-shadow: 0 6px 16px rgba(0,0,0,0.6);
+        /* ===== 上の帯（‹ デッキ編成） ===== */
+        .dk-top { display: flex; align-items: center; gap: calc(var(--u) * 1.5); padding: calc(var(--u) * 1.6) calc(var(--u) * 6) calc(var(--u) * 0.6); flex: none; }
+        .dk-back {
+            display: flex; align-items: center; gap: calc(var(--u) * 1.2); cursor: pointer; border: 0;
+            min-width: calc(var(--u) * 42); padding: calc(var(--u) * 0.6) calc(var(--u) * 4) calc(var(--u) * 0.6) calc(var(--u) * 1.2);
+            background: linear-gradient(90deg, rgba(30, 22, 46, 0.95) 60%, transparent);
+            clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%);
+            border-top: 1px solid rgba(243, 217, 138, 0.35); border-bottom: 1px solid rgba(243, 217, 138, 0.35);
+            color: #f1e6cf; font-family: "Shippori Mincho", serif; font-size: calc(var(--u) * 2.6); letter-spacing: 0.12em; text-align: left;
         }
-        .deck-tile { overflow: hidden; }
-        .deck-tile > .cv-emblem, .deck-tile .dt-active { position: relative; z-index: 1; }
-        .deck-tile .dt-active { position: absolute; }
-        .deck-tile .dt-name, .deck-tile .dt-class, .deck-tile .dt-count { text-shadow: 0 1px 3px #000, 0 0 6px #000; }
-        .deck-tile:hover { border-color: #ffd700; transform: translateY(-3px); }
-        .deck-tile .cv-emblem { font-size: 64px; }
-        .deck-tile .dt-name { font-size: 18px; font-weight: bold; color: #f1e6cf; font-family: "Shippori Mincho", serif; }
-        .deck-tile .dt-class { font-size: 13px; color: #a2c497; margin-top: 4px; }
-        .deck-tile .dt-count { font-family: var(--title); font-size: 16px; color: #ffd700; margin-top: 8px; }
-        .deck-tile .dt-count.ng { color: #ff7d8f; }
-        .deck-tile .dt-active { position: absolute; top: 10px; right: 10px; padding: 2px 10px; border-radius: 10px; background: #00a3cc; color: #001; font-size: 12px; font-weight: bold; }
-        .deck-tile.new { justify-content: center; border-style: dashed; color: #c9a050; font-size: 18px; font-weight: bold; }
-        .list-hint { color: #a792ba; font-size: 13px; margin: 0 0 20px; }
-
-        /* ===== クラス選択 ===== */
-        #view-class { flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 20px; }
-        .class-title { font-family: var(--title); font-size: 26px; color: #ffd700; }
-        .class-grid { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; max-width: 1200px; }
-        .class-card {
-            width: 150px; height: 230px; border-radius: 14px; cursor: pointer; padding: 18px 10px;
-            display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
-            border: 2px solid #c9a050; transition: 0.2s; box-shadow: 0 8px 20px rgba(0,0,0,0.7);
+        .dk-back .arw { color: var(--gold-hi); font-size: calc(var(--u) * 3.2); line-height: 1; font-family: serif; }
+        .dk-back:hover .arw { transform: translateX(-3px); }
+        .dk-spacer { flex: 1; }
+        .sv-btn {
+            position: relative; cursor: pointer; font-family: "Shippori Mincho", serif; font-weight: 700; letter-spacing: 0.1em;
+            padding: calc(var(--u) * 0.8) calc(var(--u) * 3); font-size: calc(var(--u) * 1.7); color: #f1e6cf;
+            border: 2px solid var(--gold); border-radius: calc(var(--u) * 0.6);
+            background: linear-gradient(180deg, #2b2140, #140f22);
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 3px 10px rgba(0, 0, 0, 0.6);
+            clip-path: polygon(calc(var(--u) * 0.8) 0, calc(100% - var(--u) * 0.8) 0, 100% 50%, calc(100% - var(--u) * 0.8) 100%, calc(var(--u) * 0.8) 100%, 0 50%);
+            transition: filter 0.15s, transform 0.1s; white-space: nowrap;
         }
-        .class-card:hover { transform: translateY(-8px) scale(1.03); border-color: #fff; box-shadow: 0 0 30px rgba(255, 215, 0, 0.5); }
-        .class-card .cv-emblem { font-size: 80px; }
-        .class-card .cc-name { font-family: "Shippori Mincho", serif; font-size: 22px; font-weight: 800; color: #ffd700; }
-        .class-card .cc-theme { font-size: 12px; color: #e0d8e8; line-height: 1.4; }
+        .sv-btn:hover { filter: brightness(1.25); }
+        .sv-btn:active { transform: translateY(1px); }
+        .sv-btn.primary { color: #1b1206; border-color: var(--gold-hi); background: linear-gradient(180deg, #f6dc8f, #c08a2c); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4); }
+        .sv-btn.danger { border-color: #b94a5c; color: #ffc9d1; background: linear-gradient(180deg, #4a1822, #220a10); }
+        .sv-btn.on { border-color: var(--gold-hi); box-shadow: 0 0 14px rgba(243, 217, 138, 0.6); }
+        .sv-btn:disabled { opacity: 0.45; cursor: default; filter: none; }
 
-        /* ===== 編集 ===== */
-        #view-edit { min-height: 0; }
-        .pool-side { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-        .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 18px; background: rgba(5, 10, 20, 0.7); border-bottom: 1px solid rgba(201, 160, 80, 0.25); }
-        .cost-chips { display: flex; gap: 4px; align-items: center; font-size: 12px; color: #8ba880; }
-        .pool-grid { flex: 1; overflow-y: auto; padding: 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 24px 18px; align-content: start; --cw: 112px; }
-        .pool-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
-        .pool-item:hover .cv-card { transform: translateY(-4px); box-shadow: 0 0 0 2px #ffd700, 0 8px 18px rgba(0,0,0,0.7); }
-        .pool-item.maxed .cv-card { filter: brightness(0.5); }
-        .pool-item .owned { font-size: 11px; color: #8fd0ff; }
-        .pool-item .owned.none { color: #776c88; }
-        .pool-empty { color: #a792ba; padding: 40px; }
-
-        .deck-side { width: 330px; display: flex; flex-direction: column; border-left: 1.5px solid #c9a050; background: rgba(8, 10, 20, 0.92); }
-        .ds-head { padding: 14px; border-bottom: 1px solid rgba(201, 160, 80, 0.3); display: flex; flex-direction: column; gap: 10px; }
-        .ds-head .row { display: flex; align-items: center; gap: 10px; }
-        .ds-head .cv-emblem { font-size: 36px; }
-        .ds-head .gd-input { flex: 1; min-width: 0; }
-        .ds-total { font-family: var(--title); font-size: 26px; color: #ffd700; }
-        .ds-total.ng { color: #ff7d8f; }
-        .ds-breakdown { font-size: 12px; color: #a2c497; }
-        .curve { display: flex; align-items: flex-end; gap: 6px; height: 64px; padding-top: 4px; }
-        .curve .bar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: #a2c497; }
-        .curve .fill-bg { width: 100%; height: 40px; background: rgba(255,255,255,0.07); border-radius: 2px; display: flex; align-items: flex-end; }
-        .curve .fill { width: 100%; background: linear-gradient(#5fb7ff, #1d6fd1); border-radius: 2px; transition: height 0.2s; }
-        .curve .num { width: 16px; height: 16px; border-radius: 50%; background: #1d334e; border: 1px solid #5c96f5; color: #fff; display: grid; place-items: center; font-weight: bold; }
-        .ds-list { flex: 1; overflow-y: auto; padding: 8px 10px; }
-        .ds-row {
-            display: flex; align-items: center; gap: 8px; height: 34px; margin-bottom: 4px; padding: 0 8px 0 4px; cursor: pointer;
-            border-radius: 6px; border: 1px solid rgba(201, 160, 80, 0.25);
-            background: linear-gradient(90deg, rgba(40, 30, 60, 0.9), rgba(15, 12, 25, 0.9));
+        /* ===== デッキ一覧（3×3 のデッキ枠＋左右の矢印＋ページの点） ===== */
+        #view-list { flex-direction: column; align-items: center; justify-content: center; padding: 0 calc(var(--u) * 6) calc(var(--u) * 2); }
+        .dk-page { position: relative; width: min(100%, calc(var(--u) * 140)); }
+        .dk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 2.2) calc(var(--u) * 2.6); }
+        .dk-slot {
+            position: relative; aspect-ratio: 2.9 / 1; overflow: hidden; cursor: pointer;
+            border: 1.5px solid rgba(201, 160, 80, 0.35); background: rgba(10, 8, 16, 0.78);
+            box-shadow: inset 0 0 calc(var(--u) * 3) rgba(0, 0, 0, 0.9), 0 4px 14px rgba(0, 0, 0, 0.55);
+            transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
         }
-        .ds-row:hover { border-color: #ff7d8f; }
-        .ds-row .g { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: bold; color: #fff;
-            background: radial-gradient(circle at 35% 30%, #a8dcff, #1d6fd1 60%, #062a5c); border: 1px solid #f3d98a; flex: none; }
-        .ds-row .n { flex: 1; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: "Shippori Mincho", serif; }
-        .ds-row .n.ace { color: #ffd76a; }
-        .ds-row .c { font-family: var(--title); color: #ffd700; font-size: 13px; }
-        .ds-empty { color: #776c88; font-size: 13px; text-align: center; padding: 30px 10px; line-height: 1.7; }
-        .ds-actions { padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border-top: 1px solid rgba(201, 160, 80, 0.3); }
-        .ds-actions .gd-btn.primary { grid-column: span 2; padding: 10px; font-size: 16px; }
+        .dk-slot:hover { border-color: var(--gold-hi); transform: translateY(-2px); box-shadow: 0 0 18px rgba(243, 217, 138, 0.35); }
+        .dk-slot.empty { display: grid; place-items: center; }
+        .dk-slot.empty .new-label { font-family: "Shippori Mincho", serif; font-size: calc(var(--u) * 2.2); color: rgba(241, 230, 207, 0.22); letter-spacing: 0.2em; }
+        .dk-slot.empty:hover .new-label { color: rgba(243, 217, 138, 0.8); }
+        .dk-slot .deck-art .deck-art-leader { object-position: center 18%; }
+        .dk-slot .shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg, rgba(5, 3, 10, 0.92) 0%, rgba(5, 3, 10, 0.35) 45%, transparent 70%); }
+        .dk-slot .info { position: absolute; left: 4%; right: 4%; bottom: 7%; z-index: 2; display: flex; align-items: flex-end; gap: calc(var(--u) * 1); }
+        .dk-slot .emb { font-size: calc(var(--u) * 2.6); line-height: 1; }
+        .dk-slot .emb .cv-emblem { font-size: inherit; }
+        .dk-slot .nm { flex: 1; min-width: 0; font-family: "Shippori Mincho", serif; font-weight: 700; color: #f6ecd6; font-size: calc(var(--u) * 1.7);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+        .dk-slot .ct { font-family: var(--title); color: var(--gold-hi); font-size: calc(var(--u) * 1.5); text-shadow: 0 1px 3px #000; }
+        .dk-slot .ct.ng { color: #ff8b9b; }
+        .dk-slot .act { position: absolute; top: 0; left: 0; z-index: 2; padding: calc(var(--u) * 0.3) calc(var(--u) * 1.4); font-size: calc(var(--u) * 1.15); font-weight: bold;
+            color: #1b1206; background: linear-gradient(90deg, #f6dc8f, #c08a2c); clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%); }
+        .dk-slot .del { position: absolute; top: 6%; right: 3%; z-index: 3; display: none; width: calc(var(--u) * 3); height: calc(var(--u) * 3); border-radius: 50%;
+            border: 2px solid #ffb3bf; background: #6b1424; color: #fff; font-size: calc(var(--u) * 1.8); line-height: 1; cursor: pointer; }
+        body.list-edit .dk-slot:not(.empty) .del { display: grid; place-items: center; }
+        body.list-edit .dk-slot:not(.empty) { animation: wobble 0.5s ease-in-out infinite alternate; }
+        @keyframes wobble { from { transform: rotate(-0.4deg); } to { transform: rotate(0.4deg); } }
+        .dk-arrow {
+            position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; cursor: pointer; border: 0; background: none;
+            font-size: calc(var(--u) * 6); color: var(--gold-hi); text-shadow: 0 0 10px rgba(0, 0, 0, 0.9), 0 0 14px rgba(201, 160, 80, 0.6); font-family: serif; line-height: 1;
+        }
+        .dk-arrow.l { left: calc(var(--u) * -5.5); }
+        .dk-arrow.r { right: calc(var(--u) * -5.5); }
+        .dk-arrow:disabled { opacity: 0.2; cursor: default; }
+        .dk-dots { display: flex; gap: calc(var(--u) * 0.9); justify-content: center; margin-top: calc(var(--u) * 2.2); }
+        .dk-dots span { width: calc(var(--u) * 0.9); height: calc(var(--u) * 0.9); border-radius: 50%; background: rgba(160, 150, 190, 0.35); }
+        .dk-dots span.on { background: #fff4c6; box-shadow: 0 0 8px #f3d98a; }
 
-        .craft-row { display: flex; gap: 8px; }
-        .craft-row button { flex: 1; }
-        .toast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); padding: 10px 22px; border-radius: 20px; background: rgba(10, 8, 20, 0.95); border: 1px solid #c9a050; color: #ffe6a8; z-index: 300; display: none; }
+        /* ===== シャドバ風のモーダル（タイトル帯＋×） ===== */
+        .sv-modal { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(3px); }
+        .sv-modal.open { display: flex; }
+        .sv-box {
+            position: relative; width: min(92vw, calc(var(--u) * 92)); max-height: 92vh; overflow: auto;
+            border: 2px solid var(--gold); border-radius: calc(var(--u) * 0.8);
+            background: var(--panel); box-shadow: 0 0 0 1px #000, 0 0 40px rgba(201, 160, 80, 0.3), 0 20px 60px rgba(0, 0, 0, 0.8);
+            animation: box-in 0.18s ease-out;
+        }
+        @keyframes box-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+        .sv-box .sv-title {
+            text-align: center; padding: calc(var(--u) * 1.4); font-family: "Shippori Mincho", serif; font-size: calc(var(--u) * 2.5); letter-spacing: 0.18em; color: #f6ecd6;
+            background: linear-gradient(90deg, transparent, rgba(201, 160, 80, 0.18), transparent); border-bottom: 1px solid rgba(201, 160, 80, 0.35);
+        }
+        .sv-box .sv-x { position: absolute; top: calc(var(--u) * 0.9); right: calc(var(--u) * 1.6); cursor: pointer; font-size: calc(var(--u) * 3.2); color: #f6ecd6; background: none; border: 0; line-height: 1; }
+        .sv-box .sv-body { padding: calc(var(--u) * 2.4) calc(var(--u) * 4); }
+        .sv-box .sv-foot { display: flex; gap: calc(var(--u) * 2); justify-content: center; padding: 0 calc(var(--u) * 4) calc(var(--u) * 2.4); }
+        .sv-box .sv-foot .sv-btn { min-width: calc(var(--u) * 22); }
+        .sv-lead { text-align: center; color: #e6dccb; font-size: calc(var(--u) * 1.8); letter-spacing: 0.08em; margin: 0 0 calc(var(--u) * 2.2); }
+        .sv-choices { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1.4) calc(var(--u) * 2); max-width: calc(var(--u) * 66); margin: 0 auto; }
+        .sv-choices .sv-btn { padding: calc(var(--u) * 1.3); font-size: calc(var(--u) * 2); }
+        .sv-field { width: 100%; box-sizing: border-box; padding: calc(var(--u) * 1); font-size: calc(var(--u) * 1.6); border-radius: calc(var(--u) * 0.5); border: 1px solid var(--gold); background: #0b0812; color: #f1e6cf; font-family: monospace; }
+        textarea.sv-field { height: calc(var(--u) * 10); resize: none; }
+        .sv-note { color: #a99cbd; font-size: calc(var(--u) * 1.3); margin-top: calc(var(--u) * 1); line-height: 1.6; }
+        .copy-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 1.2); }
+        .copy-list .dk-slot .nm { font-size: calc(var(--u) * 1.4); }
+
+        /* ===== リーダーセレクト ===== */
+        .ls-box { width: min(94vw, calc(var(--u) * 112)); }
+        .ls-main { position: relative; height: calc(var(--u) * 26); overflow: hidden; }
+        .ls-art { position: absolute; right: 2%; top: 2%; bottom: 0; height: 98%; aspect-ratio: 3 / 4; display: flex; justify-content: center; pointer-events: none; }
+        .ls-art img { height: 100%; width: auto; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 0 24px rgba(0, 0, 0, 0.8));
+            -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent); mask-image: linear-gradient(to bottom, #000 80%, transparent); animation: ls-in 0.35s ease-out; }
+        @keyframes ls-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+        .ls-bg { position: absolute; inset: 0; opacity: 0.45; }
+        .ls-bg img { width: 100%; height: 100%; object-fit: cover; filter: blur(1px) brightness(0.7); }
+        .ls-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10, 8, 18, 0.95) 30%, rgba(10, 8, 18, 0.4) 65%, rgba(10, 8, 18, 0.1)); }
+        .ls-info { position: relative; z-index: 1; width: 48%; padding: calc(var(--u) * 2.4) 0 0 calc(var(--u) * 3); }
+        .ls-name { display: inline-flex; flex-direction: column; gap: calc(var(--u) * 0.3); padding: calc(var(--u) * 0.8) calc(var(--u) * 8) calc(var(--u) * 0.8) calc(var(--u) * 1.6);
+            background: linear-gradient(90deg, var(--cls-c, #5a2a3a), transparent); clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%); }
+        .ls-name .c { font-family: "Shippori Mincho", serif; font-size: calc(var(--u) * 2.6); font-weight: 800; color: #fff; letter-spacing: 0.15em; display: flex; align-items: center; gap: calc(var(--u) * 1); }
+        .ls-name .c .cv-emblem { font-size: calc(var(--u) * 2.8); }
+        .ls-name .l { font-size: calc(var(--u) * 1.9); color: #f6ecd6; letter-spacing: 0.1em; }
+        .ls-desc { margin-top: calc(var(--u) * 1.8); padding-top: calc(var(--u) * 1.6); border-top: 1px solid rgba(201, 160, 80, 0.35);
+            color: #ece2d0; font-size: calc(var(--u) * 1.65); line-height: 1.9; letter-spacing: 0.06em; white-space: pre-line; }
+        .ls-icons { display: flex; gap: calc(var(--u) * 1.2); justify-content: center; padding: calc(var(--u) * 1.4) calc(var(--u) * 2) calc(var(--u) * 1.4); }
+        .ls-icon { position: relative; width: calc(var(--u) * 7.6); aspect-ratio: 1; cursor: pointer; overflow: hidden; border: 2px solid rgba(201, 160, 80, 0.55);
+            background: var(--ic-bg, #1a1426); transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s; }
+        .ls-icon img { width: 100%; height: 100%; object-fit: cover; }
+        .ls-icon .badge { position: absolute; right: 2px; bottom: 2px; width: 34%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 3px;
+            background: rgba(0, 0, 0, 0.75); border: 1px solid rgba(201, 160, 80, 0.6); font-size: calc(var(--u) * 1.8); }
+        .ls-icon .badge .cv-emblem { font-size: inherit; }
+        .ls-icon .sigil { position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(var(--u) * 5); color: rgba(243, 217, 138, 0.5); }
+        .ls-icon:hover { transform: translateY(-3px); }
+        .ls-icon.on { border-color: #9fe7ff; box-shadow: 0 0 0 2px #2bb7ff, 0 0 18px rgba(80, 200, 255, 0.85); }
+
+        /* ===== 編集画面 ===== */
+        #view-edit { flex-direction: column; }
+        .ed-bar {
+            display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: calc(var(--u) * 1) calc(var(--u) * 2.4);
+            padding: calc(var(--u) * 1) calc(var(--u) * 4); background: linear-gradient(180deg, rgba(14, 10, 24, 0.95), rgba(8, 6, 14, 0.92));
+            border-top: 1px solid rgba(201, 160, 80, 0.3); border-bottom: 1px solid rgba(201, 160, 80, 0.3);
+        }
+        .ed-left { display: flex; flex-direction: column; gap: calc(var(--u) * 1); min-width: 0; }
+        .ed-row { display: flex; align-items: center; gap: calc(var(--u) * 1.2); min-width: 0; }
+        .ed-cls { font-family: var(--title); color: #e6dccb; font-size: calc(var(--u) * 1.5); letter-spacing: 0.1em; }
+        .ed-emb { font-size: calc(var(--u) * 3); line-height: 1; }
+        .ed-emb .cv-emblem { font-size: inherit; }
+        .ed-name { flex: 1; min-width: calc(var(--u) * 12); display: flex; align-items: center; gap: calc(var(--u) * 0.8);
+            border-bottom: 1px solid rgba(201, 160, 80, 0.4); background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), transparent); padding: 0 calc(var(--u) * 0.6); }
+        .ed-name input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: #f6ecd6; font-family: "Shippori Mincho", serif; font-size: calc(var(--u) * 1.9); padding: calc(var(--u) * 0.6) 0; }
+        .ed-name .pen { width: calc(var(--u) * 3.2); height: calc(var(--u) * 3.2); border-radius: 50%; border: 2px solid var(--gold); background: #1c1530; color: var(--gold-hi); cursor: pointer; font-size: calc(var(--u) * 1.5); }
+        .ed-btns { display: flex; gap: calc(var(--u) * 1); }
+        .ed-btns .sv-btn { padding: calc(var(--u) * 0.6) calc(var(--u) * 2.2); font-size: calc(var(--u) * 1.55); }
+        .curve { display: flex; gap: calc(var(--u) * 0.5); align-items: flex-end; }
+        .curve .bar { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 0.3); font-family: var(--title); color: #f1e6cf; font-size: calc(var(--u) * 1.3); }
+        .curve .fill-bg { width: calc(var(--u) * 1.6); height: calc(var(--u) * 5); background: rgba(80, 255, 160, 0.08); border: 1px solid rgba(120, 220, 160, 0.2); display: flex; align-items: flex-end; }
+        .curve .fill { width: 100%; background: linear-gradient(#a8ffcf, #2fb26b); box-shadow: 0 0 6px rgba(80, 255, 160, 0.6); transition: height 0.2s; }
+        .curve .num { width: calc(var(--u) * 2.4); height: calc(var(--u) * 2.4); border-radius: 50%; display: grid; place-items: center; font-weight: bold; color: #fff;
+            background: radial-gradient(circle at 35% 30%, #9fe8b6, #1f8a4c 60%, #0b3d21); border: 1px solid #d6f5e0; font-size: calc(var(--u) * 1.25); }
+        .ed-count { display: grid; grid-template-columns: auto auto; gap: 0 calc(var(--u) * 1.6); align-items: center; font-family: var(--title); }
+        .ed-total { grid-column: span 2; text-align: right; font-size: calc(var(--u) * 3); color: #fff; letter-spacing: 0.04em; }
+        .ed-total.ng { color: #ff9aaa; }
+        .ed-count .k { font-size: calc(var(--u) * 1.6); letter-spacing: 0.06em; }
+        .ed-count .k.f { color: #ff8fb0; } .ed-count .k.s { color: #c49bff; }
+        .ed-count .v { text-align: right; font-size: calc(var(--u) * 1.7); color: #7fe3a8; }
+        .ed-side { display: flex; flex-direction: column; gap: calc(var(--u) * 1); }
+        .ed-side .sv-btn { padding: calc(var(--u) * 0.6) calc(var(--u) * 2.4); font-size: calc(var(--u) * 1.55); }
+
+        /* デッキに入っているカード */
+        .ed-deck { flex: 1; min-height: 0; margin: calc(var(--u) * 1.2) calc(var(--u) * 6); border: 1px solid rgba(201, 160, 80, 0.25);
+            background: rgba(14, 12, 24, 0.72); overflow-y: auto; position: relative; }
+        .ed-deck-grid { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.4) calc(var(--u) * 0.8); padding: calc(var(--u) * 1.6) calc(var(--u) * 1.6) calc(var(--u) * 1); --cw: calc(var(--u) * 6.4); }
+        .ed-deck .dc { position: relative; cursor: pointer; transition: transform 0.12s; }
+        .ed-deck .dc:hover { transform: translateY(-3px); }
+        .ed-deck .dc:hover .cv-card { box-shadow: 0 0 0 2px #ff8b9b; }
+        .ed-deck .dc .n { position: absolute; top: calc(var(--u) * -1); right: calc(var(--u) * -0.6); z-index: 2; padding: 0 calc(var(--u) * 0.6); border-radius: calc(var(--u) * 0.4);
+            background: rgba(10, 8, 18, 0.92); border: 1px solid var(--gold); color: #fff; font-family: var(--title); font-size: calc(var(--u) * 1.2); }
+        .ed-deck .dc.pop { animation: pop 0.25s ease-out; }
+        @keyframes pop { from { transform: scale(1.25); } to { transform: none; } }
+        .ed-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 1); color: rgba(220, 210, 235, 0.35); pointer-events: none; }
+        .ed-empty .ico { font-size: calc(var(--u) * 6); line-height: 1; }
+        .ed-empty .t { font-size: calc(var(--u) * 1.4); letter-spacing: 0.1em; }
+
+        /* 下のカード置き場（1列＋ページ送り） */
+        .ed-pool { flex: none; padding: calc(var(--u) * 0.6) calc(var(--u) * 6) calc(var(--u) * 1.2); background: linear-gradient(180deg, rgba(10, 8, 18, 0.2), rgba(10, 8, 18, 0.85)); }
+        .pool-wrap { position: relative; }
+        .pool-row { display: flex; justify-content: center; gap: calc(var(--u) * 1.6); --cw: calc(var(--u) * 11); min-height: calc(var(--u) * 16.6); padding-top: calc(var(--u) * 1.4); }
+        .pool-item { position: relative; cursor: pointer; transition: transform 0.12s; }
+        .pool-item:hover { transform: translateY(-5px); }
+        .pool-item:hover .cv-card { box-shadow: 0 0 0 2px var(--gold-hi), 0 8px 18px rgba(0, 0, 0, 0.7); }
+        .pool-item.maxed .cv-card { filter: brightness(0.45) grayscale(0.4); }
+        .pool-item .n { position: absolute; top: calc(var(--u) * -1.2); right: calc(var(--u) * -0.4); z-index: 2; padding: 0 calc(var(--u) * 0.8); border-radius: calc(var(--u) * 0.5);
+            background: rgba(10, 8, 18, 0.92); border: 1px solid rgba(201, 160, 80, 0.7); color: #fff; font-family: var(--title); font-size: calc(var(--u) * 1.35); }
+        .pool-empty { color: #a99cbd; align-self: center; font-size: calc(var(--u) * 1.6); }
+        .pool-wrap .dk-arrow { font-size: calc(var(--u) * 5.5); }
+        .pool-wrap .dk-arrow.l { left: calc(var(--u) * -5.2); }
+        .pool-wrap .dk-arrow.r { right: calc(var(--u) * -5.2); }
+        .pool-foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: calc(var(--u) * 2); margin-top: calc(var(--u) * 1); }
+        .seg { display: inline-flex; border: 1px solid rgba(201, 160, 80, 0.55); }
+        .seg button { cursor: pointer; border: 0; padding: calc(var(--u) * 0.7) calc(var(--u) * 3); font-family: "Shippori Mincho", serif; font-size: calc(var(--u) * 1.7); letter-spacing: 0.1em;
+            color: #cfc4b2; background: rgba(18, 14, 30, 0.9); }
+        .seg button.on { color: #fff; background: linear-gradient(180deg, #6b4fa8, #33246a); box-shadow: inset 0 0 12px rgba(200, 170, 255, 0.4); }
+        .page-no { font-family: var(--title); color: #e6dccb; font-size: calc(var(--u) * 1.7); letter-spacing: 0.1em; }
+        .page-no::before, .page-no::after { content: "──"; color: rgba(201, 160, 80, 0.5); margin: 0 calc(var(--u) * 1); }
+        .foot-r { display: flex; gap: calc(var(--u) * 1.2); justify-content: flex-end; align-items: center; }
+        .search { display: flex; align-items: center; background: #0d0a16; border: 1px solid rgba(201, 160, 80, 0.4); padding: 0 calc(var(--u) * 0.8); }
+        .search input { width: calc(var(--u) * 18); background: none; border: 0; outline: 0; color: #f1e6cf; font-size: calc(var(--u) * 1.5); padding: calc(var(--u) * 0.7) 0; }
+        .search span { color: #a99cbd; }
+        .foot-r .sv-btn { padding: calc(var(--u) * 0.6) calc(var(--u) * 2.2); font-size: calc(var(--u) * 1.55); }
+
+        /* 絞り込み */
+        .flt-sec { margin-bottom: calc(var(--u) * 1.8); }
+        .flt-sec h4 { margin: 0 0 calc(var(--u) * 0.8); color: var(--gold-hi); font-family: "Shippori Mincho", serif; font-size: calc(var(--u) * 1.6); letter-spacing: 0.1em; }
+        .chips { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 0.8); }
+        .chip { cursor: pointer; padding: calc(var(--u) * 0.5) calc(var(--u) * 1.6); border: 1px solid #4b3d66; background: #161024; color: #cfc4b2; font-size: calc(var(--u) * 1.5); border-radius: calc(var(--u) * 2); }
+        .chip.on { border-color: var(--gold-hi); color: #1b1206; background: linear-gradient(180deg, #f6dc8f, #c08a2c); }
+
+        /* デッキ確認 */
+        .chk-list { columns: 2; column-gap: calc(var(--u) * 3); }
+        .chk-row { break-inside: avoid; display: flex; align-items: center; gap: calc(var(--u) * 1); padding: calc(var(--u) * 0.5) calc(var(--u) * 0.8); margin-bottom: calc(var(--u) * 0.5);
+            border: 1px solid rgba(201, 160, 80, 0.25); background: linear-gradient(90deg, rgba(40, 30, 60, 0.9), rgba(15, 12, 25, 0.9)); font-size: calc(var(--u) * 1.5); }
+        .chk-row .g { width: calc(var(--u) * 2.4); height: calc(var(--u) * 2.4); border-radius: 50%; display: grid; place-items: center; font-weight: bold; color: #fff; flex: none;
+            background: radial-gradient(circle at 35% 30%, #9fe8b6, #1f8a4c 60%, #0b3d21); font-size: calc(var(--u) * 1.3); }
+        .chk-row .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: "Shippori Mincho", serif; }
+        .chk-row .nm.ace { color: #ffd76a; }
+        .chk-row .x { font-family: var(--title); color: var(--gold-hi); }
+
+        /* デッキを押したときのメニュー */
+        .dm-box { width: min(92vw, calc(var(--u) * 70)); }
+        .dm-head { position: relative; height: calc(var(--u) * 16); overflow: hidden; border-bottom: 1px solid rgba(201, 160, 80, 0.35); }
+        .dm-head .shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg, rgba(5, 3, 10, 0.95), transparent 70%); }
+        .dm-head .t { position: absolute; left: calc(var(--u) * 3); bottom: calc(var(--u) * 1.6); z-index: 2; }
+        .dm-head .t .nm { font-family: "Shippori Mincho", serif; font-size: calc(var(--u) * 2.6); color: #fff; font-weight: 800; text-shadow: 0 2px 6px #000; }
+        .dm-head .t .sub { color: #e6dccb; font-size: calc(var(--u) * 1.5); margin-top: calc(var(--u) * 0.4); }
+
+        .toast { position: fixed; left: 50%; bottom: calc(var(--u) * 4); transform: translateX(-50%); padding: calc(var(--u) * 1) calc(var(--u) * 2.4); border-radius: calc(var(--u) * 2);
+            background: rgba(10, 8, 20, 0.95); border: 1px solid var(--gold); color: #ffe6a8; z-index: 300; display: none; font-size: calc(var(--u) * 1.6); }
+
+        /* スマホの横画面：上下を詰める */
+        @media (max-height: 500px) {
+            :root { --u: min(1vw, 2vh); }
+            .dk-top { padding-top: calc(var(--u) * 1); padding-bottom: 0; }
+            .ed-deck { margin: calc(var(--u) * 0.6) calc(var(--u) * 6); }
+            .pool-row { --cw: calc(var(--u) * 10.5); min-height: calc(var(--u) * 15.8); padding-top: calc(var(--u) * 1.2); }
+            .ed-bar { padding-top: calc(var(--u) * 0.6); padding-bottom: calc(var(--u) * 0.6); }
+            .curve .fill-bg { height: calc(var(--u) * 3.4); }
+            .ls-main { height: calc(var(--u) * 24); }
+        }
     </style>
 </head>
 <body class="gd-page">
-    <header class="gd-header">
-        <button class="gd-btn" id="btn-back">‹ 戻る</button>
-        <div class="gd-title" id="page-title">DECK</div>
-        <div class="gd-spacer"></div>
-        <button class="gd-btn" onclick="location.href='catalog.html'">📖 図鑑</button>
-        <div class="gd-chip" title="ガチャは無く、すべてのカードを自由に使えます" style="border-color:#48bb78;color:#9ae6b4">全カード使用可能</div>
-    </header>
+    <div class="dk-top">
+        <button class="dk-back" id="btn-back"><span class="arw">‹</span><span id="page-title">デッキ編成</span></button>
+        <div class="dk-spacer"></div>
+        <button class="sv-btn" id="btn-list-edit">一覧編集</button>
+    </div>
 
     <!-- デッキ一覧 -->
     <section class="view" id="view-list">
-        <p class="list-hint">デッキを選んで編集、または使用するデッキに設定します（バトルでは「使用中」のデッキを使います）</p>
-        <div class="deck-grid" id="deck-grid"></div>
-    </section>
-
-    <!-- クラス選択 -->
-    <section class="view" id="view-class">
-        <div class="class-title">クラスを選択</div>
-        <div class="class-grid" id="class-grid"></div>
-        <div style="color:#a792ba;font-size:13px">デッキは「選んだクラス＋無所属」のカードで組みます</div>
+        <div class="dk-page">
+            <button class="dk-arrow l" id="list-prev" aria-label="前のページ">‹</button>
+            <div class="dk-grid" id="deck-grid"></div>
+            <button class="dk-arrow r" id="list-next" aria-label="次のページ">›</button>
+        </div>
+        <div class="dk-dots" id="list-dots"></div>
     </section>
 
     <!-- 編集 -->
     <section class="view" id="view-edit">
-        <div class="pool-side">
-            <div class="filters">
-                <div class="gd-tabs" id="pool-tabs"></div>
-                <div class="cost-chips" id="cost-chips">コスト</div>
-                <input class="gd-input" id="search" placeholder="カード名・効果で検索" style="width:220px">
-            </div>
-            <div class="pool-grid" id="pool-grid"></div>
-        </div>
-        <aside class="deck-side">
-            <div class="ds-head">
-                <div class="row"><span id="ds-emblem"></span><input class="gd-input" id="deck-name" maxlength="16"></div>
-                <div class="row" style="justify-content:space-between">
-                    <span class="ds-total" id="ds-total">0 / 40</span>
-                    <span class="ds-breakdown" id="ds-breakdown"></span>
+        <div class="ed-bar">
+            <div class="ed-left">
+                <div class="ed-row">
+                    <span class="ed-cls">CLASS</span><span class="ed-emb" id="ed-emb"></span>
+                    <label class="ed-name"><input id="deck-name" maxlength="16"><button class="pen" type="button" id="btn-pen" title="デッキ名を変える">✎</button></label>
                 </div>
-                <div class="curve" id="curve"></div>
+                <div class="ed-btns">
+                    <button class="sv-btn primary" id="btn-save">保存する</button>
+                    <button class="sv-btn" id="btn-auto">自動編成</button>
+                    <button class="sv-btn" id="btn-clear">クリア</button>
+                </div>
             </div>
-            <div class="ds-list" id="ds-list"></div>
-            <div class="ds-actions">
-                <button class="gd-btn" id="btn-auto">自動編成</button>
-                <button class="gd-btn" id="btn-clear">クリア</button>
-                <button class="gd-btn primary" id="btn-save">保存する</button>
+            <div class="curve" id="curve"></div>
+            <div class="ed-count">
+                <div class="ed-total" id="ds-total">0 / 40</div>
+                <span class="k f">CREATURE</span><span class="v" id="cnt-f">0</span>
+                <span class="k s">SPELL</span><span class="v" id="cnt-s">0</span>
             </div>
-        </aside>
+            <div class="ed-side">
+                <button class="sv-btn" id="btn-check">デッキ確認</button>
+                <button class="sv-btn" id="btn-filter-top">絞り込み</button>
+            </div>
+        </div>
+        <div class="ed-deck" id="ed-deck"><div class="ed-deck-grid" id="ds-list"></div></div>
+        <div class="ed-pool">
+            <div class="pool-wrap">
+                <button class="dk-arrow l" id="pool-prev" aria-label="前のページ">‹</button>
+                <div class="pool-row" id="pool-row"></div>
+                <button class="dk-arrow r" id="pool-next" aria-label="次のページ">›</button>
+            </div>
+            <div class="pool-foot">
+                <div class="seg" id="pool-tabs"></div>
+                <div class="page-no" id="page-no">Page 1 / 1</div>
+                <div class="foot-r">
+                    <label class="search"><input id="search" placeholder="カードを検索"><span>⌕</span></label>
+                    <button class="sv-btn" id="btn-filter">絞り込み</button>
+                </div>
+            </div>
+        </div>
     </section>
 
-    <div class="gd-modal" id="modal"><div class="gd-modal-box" id="modal-box"></div></div>
+    <div class="sv-modal" id="modal"><div class="sv-box" id="modal-box"></div></div>
+    <div class="gd-modal" id="detail"><div class="gd-modal-box" id="detail-box"></div></div>
     <div class="toast" id="toast"></div>
 
     <script src="js/effects.js"></script>
-<script src="js/cosmetics.js"></script>
-<script src="js/art-manifest.js"></script>
-<script src="js/card-art.js"></script>
+    <script src="js/cosmetics.js"></script>
+    <script src="js/art-manifest.js"></script>
+    <script src="js/card-art.js"></script>
     <script src="js/cards.js"></script>
     <script src="js/card-view.js"></script>
     <script src="js/missions.js"></script>
     <script>
         const MAX_DECK = 40;
         const MAX_SAME = 3;
-        const MAX_SLOTS = 9;
+        const PER_PAGE = 9;          // 一覧の1ページのデッキ枠
+        const MAX_SLOTS = 27;        // 3ページ分
         const $ = (id) => document.getElementById(id);
+        const esc = (s) => CardView.esc(s);
+
+        // クラスの紹介文（リーダーセレクトに出す）
+        const CLASS_INFO = {
+            [CLASS.NOBLE]: "味方の攻撃力を高め、ドレインや回復で\n粘りながら押し込むのが得意なクラス。\n盤面の仲間を育てて\n華やかに勝ちたい人におすすめ。",
+            [CLASS.MONSTER]: "相手のクリーチャーやリーダーに\nダメージを与えて押し切るのが得意なクラス。\n荒々しい獣と悪魔の力で\n攻めて勝ちたい人におすすめ。",
+            [CLASS.GHOST]: "回復と墓地を活かし、倒れた仲間を\n呼び戻して長く戦うのが得意なクラス。\nじっくり粘って\n最後に逆転したい人におすすめ。",
+            [CLASS.WITCH]: "魔法で手札を増やし、ダメージ魔法で\n盤面を一掃するのが得意なクラス。\n魔法を次々と唱える\n爽快さを味わいたい人におすすめ。",
+            [CLASS.PUPPET]: "人形を操り、味方を強くしながら\n相手を破壊していくのが得意なクラス。\n仕掛けを組み合わせて\nテクニカルに戦いたい人におすすめ。",
+            [CLASS.HUNTER]: "守護で守りを固め、相手の攻撃を\nダメージで迎え撃つのが得意なクラス。\n守りながら確実に\n勝ちたい人におすすめ。",
+            [CLASS.PIRATE]: "略奪で手札を増やし、破壊と墓地を絡めて\n一気に攻め込むのが得意なクラス。\n手数で押す豪快な戦いが\n好きな人におすすめ。",
+        };
 
         // デッキに入れられるカード（トークン以外）
         const POOL = CARD_DATABASE.filter((c) => !c.isToken);
 
-        let decks = [];       // [{ name, cls, cards: [{ id, name, class, cost, type, attack, hp, count }] }]
+        let decks = [];
         let editSlot = -1;
         let editClass = null;
         let editCards = new Map(); // id → 枚数
         let tab = "class";         // "class" | "neutral"
-        let costFilter = "all";
+        let filt = { cost: new Set(), type: "all", rarity: new Set() };
         let view = "list";
+        let listPage = 0;
+        let poolPage = 0;
+        let dirty = false;
+        let lastAdded = null;
 
         function loadUser() { return JSON.parse(localStorage.getItem("user") || "{}"); }
-        function saveUser(u) { localStorage.setItem("user", JSON.stringify(u)); }
-        function owned(id) { return (loadUser().ownedCards || {})[id] || 0; }
-
         function toast(msg) {
             const t = $("toast");
             t.textContent = msg;
@@ -197,179 +392,370 @@
         function deckTotal(d) { return (d.cards || []).reduce((s, c) => s + (Number(c.count) || 0), 0); }
         function activeIndex() { return parseInt(localStorage.getItem("activeDeckIndex") || "0", 10); }
         function persist() { localStorage.setItem("userDecksList", JSON.stringify(decks)); }
+        function cardsToMap(cards) {
+            const m = new Map();
+            for (const c of cards || []) {
+                const data = CARD_MAP.get(Number(c.id)) || CARD_DATABASE.find((d) => d.name === c.name);
+                if (data) m.set(data.id, Math.min(MAX_SAME, (m.get(data.id) || 0) + (Number(c.count) || 0)));
+            }
+            return m;
+        }
+        function mapToCards(m) {
+            return [...m.entries()].map(([id, count]) => {
+                const c = CARD_MAP.get(id);
+                return { id, name: c.name, class: c.class, cost: c.cost, type: c.type, attack: c.attack ?? 0, hp: c.hp ?? 0, count };
+            });
+        }
+        function leaderName(cls) {
+            const id = typeof Cosmetics !== "undefined" ? Cosmetics.leaderFor(cls) : "";
+            const item = id && Cosmetics.get(id);
+            return item ? item.name : `${cls}のリーダー`;
+        }
 
         // ---------- 画面切り替え ----------
         function show(v) {
             view = v;
             document.querySelectorAll(".view").forEach((el) => el.classList.toggle("active", el.id === `view-${v}`));
-            $("page-title").textContent = { list: "MY DECKS", class: "NEW DECK", edit: "DECK EDIT" }[v];
+            $("btn-list-edit").style.visibility = v === "list" ? "visible" : "hidden";
+            document.body.classList.remove("list-edit");
+            $("btn-list-edit").classList.remove("on");
+            $("btn-list-edit").textContent = "一覧編集";
             if (v === "list") renderList();
-            if (v === "class") renderClasses();
         }
         $("btn-back").onclick = () => {
-            if (view === "list") location.href = "home.html";
-            else if (view === "class") show("list");
-            else openModal(`<div style="display:flex;flex-direction:column;gap:10px;min-width:280px;text-align:center">
-                <div class="cd-name" style="font-size:18px">保存せずにデッキ一覧へ戻りますか？</div>
-                <button class="gd-btn danger" data-a="leave">保存せずに戻る</button>
-                <button class="gd-btn" data-a="stay">編集を続ける</button></div>`, (a) => {
-                closeModal();
-                if (a === "leave") show("list");
-            });
+            if (view === "list") return (location.href = "home.html");
+            if (!dirty) return show("list");
+            openModal("確認", `<p class="sv-lead">保存せずにデッキ一覧へ戻りますか？</p>`,
+                [["stay", "編集を続ける"], ["leave", "保存せずに戻る", "danger"]],
+                (a) => { closeModal(); if (a === "leave") show("list"); });
+        };
+        $("btn-list-edit").onclick = () => {
+            const on = document.body.classList.toggle("list-edit");
+            $("btn-list-edit").classList.toggle("on", on);
+            $("btn-list-edit").textContent = on ? "完了" : "一覧編集";
         };
 
         // ---------- デッキ一覧 ----------
-        function renderList() {
-            const grid = $("deck-grid");
-            const active = activeIndex();
-            grid.innerHTML = decks.map((d, i) => {
-                const total = deckTotal(d);
-                return `<div class="deck-tile" data-i="${i}">
-                    ${deckArtHtml(d.cls)}
-                    ${CardView.emblem(d.cls || CLASS.NEUTRAL)}
-                    <div style="position:relative;z-index:1">
-                        <div class="dt-name">${CardView.esc(d.name || `デッキ ${i + 1}`)}</div>
-                        <div class="dt-class">${d.cls || "クラス未設定"}</div>
-                        <div class="dt-count ${total === MAX_DECK ? "" : "ng"}">${total} / ${MAX_DECK}</div>
-                    </div>
-                    ${i === active && total === MAX_DECK ? `<span class="dt-active">使用中</span>` : ""}
-                </div>`;
-            }).join("") + (decks.length < MAX_SLOTS ? `<div class="deck-tile new" data-new="1">＋ 新しいデッキを作る</div>` : "");
-            grid.onclick = (e) => {
-                const tile = e.target.closest(".deck-tile");
-                if (!tile) return;
-                if (tile.dataset.new) return show("class");
-                openDeckMenu(Number(tile.dataset.i));
-            };
+        function slotHtml(d, i, active) {
+            const total = deckTotal(d);
+            return `<div class="dk-slot" data-i="${i}">
+                ${deckArtHtml(d.cls)}<div class="shade"></div>
+                ${i === active && total === MAX_DECK ? `<span class="act">使用中</span>` : ""}
+                <div class="info"><span class="emb">${CardView.emblem(d.cls || CLASS.NEUTRAL)}</span>
+                    <span class="nm">${esc(d.name || `デッキ ${i + 1}`)}</span>
+                    <span class="ct ${total === MAX_DECK ? "" : "ng"}">${total}/${MAX_DECK}</span></div>
+                <button class="del" data-del="${i}" title="削除">×</button>
+            </div>`;
         }
+        function renderList() {
+            const pages = Math.ceil(MAX_SLOTS / PER_PAGE);
+            listPage = Math.max(0, Math.min(pages - 1, listPage));
+            const active = activeIndex();
+            let html = "";
+            for (let k = 0; k < PER_PAGE; k++) {
+                const i = listPage * PER_PAGE + k;
+                if (i < decks.length) html += slotHtml(decks[i], i, active);
+                else if (i === decks.length) html += `<div class="dk-slot empty" data-new="1"><span class="new-label">新規作成</span></div>`;
+                else html += `<div class="dk-slot empty"></div>`;
+            }
+            $("deck-grid").innerHTML = html;
+            $("list-dots").innerHTML = Array.from({ length: pages }, (_, p) => `<span class="${p === listPage ? "on" : ""}"></span>`).join("");
+            $("list-prev").disabled = listPage === 0;
+            $("list-next").disabled = listPage === pages - 1;
+        }
+        $("list-prev").onclick = () => { listPage--; renderList(); };
+        $("list-next").onclick = () => { listPage++; renderList(); };
+        $("deck-grid").onclick = (e) => {
+            const del = e.target.closest("[data-del]");
+            if (del) return confirmDelete(Number(del.dataset.del));
+            const slot = e.target.closest(".dk-slot");
+            if (!slot) return;
+            if (slot.dataset.new) return openNewDeck();
+            if (slot.dataset.i != null && !document.body.classList.contains("list-edit")) openDeckMenu(Number(slot.dataset.i));
+            else if (slot.classList.contains("empty") && decks.length < MAX_SLOTS) openNewDeck();
+        };
 
-        function openDeckMenu(i) {
+        function confirmDelete(i) {
             const d = decks[i];
-            const ok = deckTotal(d) === MAX_DECK;
-            openModal(`<div style="display:flex;flex-direction:column;gap:10px;min-width:280px;text-align:center">
-                <div style="font-size:42px">${CardView.emblem(d.cls || CLASS.NEUTRAL)}</div>
-                <div class="cd-name" style="font-size:20px">${CardView.esc(d.name)}</div>
-                <button class="gd-btn primary" data-a="edit">編集する</button>
-                <button class="gd-btn" data-a="use" ${ok ? "" : "disabled"}>このデッキを使う${ok ? "" : "（40枚で使えます）"}</button>
-                <button class="gd-btn danger" data-a="del">削除する</button>
-                <button class="gd-btn" data-a="close">閉じる</button></div>`, (a) => {
-                if (a === "edit") { closeModal(); startEdit(i, d.cls); }
-                if (a === "use") { localStorage.setItem("activeDeckIndex", String(i)); closeModal(); renderList(); toast(`「${d.name}」を使用中にしました`); }
-                if (a === "del" && confirm(`「${d.name}」を削除しますか？`)) {
+            openModal("デッキ削除", `<p class="sv-lead">「${esc(d.name)}」を削除しますか？<br>この操作は元に戻せません。</p>`,
+                [["close", "キャンセル"], ["del", "削除する", "danger"]], (a) => {
+                    closeModal();
+                    if (a !== "del") return;
                     decks.splice(i, 1);
                     const act = activeIndex();
                     if (act === i) localStorage.setItem("activeDeckIndex", "0");
                     else if (act > i) localStorage.setItem("activeDeckIndex", String(act - 1));
-                    persist(); closeModal(); renderList();
-                }
-                if (a === "close") closeModal();
-            });
+                    persist(); renderList();
+                });
         }
 
-        // ---------- クラス選択 ----------
-        function renderClasses() {
-            $("class-grid").innerHTML = CardView.CLASSES.map((cls) => {
-                const st = CardView.style(cls);
-                return `<div class="class-card" data-cls="${cls}" style="background:linear-gradient(170deg, hsl(${st.hue} ${st.sat}% 22%), hsl(${st.hue} ${st.sat}% 6%))">
-                    ${CardView.emblem(cls)}<div class="cc-name">${cls}</div><div class="cc-theme">${st.theme}</div></div>`;
-            }).join("");
-            $("class-grid").onclick = (e) => {
-                const c = e.target.closest(".class-card");
-                if (c) startEdit(-1, c.dataset.cls);
+        // デッキを押したとき（編集・使う・コピー・デッキコード・削除）
+        function openDeckMenu(i) {
+            const d = decks[i];
+            const ok = deckTotal(d) === MAX_DECK;
+            const box = openModal(null, `<div class="sv-choices">
+                    <button class="sv-btn primary" data-a="edit">編集する</button>
+                    <button class="sv-btn primary" data-a="use" ${ok ? "" : "disabled"}>このデッキを使う</button>
+                    <button class="sv-btn" data-a="copy">コピーする</button>
+                    <button class="sv-btn" data-a="code">デッキコード</button>
+                    <button class="sv-btn danger" data-a="del">削除する</button>
+                    <button class="sv-btn" data-a="close">閉じる</button>
+                </div>${ok ? "" : `<p class="sv-note" style="text-align:center">40枚そろうとバトルで使えます</p>`}`, null, (a) => {
+                    if (a === "edit") { closeModal(); startEdit(i, d.cls); }
+                    if (a === "use") { localStorage.setItem("activeDeckIndex", String(i)); closeModal(); renderList(); toast(`「${d.name}」を使用中にしました`); }
+                    if (a === "copy") {
+                        if (decks.length >= MAX_SLOTS) return toast("デッキはこれ以上作れません");
+                        decks.push({ ...d, name: `${d.name}のコピー`.slice(0, 16), cards: (d.cards || []).map((c) => ({ ...c })) });
+                        persist(); closeModal(); listPage = Math.floor((decks.length - 1) / PER_PAGE); renderList(); toast("デッキをコピーしました");
+                    }
+                    if (a === "code") showDeckCode(d);
+                    if (a === "del") confirmDelete(i);
+                    if (a === "close") closeModal();
+                }, "dm-box");
+            box.insertAdjacentHTML("afterbegin", `<div class="dm-head">${deckArtHtml(d.cls)}<div class="shade"></div>
+                <div class="t"><div class="nm">${esc(d.name)}</div><div class="sub">${esc(d.cls || "")} ・ ${esc(leaderName(d.cls))} ・ ${deckTotal(d)}/${MAX_DECK}枚</div></div></div>`);
+        }
+
+        // ---------- デッキコード（コピー＆貼り付けでデッキを渡せる文字列） ----------
+        function encodeDeck(cls, m) {
+            const body = [CardView.CLASSES.indexOf(cls), ...[...m.entries()].map(([id, n]) => `${id.toString(36)}.${n}`)].join("-");
+            return "GD1-" + body;
+        }
+        function decodeDeck(code) {
+            const s = String(code || "").trim();
+            if (!s.startsWith("GD1-")) return null;
+            const [ci, ...rest] = s.slice(4).split("-");
+            const cls = CardView.CLASSES[Number(ci)];
+            if (!cls) return null;
+            const m = new Map();
+            for (const part of rest) {
+                const [a, b] = part.split(".");
+                const card = CARD_MAP.get(parseInt(a, 36));
+                const n = Math.min(MAX_SAME, Number(b) || 0);
+                if (!card || card.isToken || n <= 0) continue;
+                if (card.class !== cls && card.class !== CLASS.NEUTRAL) continue;
+                m.set(card.id, n);
+            }
+            let t = 0;
+            for (const [id, n] of m) { if (t + n > MAX_DECK) m.set(id, MAX_DECK - t); t += m.get(id); if (!m.get(id)) m.delete(id); }
+            return { cls, map: m };
+        }
+        function showDeckCode(d) {
+            const code = encodeDeck(d.cls, cardsToMap(d.cards));
+            openModal("デッキコード", `<p class="sv-lead">このコードを相手に送ると、同じデッキを作れます。</p>
+                <textarea class="sv-field" id="code-out" readonly>${code}</textarea>`,
+                [["close", "閉じる"], ["copy", "コピー", "primary"]], (a) => {
+                    if (a === "copy") {
+                        const ta = $("code-out"); ta.select();
+                        (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => toast("コピーしました"), () => { document.execCommand("copy"); toast("コピーしました"); });
+                    } else closeModal();
+                });
+        }
+
+        // ---------- デッキ新規作成 ----------
+        function openNewDeck() {
+            if (decks.length >= MAX_SLOTS) return toast("デッキはこれ以上作れません");
+            openModal("デッキ新規作成", `<p class="sv-lead">デッキを作成する方法を選んでください。</p>
+                <div class="sv-choices">
+                    <button class="sv-btn primary" data-a="new">新規作成</button>
+                    <button class="sv-btn primary" data-a="auto">おまかせ編成</button>
+                    <button class="sv-btn" data-a="copy" ${decks.length ? "" : "disabled"}>コピー</button>
+                    <button class="sv-btn" data-a="code">デッキコード</button>
+                </div>`, [["close", "閉じる"]], (a) => {
+                    if (a === "new") openLeaderSelect((cls) => startEdit(-1, cls));
+                    if (a === "auto") openLeaderSelect((cls) => { startEdit(-1, cls); autoBuild(); dirty = true; toast("おまかせでデッキを組みました"); });
+                    if (a === "copy") openCopyPicker();
+                    if (a === "code") openCodeInput();
+                    if (a === "close") closeModal();
+                });
+        }
+        function openCopyPicker() {
+            const active = activeIndex();
+            const box = openModal("コピーするデッキを選択", `<div class="copy-list">${decks.map((d, i) => slotHtml(d, i, active)).join("")}</div>`,
+                [["back", "戻る"]], (a) => { if (a === "back") openNewDeck(); });
+            box.querySelector(".copy-list").onclick = (e) => {
+                const s = e.target.closest(".dk-slot");
+                if (!s) return;
+                const d = decks[Number(s.dataset.i)];
+                closeModal();
+                startEdit(-1, d.cls, cardsToMap(d.cards), `${d.name}のコピー`.slice(0, 16));
+                dirty = true;
             };
+        }
+        function openCodeInput() {
+            openModal("デッキコード", `<p class="sv-lead">デッキコードを貼り付けてください。</p>
+                <textarea class="sv-field" id="code-in" placeholder="GD1-..."></textarea>`,
+                [["back", "戻る"], ["ok", "読み込む", "primary"]], (a) => {
+                    if (a === "back") return openNewDeck();
+                    const r = decodeDeck($("code-in").value);
+                    if (!r) return toast("デッキコードが正しくありません");
+                    closeModal();
+                    startEdit(-1, r.cls, r.map);
+                    dirty = true;
+                    toast("デッキコードを読み込みました");
+                });
+        }
+
+        // ---------- リーダーセレクト ----------
+        function openLeaderSelect(onDecide) {
+            let cur = CardView.CLASSES[0];
+            const box = openModal("リーダーセレクト", `<div class="ls-main" id="ls-main"></div><div class="ls-icons" id="ls-icons"></div>`,
+                [["back", "キャンセル"], ["ok", "決定", "primary"]], (a) => {
+                    if (a === "back") return openNewDeck();
+                    if (a === "ok") { closeModal(); onDecide(cur); }
+                }, "ls-box");
+            const icons = CardView.CLASSES.map((cls) => {
+                const st = CardView.style(cls);
+                const id = Cosmetics.leaderFor(cls);
+                const v = id && typeof ART_MANIFEST !== "undefined" && ART_MANIFEST.leaders ? ART_MANIFEST.leaders[`${id}_icon`] : null;
+                const img = v ? `<img src="img/leaders/${id}_icon${v}" alt="" draggable="false">` : `<span class="sigil">${st.sigil}</span>`;
+                return `<div class="ls-icon" data-cls="${cls}" title="${cls}" style="--ic-bg:radial-gradient(circle, hsl(${st.hue} ${st.sat}% 26%), hsl(${st.hue} ${st.sat}% 7%))">
+                    ${img}<span class="badge">${CardView.emblem(cls)}</span></div>`;
+            }).join("");
+            box.querySelector("#ls-icons").innerHTML = icons;
+            const pick = (cls) => {
+                cur = cls;
+                const st = CardView.style(cls);
+                const id = Cosmetics.leaderFor(cls);
+                const key = CLASS_ART_FILES[cls];
+                const cv = key && ART_MANIFEST.classes && ART_MANIFEST.classes[key];
+                const lv = id && ART_MANIFEST.leaders && ART_MANIFEST.leaders[id];
+                box.querySelector("#ls-main").innerHTML = `
+                    ${cv ? `<div class="ls-bg"><img src="img/classes/${key}${cv}" alt=""></div>` : ""}
+                    ${lv ? `<div class="ls-art"><img src="img/leaders/${id}${lv}" alt="" draggable="false"></div>` : ""}
+                    <div class="ls-info">
+                        <div class="ls-name" style="--cls-c:hsl(${st.hue} ${st.sat}% 30%)">
+                            <span class="c">${CardView.emblem(cls)}${cls}</span><span class="l">${esc(leaderName(cls))}</span></div>
+                        <div class="ls-desc">${esc(CLASS_INFO[cls] || st.theme)}</div>
+                    </div>`;
+                box.querySelectorAll(".ls-icon").forEach((el) => el.classList.toggle("on", el.dataset.cls === cls));
+            };
+            box.querySelector("#ls-icons").onclick = (e) => { const el = e.target.closest(".ls-icon"); if (el) pick(el.dataset.cls); };
+            box.querySelector("#ls-icons").ondblclick = (e) => { const el = e.target.closest(".ls-icon"); if (el) { closeModal(); onDecide(el.dataset.cls); } };
+            pick(cur);
         }
 
         // ---------- 編集 ----------
-        function startEdit(slot, cls) {
+        function startEdit(slot, cls, cardsMap, name) {
             editSlot = slot;
             editClass = cls;
-            editCards = new Map();
+            editCards = cardsMap ? new Map(cardsMap) : new Map();
             if (slot >= 0) {
-                for (const c of decks[slot].cards || []) {
-                    const data = CARD_MAP.get(Number(c.id)) || CARD_DATABASE.find((d) => d.name === c.name);
-                    if (data) editCards.set(data.id, (editCards.get(data.id) || 0) + (Number(c.count) || 0));
-                }
+                editCards = cardsToMap(decks[slot].cards);
                 editClass = editClass || classOfCards(decks[slot].cards || []) || CLASS.NOBLE;
             }
-            $("deck-name").value = slot >= 0 ? decks[slot].name : `${cls}デッキ`;
-            $("ds-emblem").innerHTML = CardView.emblem(editClass);
+            $("deck-name").value = slot >= 0 ? decks[slot].name : (name || `${editClass}デッキ`);
+            $("ed-emb").innerHTML = CardView.emblem(editClass);
             tab = "class";
-            costFilter = "all";
+            filt = { cost: new Set(), type: "all", rarity: new Set() };
             $("search").value = "";
+            poolPage = 0;
+            dirty = false;
+            lastAdded = null;
             show("edit");
             renderTabs();
-            renderCostChips();
             renderPool();
             renderDeck();
         }
+        $("btn-pen").onclick = () => { $("deck-name").focus(); $("deck-name").select(); };
+        $("deck-name").oninput = () => { dirty = true; };
 
         function renderTabs() {
-            $("pool-tabs").innerHTML = `<div class="gd-tab ${tab === "class" ? "active" : ""}" data-t="class">${editClass}</div>
-                <div class="gd-tab ${tab === "neutral" ? "active" : ""}" data-t="neutral">無所属</div>`;
-            $("pool-tabs").onclick = (e) => {
-                const t = e.target.closest(".gd-tab");
-                if (!t) return;
-                tab = t.dataset.t;
-                renderTabs();
-                renderPool();
-            };
+            $("pool-tabs").innerHTML = `<button class="${tab === "class" ? "on" : ""}" data-t="class">${editClass}</button>
+                <button class="${tab === "neutral" ? "on" : ""}" data-t="neutral">無所属</button>`;
         }
-
-        function renderCostChips() {
-            const costs = ["all", 0, 1, 2, 3, 4, 5, 6, 7, "8+"];
-            $("cost-chips").innerHTML = "コスト " + costs.map((c) =>
-                `<span class="gd-cost-chip ${String(costFilter) === String(c) ? "active" : ""}" data-c="${c}">${c === "all" ? "全" : c}</span>`).join("");
-            $("cost-chips").onclick = (e) => {
-                const c = e.target.closest(".gd-cost-chip");
-                if (!c) return;
-                costFilter = c.dataset.c === "all" || c.dataset.c === "8+" ? c.dataset.c : Number(c.dataset.c);
-                renderCostChips();
-                renderPool();
-            };
-        }
-        $("search").oninput = () => renderPool();
+        $("pool-tabs").onclick = (e) => {
+            const t = e.target.closest("[data-t]");
+            if (!t) return;
+            tab = t.dataset.t;
+            poolPage = 0;
+            renderTabs();
+            renderPool();
+        };
+        $("search").oninput = () => { poolPage = 0; renderPool(); };
 
         function filteredPool() {
             const kw = $("search").value.trim().toLowerCase();
             return POOL.filter((c) => {
                 if (c.class !== (tab === "class" ? editClass : CLASS.NEUTRAL)) return false;
-                if (costFilter === "8+") { if (c.cost < 8) return false; }
-                else if (costFilter !== "all" && c.cost !== costFilter) return false;
+                if (filt.cost.size && !filt.cost.has(Math.min(8, c.cost))) return false;
+                if (filt.type === "creature" && c.type === TYPE.SPELL) return false;
+                if (filt.type === "spell" && c.type !== TYPE.SPELL) return false;
+                if (filt.rarity.size && !filt.rarity.has(c.rarity)) return false;
                 if (kw && !c.name.toLowerCase().includes(kw) && !(c.desc || "").toLowerCase().includes(kw)) return false;
                 return true;
             }).sort((a, b) => a.cost - b.cost || a.id - b.id);
         }
 
-        function renderPool() {
-            const list = filteredPool();
-            const user = loadUser();
-            const own = user.ownedCards || {};
-            $("pool-grid").innerHTML = list.length ? list.map((c) => {
-                const n = editCards.get(c.id) || 0;
-                const o = own[c.id] || 0;
-                return `<div class="pool-item ${n >= MAX_SAME ? "maxed" : ""}" data-id="${c.id}">
-                    ${CardView.html(c, { badge: n ? `×${n}` : null })}</div>`;
-            }).join("") : `<div class="pool-empty">条件に合うカードがありません</div>`;
+        // 1ページに並べる枚数は画面の幅から決める
+        function perPoolPage() {
+            const row = $("pool-row");
+            const cw = parseFloat(getComputedStyle(row).getPropertyValue("--cw")) || 0;
+            const probe = document.createElement("div");
+            probe.style.cssText = "position:absolute;visibility:hidden;width:var(--cw);";
+            row.appendChild(probe);
+            const w = probe.getBoundingClientRect().width || cw || 120;
+            probe.remove();
+            const gap = parseFloat(getComputedStyle(row).columnGap) || 16;
+            return Math.max(3, Math.floor((row.clientWidth + gap) / (w + gap)));
         }
 
-        $("pool-grid").addEventListener("click", (e) => {
-            const item = e.target.closest(".pool-item");
-            if (item) addCard(Number(item.dataset.id));
-        });
-        $("pool-grid").addEventListener("contextmenu", (e) => {
-            const item = e.target.closest(".pool-item");
-            if (!item) return;
-            e.preventDefault();
-            openDetail(CARD_MAP.get(Number(item.dataset.id)));
-        });
-        // スマホ: 長押しで詳細
-        let pressTimer = null;
-        $("pool-grid").addEventListener("touchstart", (e) => {
-            const item = e.target.closest(".pool-item");
-            if (!item) return;
-            pressTimer = setTimeout(() => openDetail(CARD_MAP.get(Number(item.dataset.id))), 500);
-        }, { passive: true });
-        ["touchend", "touchmove"].forEach((ev) => $("pool-grid").addEventListener(ev, () => clearTimeout(pressTimer), { passive: true }));
+        function renderPool() {
+            const list = filteredPool();
+            const per = perPoolPage();
+            const pages = Math.max(1, Math.ceil(list.length / per));
+            poolPage = Math.max(0, Math.min(pages - 1, poolPage));
+            const part = list.slice(poolPage * per, poolPage * per + per);
+            $("pool-row").innerHTML = part.length ? part.map((c) => {
+                const n = editCards.get(c.id) || 0;
+                return `<div class="pool-item ${n >= MAX_SAME ? "maxed" : ""}" data-id="${c.id}">
+                    ${CardView.html(c)}${n ? `<span class="n">×${n}</span>` : ""}</div>`;
+            }).join("") : `<div class="pool-empty">条件に合うカードがありません</div>`;
+            $("page-no").textContent = `Page ${poolPage + 1} / ${pages}`;
+            $("pool-prev").disabled = poolPage === 0;
+            $("pool-next").disabled = poolPage >= pages - 1;
+        }
+        $("pool-prev").onclick = () => { poolPage--; renderPool(); };
+        $("pool-next").onclick = () => { poolPage++; renderPool(); };
+        window.addEventListener("resize", () => { if (view === "edit") renderPool(); });
+        // 横スワイプでもページ送り
+        (() => {
+            let sx = null;
+            $("pool-row").addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
+            $("pool-row").addEventListener("touchend", (e) => {
+                if (sx == null) return;
+                const dx = e.changedTouches[0].clientX - sx;
+                sx = null;
+                if (Math.abs(dx) < 50) return;
+                poolPage += dx < 0 ? 1 : -1;
+                renderPool();
+            });
+        })();
+
+        // カードを押すと入れる・右クリック／長押しで詳細
+        function bindCardEvents(container, selector, onTap) {
+            let pressTimer = null, pressed = false;
+            container.addEventListener("click", (e) => {
+                const el = e.target.closest(selector);
+                if (!el || pressed) { pressed = false; return; }
+                onTap(Number(el.dataset.id));
+            });
+            container.addEventListener("contextmenu", (e) => {
+                const el = e.target.closest(selector);
+                if (!el) return;
+                e.preventDefault();
+                openDetail(CARD_MAP.get(Number(el.dataset.id)));
+            });
+            container.addEventListener("touchstart", (e) => {
+                const el = e.target.closest(selector);
+                if (!el) return;
+                pressed = false;
+                pressTimer = setTimeout(() => { pressed = true; openDetail(CARD_MAP.get(Number(el.dataset.id))); }, 500);
+            }, { passive: true });
+            ["touchend", "touchmove"].forEach((ev) => container.addEventListener(ev, () => clearTimeout(pressTimer), { passive: true }));
+        }
+        bindCardEvents($("pool-row"), ".pool-item", (id) => addCard(id));
+        bindCardEvents($("ds-list"), ".dc", (id) => removeCard(id));
 
         function total() { let t = 0; editCards.forEach((n) => { t += n; }); return t; }
 
@@ -379,53 +765,56 @@
             if ((editCards.get(id) || 0) >= MAX_SAME) return toast("同じカードは3枚までです");
             if (card.class !== editClass && card.class !== CLASS.NEUTRAL) return toast(`${editClass}デッキには入れられません`);
             editCards.set(id, (editCards.get(id) || 0) + 1);
+            dirty = true;
+            lastAdded = id;
             renderPool();
             renderDeck();
         }
-
         function removeCard(id) {
             const n = (editCards.get(id) || 0) - 1;
             if (n <= 0) editCards.delete(id); else editCards.set(id, n);
+            dirty = true;
+            lastAdded = null;
             renderPool();
             renderDeck();
         }
 
+        function counts() {
+            let fol = 0, sp = 0;
+            const curve = new Array(8).fill(0);
+            editCards.forEach((n, id) => {
+                const c = CARD_MAP.get(id);
+                if (c.type === TYPE.SPELL) sp += n; else fol += n;
+                curve[Math.max(0, Math.min(7, c.cost - 1))] += n; // 1〜8+（0コストは1に入れる）
+            });
+            return { fol, sp, curve };
+        }
         function renderDeck() {
             const t = total();
             $("ds-total").textContent = `${t} / ${MAX_DECK}`;
             $("ds-total").classList.toggle("ng", t !== MAX_DECK);
-            let fol = 0, sp = 0;
-            const curve = new Array(9).fill(0);
-            editCards.forEach((n, id) => {
-                const c = CARD_MAP.get(id);
-                if (c.type === TYPE.SPELL) sp += n; else fol += n;
-                curve[Math.min(8, c.cost)] += n;
-            });
-            $("ds-breakdown").textContent = `クリーチャー ${fol} ／ 魔法 ${sp}`;
+            const { fol, sp, curve } = counts();
+            $("cnt-f").textContent = fol;
+            $("cnt-s").textContent = sp;
             const max = Math.max(8, ...curve);
             $("curve").innerHTML = curve.map((n, i) => `<div class="bar"><span>${n}</span>
                 <div class="fill-bg"><div class="fill" style="height:${(n / max) * 100}%"></div></div>
-                <span class="num">${i === 8 ? "8+" : i}</span></div>`).join("");
-
+                <span class="num">${i === 7 ? "8+" : i + 1}</span></div>`).join("");
             const rows = [...editCards.entries()].map(([id, n]) => ({ c: CARD_MAP.get(id), n }))
                 .sort((a, b) => a.c.cost - b.c.cost || a.c.id - b.c.id);
-            $("ds-list").innerHTML = rows.length ? rows.map(({ c, n }) => `<div class="ds-row" data-id="${c.id}" title="クリックで1枚外す（右クリックで詳細）">
-                <span class="g">${c.cost}</span><span class="n ${c.isAce ? "ace" : ""}">${CardView.esc(c.name)}</span><span class="c">×${n}</span></div>`).join("")
-                : `<div class="ds-empty">左のカードをクリックして<br>デッキに入れてください<br>（右クリック・長押しで詳細）</div>`;
+            $("ds-list").innerHTML = rows.map(({ c, n }) => `<div class="dc ${c.id === lastAdded ? "pop" : ""}" data-id="${c.id}" title="押すと1枚外す（右クリック・長押しで詳細）">
+                ${CardView.html(c)}<span class="n">×${n}</span></div>`).join("");
+            let empty = $("ed-deck").querySelector(".ed-empty");
+            if (!rows.length && !empty) $("ed-deck").insertAdjacentHTML("beforeend", `<div class="ed-empty"><div class="ico">🂠</div><div class="t">下のカードを押してデッキに入れてください</div></div>`);
+            if (rows.length && empty) empty.remove();
+            if (lastAdded) {
+                const el = $("ds-list").querySelector(`[data-id="${lastAdded}"]`);
+                if (el) el.scrollIntoView({ block: "nearest" });
+            }
         }
-        $("ds-list").addEventListener("click", (e) => {
-            const row = e.target.closest(".ds-row");
-            if (row) removeCard(Number(row.dataset.id));
-        });
-        $("ds-list").addEventListener("contextmenu", (e) => {
-            const row = e.target.closest(".ds-row");
-            if (!row) return;
-            e.preventDefault();
-            openDetail(CARD_MAP.get(Number(row.dataset.id)));
-        });
 
         // 自動編成: クラスのカード約32枚＋無所属約8枚を2〜3枚ずつ
-        $("btn-auto").onclick = () => {
+        function autoBuild() {
             const shuffle = (l) => [...l].sort(() => Math.random() - 0.5);
             const classCards = shuffle(POOL.filter((c) => c.class === editClass));
             const neutral = shuffle(POOL.filter((c) => c.class === CLASS.NEUTRAL));
@@ -440,73 +829,149 @@
             fill(classCards, 32);
             fill(neutral, MAX_DECK);
             fill(classCards, MAX_DECK);
+            lastAdded = null;
             renderPool();
             renderDeck();
+        }
+        $("btn-auto").onclick = () => {
+            const go = () => { autoBuild(); dirty = true; };
+            if (!total()) return go();
+            openModal("自動編成", `<p class="sv-lead">今のデッキを入れ替えて、自動でデッキを組みますか？</p>`,
+                [["close", "キャンセル"], ["ok", "自動編成", "primary"]], (a) => { closeModal(); if (a === "ok") go(); });
         };
         $("btn-clear").onclick = () => {
-            if (total() && !confirm("デッキのカードをすべて外しますか？")) return;
-            editCards = new Map();
-            renderPool();
-            renderDeck();
+            if (!total()) return;
+            openModal("クリア", `<p class="sv-lead">デッキのカードをすべて外しますか？</p>`,
+                [["close", "キャンセル"], ["ok", "すべて外す", "danger"]], (a) => {
+                    closeModal();
+                    if (a !== "ok") return;
+                    editCards = new Map(); dirty = true; renderPool(); renderDeck();
+                });
         };
-        $("btn-save").onclick = () => {
+        function save() {
             const t = total();
-            if (t !== MAX_DECK && !confirm(`デッキが${t}枚です（バトルで使うには40枚必要です）。このまま保存しますか？`)) return;
             const name = $("deck-name").value.trim() || `${editClass}デッキ`;
-            const cards = [...editCards.entries()].map(([id, count]) => {
-                const c = CARD_MAP.get(id);
-                return { id, name: c.name, class: c.class, cost: c.cost, type: c.type, attack: c.attack ?? 0, hp: c.hp ?? 0, count };
-            });
-            const deck = { name, cls: editClass, cards };
+            const deck = { name, cls: editClass, cards: mapToCards(editCards) };
             if (editSlot >= 0) decks[editSlot] = deck;
             else { decks.push(deck); editSlot = decks.length - 1; }
             if (t === MAX_DECK) localStorage.setItem("activeDeckIndex", String(editSlot));
             persist();
             Missions.add("deck_save");
+            dirty = false;
             toast(`「${name}」を保存しました`);
+            listPage = Math.floor(editSlot / PER_PAGE);
             show("list");
+        }
+        $("btn-save").onclick = () => {
+            const t = total();
+            if (t === MAX_DECK) return save();
+            openModal("保存", `<p class="sv-lead">デッキが${t}枚です。<br>バトルで使うには40枚必要です。このまま保存しますか？</p>`,
+                [["close", "キャンセル"], ["ok", "保存する", "primary"]], (a) => { closeModal(); if (a === "ok") save(); });
         };
 
-        // ---------- カード詳細・生成・分解 ----------
-        function openDetail(card) {
-            let evolved = false;
-            const draw = () => {
-                const user = loadUser();
-                const spell = card.type === TYPE.SPELL;
-                openModal(`<div class="cd-detail">
-                    ${CardView.html(card, { evolved })}
-                    <div class="cd-info">
-                        <div class="cd-tags"><span>${card.class}</span><span>${spell ? "魔法" : "クリーチャー"}</span><span>${card.rarity}</span></div>
-                        <div class="cd-name">${CardView.esc(card.name)}</div>
-                        <div class="cd-stats"><span class="c">コスト ${card.cost}</span>${spell ? "" : `<span class="a">⚔ ${card.attack + (evolved ? 2 : 0)}</span><span class="h">❤ ${card.hp + (evolved ? 2 : 0)}</span>`}</div>
-                        ${spell ? "" : `<div class="gd-tabs"><div class="gd-tab ${evolved ? "" : "active"}" data-a="normal">通常</div><div class="gd-tab ${evolved ? "active" : ""}" data-a="evo">進化後</div></div>`}
-                        <div class="cd-section">${evolved ? "進化時効果" : "効果"}</div>
-                        <div class="cd-text">${CardView.esc(evolved ? (card.evolveDesc || "攻撃力+2・体力+2、突進を得る") : (card.desc || "効果なし"))}</div>
+        // デッキ確認（コスト順の一覧）
+        $("btn-check").onclick = () => {
+            const rows = [...editCards.entries()].map(([id, n]) => ({ c: CARD_MAP.get(id), n })).sort((a, b) => a.c.cost - b.c.cost || a.c.id - b.c.id);
+            const { fol, sp } = counts();
+            const box = openModal("デッキ確認", rows.length ? `<p class="sv-lead">${esc($("deck-name").value)}　${total()} / ${MAX_DECK}枚（クリーチャー ${fol}・魔法 ${sp}）</p>
+                <div class="chk-list">${rows.map(({ c, n }) => `<div class="chk-row" data-id="${c.id}"><span class="g">${c.cost}</span>
+                <span class="nm ${c.isAce ? "ace" : ""}">${esc(c.name)}</span><span class="x">×${n}</span></div>`).join("")}</div>`
+                : `<p class="sv-lead">まだカードが入っていません</p>`, [["close", "閉じる"]], () => closeModal());
+            const list = box.querySelector(".chk-list");
+            if (list) list.onclick = (e) => { const r = e.target.closest(".chk-row"); if (r) openDetail(CARD_MAP.get(Number(r.dataset.id))); };
+        };
 
-                        ${view === "edit" ? `<button class="gd-btn primary" data-a="add">デッキに入れる</button>` : ""}
-                        <button class="gd-btn" data-a="close">閉じる</button>
-                    </div></div>`, (a) => {
-                    if (a === "normal") { evolved = false; draw(); }
-                    if (a === "evo") { evolved = true; draw(); }
-                    if (a === "add") { addCard(card.id); }
-                    if (a === "close") closeModal();
-                });
+        // 絞り込み（コスト・種類・レアリティ）
+        function openFilter() {
+            const draw = () => {
+                const costs = [1, 2, 3, 4, 5, 6, 7, 8];
+                const rar = ["ブロンズ", "シルバー", "ゴールド", "レジェンド"];
+                openModal("絞り込み", `
+                    <div class="flt-sec"><h4>コスト</h4><div class="chips">${costs.map((c) => `<span class="chip ${filt.cost.has(c) ? "on" : ""}" data-a="c${c}">${c === 8 ? "8+" : c}</span>`).join("")}</div></div>
+                    <div class="flt-sec"><h4>種類</h4><div class="chips">${[["all", "すべて"], ["creature", "クリーチャー"], ["spell", "魔法"]].map(([k, l]) => `<span class="chip ${filt.type === k ? "on" : ""}" data-a="t${k}">${l}</span>`).join("")}</div></div>
+                    <div class="flt-sec"><h4>レアリティ</h4><div class="chips">${rar.map((r) => `<span class="chip ${filt.rarity.has(r) ? "on" : ""}" data-a="r${r}">${r}</span>`).join("")}</div></div>`,
+                    [["reset", "リセット"], ["ok", "決定", "primary"]], (a) => {
+                        if (a[0] === "c") { const c = Number(a.slice(1)); filt.cost.has(c) ? filt.cost.delete(c) : filt.cost.add(c); if (c === 1) { filt.cost.has(1) ? filt.cost.add(0) : filt.cost.delete(0); } return draw(); }
+                        if (a[0] === "t" && a !== "") { filt.type = a.slice(1); return draw(); }
+                        if (a[0] === "r" && a !== "reset") { const r = a.slice(1); filt.rarity.has(r) ? filt.rarity.delete(r) : filt.rarity.add(r); return draw(); }
+                        if (a === "reset") { filt = { cost: new Set(), type: "all", rarity: new Set() }; return draw(); }
+                        if (a === "ok") { closeModal(); poolPage = 0; renderPool(); markFilter(); }
+                    });
             };
             draw();
         }
+        function markFilter() {
+            const on = filt.cost.size || filt.type !== "all" || filt.rarity.size;
+            ["btn-filter", "btn-filter-top"].forEach((id) => $(id).classList.toggle("on", !!on));
+        }
+        $("btn-filter").onclick = openFilter;
+        $("btn-filter-top").onclick = openFilter;
 
-        // モーダルを開く。中の [data-a] ボタンを押すと onAction(a) が呼ばれる
-        function openModal(html, onAction) {
-            const box = $("modal-box");
-            box.innerHTML = html;
+        // ---------- カード詳細 ----------
+        function openDetail(card) {
+            let evolved = false;
+            const box = $("detail-box");
+            const draw = () => {
+                const spell = card.type === TYPE.SPELL;
+                const n = editCards.get(card.id) || 0;
+                box.innerHTML = `<div class="cd-detail">
+                    ${CardView.html(card, { evolved })}
+                    <div class="cd-info">
+                        <div class="cd-tags"><span>${card.class}</span><span>${spell ? "魔法" : "クリーチャー"}</span><span>${card.rarity}</span></div>
+                        <div class="cd-name">${esc(card.name)}</div>
+                        <div class="cd-stats"><span class="c">コスト ${card.cost}</span>${spell ? "" : `<span class="a">⚔ ${card.attack + (evolved ? 2 : 0)}</span><span class="h">❤ ${card.hp + (evolved ? 2 : 0)}</span>`}</div>
+                        ${spell ? "" : `<div class="gd-tabs"><div class="gd-tab ${evolved ? "" : "active"}" data-a="normal">通常</div><div class="gd-tab ${evolved ? "active" : ""}" data-a="evo">進化後</div></div>`}
+                        <div class="cd-section">${evolved ? "進化時効果" : "効果"}</div>
+                        <div class="cd-text">${esc(evolved ? (card.evolveDesc || "攻撃力+2・体力+2、突進を得る") : (card.desc || "効果なし"))}</div>
+                        ${view === "edit" ? `<div style="display:flex;gap:8px;margin-top:6px"><button class="gd-btn" data-a="rm" ${n ? "" : "disabled"}>1枚外す</button>
+                            <button class="gd-btn primary" data-a="add">デッキに入れる（${n}/${MAX_SAME}）</button></div>` : ""}
+                        <button class="gd-btn" data-a="close">閉じる</button>
+                    </div></div>`;
+            };
             box.onclick = (e) => {
                 const el = e.target.closest("[data-a]");
-                if (el && !el.disabled && onAction) onAction(el.dataset.a);
+                if (!el || el.disabled) return;
+                const a = el.dataset.a;
+                if (a === "normal") { evolved = false; draw(); }
+                if (a === "evo") { evolved = true; draw(); }
+                if (a === "add") { addCard(card.id); draw(); }
+                if (a === "rm") { removeCard(card.id); draw(); }
+                if (a === "close") $("detail").classList.remove("open");
+            };
+            draw();
+            $("detail").classList.add("open");
+        }
+        $("detail").addEventListener("click", (e) => { if (e.target.id === "detail") $("detail").classList.remove("open"); });
+
+        // ---------- モーダル ----------
+        // title: 上の帯（null なら無し）／ buttons: [[action, 文字, "primary"|"danger"]]／中の [data-a] を押すと onAction(a)
+        function openModal(title, bodyHtml, buttons, onAction, extraClass) {
+            const box = $("modal-box");
+            box.className = "sv-box" + (extraClass ? " " + extraClass : "");
+            box.innerHTML = `${title ? `<div class="sv-title">${esc(title)}</div>` : ""}
+                <button class="sv-x" data-a="__x" aria-label="閉じる">×</button>
+                <div class="sv-body">${bodyHtml}</div>
+                ${buttons && buttons.length ? `<div class="sv-foot">${buttons.map(([a, l, k]) => `<button class="sv-btn ${k || ""}" data-a="${a}">${l}</button>`).join("")}</div>` : ""}`;
+            if (extraClass === "ls-box" || extraClass === "dm-box") {
+                // 本文の余白をなくして絵を端まで出す
+                box.querySelector(".sv-body").style.padding = extraClass === "ls-box" ? "0" : "";
+            }
+            box.onclick = (e) => {
+                const el = e.target.closest("[data-a]");
+                if (!el || el.disabled) return;
+                if (el.dataset.a === "__x") return closeModal();
+                if (onAction) onAction(el.dataset.a);
             };
             $("modal").classList.add("open");
+            return box;
         }
         function closeModal() { $("modal").classList.remove("open"); }
         $("modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
+        document.addEventListener("keydown", (e) => {
+            if (e.key !== "Escape") return;
+            if ($("detail").classList.contains("open")) $("detail").classList.remove("open");
+            else closeModal();
+        });
 
         // ---------- 開始 ----------
         loadDecks();
