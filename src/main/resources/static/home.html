@@ -154,6 +154,11 @@
         .gold { color: #ffd700; font-size: 20px; }
         .gem { color: #00f0ff; font-size: 20px; }
 
+        /* MENU のロゴボタン（枠なしでロゴだけ） */
+        .btn-top-menu.btn-menu-logo { width: 116px; height: 66px; padding: 0; background: none; border: 0; box-shadow: none; }
+        .btn-menu-logo img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(0,0,0,.7)); transition: transform .15s, filter .15s; }
+        .btn-menu-logo:hover img { transform: scale(1.06); filter: drop-shadow(0 0 10px rgba(140,190,255,.8)); }
+        @media (max-height: 500px) { .btn-top-menu.btn-menu-logo { width: 80px; height: 46px; } }
         .btn-top-menu {
             background: rgba(22, 16, 35, 0.9);
             border: 1.5px solid rgba(201, 160, 80, 0.5);
@@ -471,7 +476,7 @@
                     <span class="gem">🎖️</span>
                     <span id="gem-count">Lv.0</span>
                 </div>
-                <button class="btn-top-menu" onclick="openMenuDrawer()" title="メニュー">田</button>
+                <button class="btn-top-menu btn-menu-logo" onclick="openMenuDrawer()" title="メニュー"><img src="img/icons/menu.webp" alt="MENU" draggable="false"></button>
             </div>
         </header>
 

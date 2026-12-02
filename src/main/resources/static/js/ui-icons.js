@@ -3,7 +3,7 @@
     const MAP = {
         "🗺": "solo", "⚔": "free", "🏛": "twopick", "🏠": "home", "🃏": "card", "🏰": "park",
         "📜": "mission", "📖": "catalog", "🏅": "ranking", "🎖": "battlepass", "👤": "profile",
-        "🧩": "puzzle", "🪙": "coin", "🛡": "rank",
+        "🧩": "puzzle", "🪙": "coin", "🛡": "rank", "👗": "shop", "🛒": "shop",
     };
     const RE = new RegExp(`(${Object.keys(MAP).join("|")})\\uFE0F?`, "gu");
     const HAS = new RegExp(`(${Object.keys(MAP).join("|")})`, "u");
@@ -34,7 +34,8 @@
         .icon > .ui-ic-wrap img.ui-ic, .i > .ui-ic-wrap img.ui-ic, .menu-tile-icon > .ui-ic-wrap img.ui-ic,
         .side-menu-btn > .ui-ic-wrap img.ui-ic, .mode-icon > .ui-ic-wrap img.ui-ic, .ic > .ui-ic-wrap img.ui-ic { width: 1.6em; height: 1.6em; vertical-align: middle; }
         .bottom-nav .icon img.ui-ic, nav.bottom .i img.ui-ic { width: 2em; height: 2em; }
-        .side-menu-btn img.ui-ic { width: 1.9em; height: 1.9em; }`;
+        .side-menu-btn img.ui-ic { width: 1.9em; height: 1.9em; }
+        img.ui-ic-shop { width: 2.1em !important; }`;
     document.head.appendChild(st);
 
     const start = () => {
