@@ -256,6 +256,55 @@
             .group .gem img { width: 36px !important; height: 36px !important; }
             .battle-btn { width: 84px; height: 84px; font-size: 18px; }
         }
+
+        /* ===== 見た目の調整（PC・タブレット） ===== */
+        @media (min-height: 501px) and (min-width: 1001px) {
+            /* パネルは黒寄りの半透明に金の縁。下のナビとの間の余白を埋める */
+            .panel {
+                margin: 3vh 3% 0 3%; min-height: min(calc(100vh - 230px), 640px);
+                background: linear-gradient(100deg, rgba(14, 10, 6, 0.82), rgba(34, 24, 10, 0.62) 45%, rgba(14, 10, 6, 0.8));
+                border-top: 2px solid #d8b25a; border-bottom: 2px solid #d8b25a;
+                box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 40px rgba(201, 160, 80, 0.18) inset, 0 20px 60px rgba(0, 0, 0, 0.7);
+            }
+            .panel::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+                background: radial-gradient(ellipse at 72% 45%, rgba(232, 194, 90, 0.16), transparent 55%); }
+            .modes { background: rgba(0, 0, 0, 0.45); }
+            .mode { background: linear-gradient(160deg, rgba(30, 24, 16, 0.9), rgba(12, 10, 6, 0.95)); }
+            .mode.active { background: linear-gradient(160deg, #e8c25a, #9a6e16); }
+            /* リーダーは文字にかからないよう、左の説明とランクの間（真ん中）に置き、左右をぼかす */
+            .panel { --side-w: clamp(260px, 21vw, 400px); --btn-w: clamp(170px, 12vw, 230px); }
+            .leader-bg { left: auto; right: calc(var(--btn-w) + var(--side-w) + 40px); height: 104%; }
+            .leader-bg img { filter: drop-shadow(0 0 30px rgba(0, 0, 0, 0.6)); }
+            .content { grid-template-columns: minmax(0, 1fr) var(--side-w) var(--btn-w); padding: 30px 34px; }
+            .content::before { right: calc(var(--btn-w) + 15px); width: var(--side-w); height: var(--side-w); }
+            .slots { max-width: 560px; }
+            /* 文字の後ろに暗い帯を敷いて、絵の上でも読めるように */
+            .title { background: linear-gradient(90deg, rgba(10, 6, 2, 0.85), rgba(10, 6, 2, 0.4) 80%, transparent); }
+            .desc { display: inline-block; padding: 10px 26px 10px 12px; margin-left: 0;
+                background: linear-gradient(90deg, rgba(8, 5, 2, 0.75), rgba(8, 5, 2, 0.35) 85%, transparent); text-shadow: 0 1px 3px #000; }
+            .slot-label { background: linear-gradient(90deg, rgba(10, 6, 2, 0.8), transparent); }
+            .slots { margin-top: 36px; max-width: 760px; }
+            .slot { border-color: #d8b25a; box-shadow: inset 0 0 20px rgba(0,0,0,.6), 0 6px 16px rgba(0,0,0,.55); }
+            .side { text-shadow: 0 2px 6px rgba(0,0,0,.8); }
+        }
+        @media (min-height: 501px) and (min-width: 1001px) and (max-width: 1500px) {
+            .panel { grid-template-columns: 150px 1fr; min-height: min(calc(100vh - 220px), 600px); }
+            .mode { font-size: 16px; letter-spacing: 2px; } .mode .ic { font-size: 46px; }
+            .content { padding: 22px 24px; gap: 14px; }
+            .title { font-size: 22px; letter-spacing: 4px; padding-right: 24px; }
+            .desc { font-size: 14px; letter-spacing: 1px; }
+            .slot-label { font-size: 15px; letter-spacing: 2px; }
+            .slots { gap: 14px; margin-top: 24px; }
+            .slot { min-height: 0; height: 104px; font-size: 14px; }
+            .emblem, .rank-emblem-btn img { width: 120px !important; height: 134px !important; }
+            .rank-name { font-size: 38px; } .mp-row { font-size: 22px; }
+            .battle-btn { width: 150px; height: 150px; font-size: 32px; }
+        }
+        @media (max-height: 500px) {
+            .panel { background: linear-gradient(100deg, rgba(14, 10, 6, 0.85), rgba(34, 24, 10, 0.65) 45%, rgba(14, 10, 6, 0.82)); }
+            .content .leader-bg { left: 22%; height: 108%; }
+            .title, .desc { background: linear-gradient(90deg, rgba(8, 5, 2, 0.8), transparent); text-shadow: 0 1px 3px #000; }
+        }
     </style>
 </head>
 <body>
