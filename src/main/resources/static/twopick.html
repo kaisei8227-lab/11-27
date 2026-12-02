@@ -193,7 +193,7 @@
             box-shadow: 0 0 0 3px #3a2a10, 0 0 30px rgba(80, 160, 255, 0.7), inset 0 0 20px rgba(255, 255, 255, 0.3); text-shadow: 0 2px 4px rgba(0,0,0,.6); transition: transform .15s; }
         .big-btn:hover { transform: scale(1.05); }
         .big-btn.gold { background: radial-gradient(circle at 50% 35%, #ffe9a0, #d09a28 55%, #7a5208); box-shadow: 0 0 0 3px #3a2a10, 0 0 30px rgba(255, 200, 80, 0.8), inset 0 0 20px rgba(255,255,255,.3); color: #2a1800; text-shadow: none; }
-        .stage-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 1); margin-top: calc(var(--u) * 1.4); }
+        .stage-list { display: grid; grid-template-columns: repeat(4, 1fr); max-height: 62vh; overflow-y: auto; gap: calc(var(--u) * 1); margin-top: calc(var(--u) * 1.4); }
         .stage-list div { height: calc(var(--u) * 9); display: flex; align-items: flex-end; overflow: hidden; border: 2px solid rgba(201, 160, 80, 0.4); cursor: pointer; }
         .stage-list div.sel { border-color: #6fdcff; box-shadow: 0 0 14px rgba(111, 220, 255, 0.7); }
         .stage-list span { width: 100%; padding: calc(var(--u) * 0.4); background: rgba(0, 0, 0, 0.6); font-size: calc(var(--u) * 1.3); }

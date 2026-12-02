@@ -305,6 +305,10 @@
             .content .leader-bg { left: 22%; height: 108%; }
             .title, .desc { background: linear-gradient(90deg, rgba(8, 5, 2, 0.8), transparent); text-shadow: 0 1px 3px #000; }
         }
+        .modal-box:has(.stage-list4) { width: min(980px, 100%); }
+        .list.stage-list4 { grid-template-columns: repeat(4, 1fr); }
+        .stage-list4 .stage-item { height: 96px; }
+        @media (max-height: 500px) { .stage-list4 .stage-item { height: 58px; } .stage-list4 .stage-item span { font-size: 10px; padding: 2px; } }
     </style>
 <style>img.back-ic{height:1.9em;width:auto;vertical-align:middle;margin:-0.45em 0.35em -0.45em -0.2em;filter:drop-shadow(0 0 4px rgba(120,170,255,.5));transition:transform .15s}
 button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.06)}</style>
@@ -540,7 +544,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
         function openStageModal() {
             const sel = Stages.selected();
             $("modal-box").innerHTML = `<h3>ステージを選択</h3>
-                <div class="list">
+                <div class="list stage-list4">
                     <div class="item stage-item ${sel === "random" ? "sel" : ""}" data-s="random" style="background:url('img/stages/random.webp') center / cover no-repeat, #121216"><span>ランダム</span></div>
                     ${STAGES.map((s) => `<div class="item stage-item ${s.id === sel ? "sel" : ""}" data-s="${s.id}" style="background:${Stages.background(s)}"><span>${esc(s.name)}</span></div>`).join("")}
                 </div>

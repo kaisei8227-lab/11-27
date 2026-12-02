@@ -31,6 +31,30 @@ const STAGES = [
         id: "arena", name: "深夜の闘技場",
         bg: "radial-gradient(ellipse 60% 30% at 50% 50%, rgba(120,160,255,0.10), transparent 70%), radial-gradient(circle at 50% 50%, #1d2346 0%, #0c1024 62%, #04050d 100%)",
     },
+    {
+        id: "witch_tower", name: "宵闇の魔女の塔",
+        bg: "radial-gradient(circle at 50% 50%, #2a1846 0%, #120a24 62%, #04040a 100%)",
+    },
+    {
+        id: "workshop", name: "人形師の工房",
+        bg: "radial-gradient(circle at 50% 50%, #3a1420 0%, #1a080e 62%, #04040a 100%)",
+    },
+    {
+        id: "hunting", name: "銀月の狩り場",
+        bg: "radial-gradient(circle at 50% 50%, #1c2440 0%, #0b1020 62%, #04040a 100%)",
+    },
+    {
+        id: "volcano", name: "獣牙の溶岩谷",
+        bg: "radial-gradient(circle at 50% 50%, #3a1408 0%, #160604 62%, #04040a 100%)",
+    },
+    {
+        id: "sky", name: "天空の聖堂",
+        bg: "radial-gradient(circle at 50% 50%, #1c2a50 0%, #0a1028 62%, #04040a 100%)",
+    },
+    {
+        id: "frozen", name: "凍てつく湖畔の城",
+        bg: "radial-gradient(circle at 50% 50%, #16304a 0%, #081422 62%, #04040a 100%)",
+    },
 ];
 
 // 盤面の背景画像 img/stages/{id}.webp。画像が無ければ上のグラデーションだけが見える
