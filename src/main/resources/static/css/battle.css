@@ -1929,3 +1929,12 @@ body.big-leaders .leader.opp.framed .leader-ornament .leader-hp { top: calc(100%
     .lg-thumb i { font-size: calc(var(--u) * 1.8); }
     .lg-row { padding: calc(var(--u) * 0.6) calc(var(--u) * 1.2); }
 }
+
+/* リーダー詳細（クレスト） */
+.leader { cursor: pointer; }
+.crest .crest-tip, .crest:hover .crest-tip { display: none; }
+.detail .d-crest { margin-bottom: calc(var(--u) * 0.8); }
+.detail .d-crest b { color: #ffd76b; margin-right: calc(var(--u) * 0.6); }
+.detail .d-crest small { color: #b8ad92; }
+/* ターン終了ボタンの残り時間ゲージは青（シャドバと同じ） */
+.end-turn.timed::before { background: conic-gradient(#4db8ff calc(var(--p, 1) * 360deg), transparent 0); }

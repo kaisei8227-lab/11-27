@@ -367,6 +367,9 @@ function effectIcons(card) {
         icons.push(["◎", "常時効果"]);
     }
     if (card.activate) icons.push(["◈", "起動"]);
+    // シャドバと同じく、ドレイン・複数回攻撃はアイコンで示す（突進・疾走・守護は出さない）
+    if (card.keywords && card.keywords.has(KEYWORD.DRAIN)) icons.push(["♥", "ドレイン"]);
+    if (card.attacksPerTurn > 1) icons.push(["»", `1ターンに${card.attacksPerTurn}回攻撃できる`]);
     return icons;
 }
 
@@ -516,8 +519,8 @@ function renderCrests(player, side) {
     const box = $(`${side}-crests`);
     if (!box) return;
     const list = Rules.crestsOf(player);
-    box.innerHTML = list.map((c) =>
-        `<span class="crest" title="${esc(c.name)}：${esc(c.text)}">◈<span class="crest-tip"><b>${esc(c.name)}</b>${esc(c.text)}${c.turns !== Infinity ? `（残り${c.turns}ターン）` : ""}</span></span>`).join("");
+    box.innerHTML = list.map((c, i) =>
+        `<span class="crest" data-i="${i}" title="${esc(c.name)}：${esc(c.text)}">◈<span class="crest-tip"><b>${esc(c.name)}</b>${esc(c.text)}${c.turns !== Infinity ? `（残り${c.turns}ターン）` : ""}</span></span>`).join("");
 }
 
 // 後攻だけのエクストラPPボタン（5ターン目までに1回、6ターン目以降に1回）
@@ -616,7 +619,8 @@ const KW_HELP = {
     "突進": "出たターンからフォロワーを攻撃できる",
     "疾走": "出たターンからリーダーも攻撃できる",
     "守護": "相手はこれ以外のフォロワーやリーダーを攻撃できない",
-    "吸収": "攻撃でダメージを与えた分、自分のリーダーを回復",
+    "ドレイン": "攻撃でダメージを与えた分、自分のリーダーを回復",
+    "シールド": "1度だけ攻撃のダメージを受けない",
     "必殺": "ダメージを与えたフォロワーを破壊する",
     "潜伏": "攻撃するまで相手から選ばれない",
 };
@@ -657,6 +661,7 @@ function hideDetail() {
     if (UI.detailPinned) {
         // ホバーで別のカードを見ていた時は、タップで固定したカードに戻す
         if (UI.pinnedCard && $("detail").dataset.uid !== String(UI.pinnedCard.uid)) showPinned();
+        else if (!UI.pinnedCard && $("detail").dataset.uid !== "leader") $("detail").classList.add("hidden");
         return;
     }
     $("detail").classList.add("hidden");
@@ -665,6 +670,25 @@ function hideDetail() {
 function showPinned() {
     showDetail(UI.pinnedCard);
     $("detail").dataset.uid = String(UI.pinnedCard.uid);
+}
+
+// リーダーエリア（クレスト）をタップした時：リーダーの状態と、付いている能力を左に出す
+function showLeaderDetail(player) {
+    const d = $("detail");
+    const mine = player === UI.me;
+    const list = Rules.crestsOf(player);
+    d.className = `detail own-${mine ? "me" : "opp"}`;
+    d.innerHTML = `
+        <div class="d-name">${esc(player.name)}</div>
+        <div class="d-sub">${typeof classLogoHtml === "function" ? classLogoHtml(player.deckClass, "") : ""}${esc(player.deckClass || "")} ・ ${mine ? "あなた" : "相手"}のリーダー</div>
+        <div class="d-stats"><span class="h">❤ ${player.leader.hp}/${player.leader.maxHp}</span><span class="c">EP ${player.evolvePoints}</span><span class="a" style="color:#d49bff">SEP ${player.superEvolvePoints}</span></div>
+        <div class="d-sub" style="margin-top:4px">手札 ${player.hand.length}　デッキ ${player.deck.length}　墓地 ${player.graveyard.length}</div>
+        <div class="d-text">${list.length ? list.map((c) => `<div class="d-crest"><b>◈ ${esc(c.name)}</b>${c.turns !== Infinity ? `<small>残り${c.turns}ターン</small>` : ""}<div>${esc(c.text)}</div></div>`).join("")
+            : "クレストはありません"}</div>`;
+    d.classList.remove("hidden");
+    UI.detailPinned = true;
+    UI.pinnedCard = null;
+    d.dataset.uid = "leader";
 }
 
 // タップでカードの詳細を固定表示する（もう一度タップ or 何もない所で閉じる）
@@ -1096,6 +1120,14 @@ function onClick(e) {
         if (leader) key = leader.id === "opp-leader" ? "opp-leader" : "my-leader";
         else if (cardEl) key = Number(cardEl.dataset.uid);
         if (key != null && UI.targeting.keys.has(key)) endTargeting(objOf(key));
+        return;
+    }
+    // リーダーエリア（クレスト・リーダー）をタップしたら、リーダーの能力を左に出す
+    const leaderEl = e.target.closest(".leader");
+    if (leaderEl && !e.target.closest(".card")) {
+        const pl = leaderEl.id === "my-leader" ? UI.me : UI.opp;
+        if (UI.detailPinned && $("detail").dataset.uid === "leader" && UI.leaderShown === pl) { unpinDetail(); UI.leaderShown = null; }
+        else { showLeaderDetail(pl); UI.leaderShown = pl; }
         return;
     }
     // 何もない所をクリックしたら詳細を閉じ、選択も解除
