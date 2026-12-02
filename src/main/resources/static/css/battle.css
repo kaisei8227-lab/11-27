@@ -1785,3 +1785,13 @@ body.big-leaders .leader.opp.framed .leader-ornament .leader-hp { top: calc(100%
 .img-mbtn img { display: block; height: calc(var(--u) * 6.4); width: auto; margin: 0 auto; }
 .img-mbtn:hover { transform: translateY(-2px) scale(1.04); filter: drop-shadow(0 0 12px rgba(150, 200, 255, 0.6)); }
 .img-mbtn .txt { display: block; line-height: 1.4; font-size: calc(var(--u) * 1.6); margin-top: calc(var(--u) * 0.4); }
+
+/* スマホのブラウザは 100vh がアドレスバーやツールバーの裏まで含むため、手札が画面の外に隠れていた。
+   見えている高さ（dvh）で盤面を作り、横長のスマホでは手札を画面の中に上げる */
+@supports (height: 100dvh) {
+    :root { --u: min(1dvh, 0.5625vw); }
+    #board { height: 100dvh; }
+}
+@media (max-height: 500px) {
+    .hand { bottom: calc(env(safe-area-inset-bottom, 0px) + var(--u) * 5); }
+}
