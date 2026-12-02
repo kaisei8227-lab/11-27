@@ -2201,22 +2201,24 @@ document.addEventListener("DOMContentLoaded", () => {
 // シャドバのように、進化は画面中央を横切る帯、超進化は画面いっぱいでリーダーのカットインを流す。
 // 同じ動く画像を毎回最初から流すため、1回だけ読み込んで Blob にし、再生のたびに新しい URL を作る
 const EvolveCutin = {
+    // 超進化は {スキン}_super.webp があればそれを、無ければ進化と同じ {スキン}_evolve.webp を使う
     blobs: {},
-    url(skin) {
-        const key = `${skin}_evolve`;
-        if (typeof ART_MANIFEST === "undefined" || !ART_MANIFEST.leaders || !ART_MANIFEST.leaders[key]) return null;
-        return `img/leaders/${key}${ART_MANIFEST.leaders[key]}`;
+    key(skin, isSuper) {
+        const has = (k) => typeof ART_MANIFEST !== "undefined" && ART_MANIFEST.leaders && ART_MANIFEST.leaders[k];
+        if (isSuper && has(`${skin}_super`)) return `${skin}_super`;
+        return has(`${skin}_evolve`) ? `${skin}_evolve` : null;
     },
-    preload(skin) {
-        const u = skin && this.url(skin);
-        if (!u || this.blobs[skin]) return;
-        this.blobs[skin] = fetch(u).then((r) => (r.ok ? r.blob() : null)).catch(() => null);
+    preload(skin, isSuper) {
+        const k = skin && this.key(skin, isSuper);
+        if (!k || this.blobs[k]) return;
+        this.blobs[k] = fetch(`img/leaders/${k}${ART_MANIFEST.leaders[k]}`).then((r) => (r.ok ? r.blob() : null)).catch(() => null);
     },
     async play(player, isSuper) {
         const skin = player && player.leaderSkin;
-        if (!skin || !this.url(skin)) return;
-        this.preload(skin);
-        const blob = await this.blobs[skin];
+        const k = skin && this.key(skin, isSuper);
+        if (!k) return;
+        this.preload(skin, isSuper);
+        const blob = await this.blobs[k];
         if (!blob) return;
         let layer = document.getElementById("evo-cutin");
         if (!layer) {
@@ -2255,7 +2257,9 @@ const EvolveCutin = {
     const t = setInterval(() => {
         if (!UI.game) return;
         clearInterval(t);
-        EvolveCutin.preload(UI.me && UI.me.leaderSkin);
-        EvolveCutin.preload(UI.opp && UI.opp.leaderSkin);
+        for (const pl of [UI.me, UI.opp]) {
+            EvolveCutin.preload(pl && pl.leaderSkin, false);
+            EvolveCutin.preload(pl && pl.leaderSkin, true);
+        }
     }, 500);
 })();
