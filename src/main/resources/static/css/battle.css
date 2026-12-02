@@ -2006,3 +2006,21 @@ body.big-leaders .leader.opp.framed .leader-ornament .leader-hp { top: calc(100%
     }
     body.big-leaders { --hw: calc(var(--u) * 17.5); }
 }
+
+/* ===== シャドバWBの配置に合わせる（公式「バトル画面の見方」より） =====
+   手札：自分のリーダーの右〜PP表示の左に、傾けず横一列で全部見えるように
+   （EP/SEP の位置はリーダー枠の絵の丸に合わせたまま） */
+body.big-leaders { --hw: calc(var(--u) * 14); }
+body.big-leaders .hand, body.big-leaders .hand {
+    left: calc(50% + var(--u) * 17);
+    right: calc(var(--u) * 34);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--u) * 3.5);
+    height: calc(var(--hw) * 1.4);
+    width: auto; transform: none;
+}
+.hand .card { transform-origin: 50% 100%; }
+.hand .card:hover, .hand .card.playable:hover { transform: translateX(calc(-50% + var(--x, 0px))) translateY(-18%) scale(1.35); }
+@media (max-height: 500px) {
+    body.big-leaders { --hw: calc(var(--u) * 15); }
+    body.big-leaders .hand { left: calc(50% + var(--u) * 17); right: calc(var(--u) * 34); bottom: calc(env(safe-area-inset-bottom, 0px) + var(--u) * 3.5); }
+}
