@@ -78,3 +78,12 @@
 @keyframes pi-title { from { opacity: 0; transform: translateY(20px); letter-spacing: 0.4em; } to { opacity: 1; transform: none; } }
 .park-intro .pi-tap { position: absolute; left: 0; right: 0; bottom: 6%; z-index: 1; text-align: center; color: rgba(240, 245, 255, 0.75); font-size: min(1.6vw, 2.8vh); letter-spacing: 0.3em; text-shadow: 0 1px 3px #000; animation: pi-blink 1.6s ease-in-out infinite 1.5s; opacity: 0; }
 @keyframes pi-blink { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.9; } }
+
+/* 広場の絵の上には何も置かず、各モードへの移動は下の帯に並べる */
+.park-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+.park-bar .emotes { margin-top: 0; }
+.park-links { display: flex; gap: 6px; flex-wrap: wrap; }
+.park-links a { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 64px; padding: 4px 8px; text-decoration: none;
+    color: #e8dcc0; font-size: 12px; letter-spacing: 1px; border: 1px solid rgba(201, 160, 80, 0.45); border-radius: 8px; background: rgba(14, 10, 24, 0.85); }
+.park-links a .ui-ic-wrap img.ui-ic, .park-links a img.ui-ic { width: 30px; height: 30px; }
+.park-links a:hover { border-color: #f3d98a; box-shadow: 0 0 10px rgba(243, 217, 138, 0.4); }
