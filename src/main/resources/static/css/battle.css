@@ -1800,3 +1800,13 @@ body.big-leaders .leader.opp.framed .leader-ornament .leader-hp { top: calc(100%
 #board, #board .card, #drag-layer { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* ログやモーダルなど、中をスクロールする所は縦スクロールだけ許す */
 #board #log-panel, #board #log-panel *, #board .modal-box, #board .modal-box *, #board #detail, #board #detail * { touch-action: pan-y; }
+
+/* 進化も超進化と同じく全画面で出す（色は金、超進化は紫） */
+.evo-cutin.normal .ec-band, .evo-cutin.normal.enemy .ec-band {
+    height: 100vh; clip-path: none; border-top: 0; box-shadow: none;
+    opacity: 0; transform: scale(1.08); transition: opacity 0.3s, transform 2.1s ease-out;
+}
+.evo-cutin.normal.show .ec-band, .evo-cutin.normal.enemy.show .ec-band { opacity: 1; transform: scale(1); }
+.evo-cutin.normal.out .ec-band, .evo-cutin.normal.enemy.out .ec-band { opacity: 0; transform: scale(1); transition: opacity 0.35s; }
+.evo-cutin.normal .ec-band::after { background: none; box-shadow: inset 0 0 120px rgba(255, 190, 80, 0.7); }
+@supports (height: 100dvh) { .evo-cutin .ec-band { max-height: 100dvh; } }
