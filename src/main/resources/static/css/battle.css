@@ -1750,3 +1750,7 @@ body.big-leaders .leader.opp.framed .leader-ornament .leader-hp { top: calc(100%
 .ru-emblem img, .ru-emblem span { width: calc(var(--u) * 41.6) !important; height: calc(var(--u) * 41.6) !important; font-size: calc(var(--u) * 26) !important; }
 .ru-emblem { top: 42%; }
 .ru-text { top: 73%; }
+/* ランクアップ：紋章をさらに大きく・少し下へ */
+.ru-emblem img, .ru-emblem span { width: calc(var(--u) * 50) !important; height: calc(var(--u) * 50) !important; font-size: calc(var(--u) * 31) !important; }
+.ru-emblem { top: 46%; }
+.ru-text { top: 76%; }
