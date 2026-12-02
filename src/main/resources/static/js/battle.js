@@ -1761,30 +1761,66 @@ function chooseStage() {
 // onDone(入れ替えるカードの配列) を呼ぶ
 function openMulligan(onDone) {
     UI.mulliganOpen = true;
-    const box = $("mulligan-cards");
-    box.innerHTML = "";
+    const root = $("mulligan");
+    const hand = UI.me.hand.slice();
+    const n = hand.length;
+    const slots = (id) => Array.from({ length: n }, (_, i) => `<div class="mg-slot" data-col="${i}"></div>`).join("");
+    root.innerHTML = `
+        <div class="mg-wrap">
+            <div class="mg-row change"><div class="mg-label">CHANGE</div><div class="mg-slots" id="mg-change">${slots()}</div></div>
+            <div class="mulligan-sub" id="mulligan-sub">交換したいカードを上の枠に移動させてください。</div>
+            <div class="mg-row keep"><div class="mg-slots" id="mg-keep">${slots()}</div><div class="mg-label">KEEP</div></div>
+        </div>
+        <div class="mg-side">
+            <div class="mg-box" id="mg-opp"><span class="mg-ic">⌛</span>対戦相手が<br>選択しています。</div>
+            <button type="button" id="mulligan-ok" class="mg-ok">決定</button>
+            <div class="mg-box mg-turn"><span class="mg-ic">⚔</span>あなたの手番<b>${UI.me.isFirst ? "先攻" : "後攻"}</b></div>
+        </div>`;
     const chosen = new Set();
-    UI.me.hand.forEach((card) => {
+    const els = hand.map((card, col) => {
         const el = cardEl(card, "peek");
-        el.addEventListener("click", () => {
-            if (chosen.has(card)) chosen.delete(card);
+        el.classList.add("mg-card");
+        el.insertAdjacentHTML("beforeend", `<div class="mg-swap-ic">⟳</div>`);
+        let downY = null;
+        el.addEventListener("pointerdown", (e) => { downY = e.clientY; });
+        el.addEventListener("pointerup", (e) => {
+            if (downY == null) return;
+            const dy = e.clientY - downY;
+            downY = null;
+            // 上へドラッグで CHANGE、下へドラッグで KEEP、タップで入れ替え
+            if (dy < -20) chosen.add(card);
+            else if (dy > 20) chosen.delete(card);
+            else if (chosen.has(card)) chosen.delete(card);
             else chosen.add(card);
-            el.classList.toggle("swap", chosen.has(card));
+            place();
         });
         el.addEventListener("pointerenter", () => showDetail(card));
         el.addEventListener("pointerleave", () => hideDetail());
-        box.appendChild(el);
+        return el;
     });
-    $("mulligan-sub").textContent = "入れ替えたいカードを選んでください";
+    function place() {
+        hand.forEach((card, col) => {
+            const up = chosen.has(card);
+            const target = $(up ? "mg-change" : "mg-keep").children[col];
+            const other = $(up ? "mg-keep" : "mg-change").children[col];
+            other.innerHTML = up ? "" : `<div class="mg-empty-ic">⟳</div>`;
+            other.classList.add("empty");
+            target.classList.remove("empty");
+            if (els[col].parentElement !== target) { target.innerHTML = ""; target.appendChild(els[col]); }
+            els[col].classList.toggle("swap", up);
+        });
+    }
+    place();
     const ok = $("mulligan-ok");
     ok.disabled = false;
     ok.onclick = () => {
         ok.disabled = true;
         $("mulligan-sub").textContent = "相手の入れ替えを待っています…";
+        $("mg-opp").classList.add("waiting");
         hideDetail();
         onDone([...chosen]);
     };
-    $("mulligan").classList.remove("hidden");
+    root.classList.remove("hidden");
 }
 
 function closeMulligan() {
