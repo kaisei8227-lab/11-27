@@ -233,6 +233,13 @@
         .title-pick { display: grid; place-items: center; width: 100%; }
         .title-pick img.title-img { height: calc(var(--u) * 5.4); }
         .pick-prev img.title-img { height: calc(var(--u) * 8); }
+        .pf-btns { grid-template-columns: 1fr; gap: calc(var(--u) * 0.6); justify-items: center; }
+        .pf-img-btn { border: 0; padding: 0; background: none; cursor: pointer; line-height: 0; width: 100%; transition: transform .12s, filter .12s; filter: drop-shadow(0 3px 6px rgba(0,0,0,.6)); }
+        .pf-img-btn img { width: 100%; height: auto; max-height: calc(var(--u) * 5.4); object-fit: contain; display: block; }
+        .pf-img-btn:hover { transform: translateY(-2px) scale(1.03); filter: drop-shadow(0 0 10px rgba(180, 160, 255, 0.6)); }
+        .pf-card { gap: calc(var(--u) * 1); padding-top: calc(var(--u) * 1.8); padding-bottom: calc(var(--u) * 1.6); }
+        .pf-card .emb { width: calc(var(--u) * 12.5); height: calc(var(--u) * 12.5); }
+        .pf-card img.title-img { height: calc(var(--u) * 5.2); }
     </style>
 <style>img.back-ic{height:1.9em;width:auto;vertical-align:middle;margin:-0.45em 0.35em -0.45em -0.2em;filter:drop-shadow(0 0 4px rgba(120,170,255,.5));transition:transform .15s}
 button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.06)}</style>
@@ -256,8 +263,8 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
             <div class="name-row"><span class="nm" id="name">プレイヤー</span><button class="pen" id="btn-name" title="名前を変更">✎</button></div>
             <div class="title-row"><div class="plate" id="title-plate">称号なし</div><button class="wrench" style="position:static" id="btn-title" title="称号変更">🔧</button></div>
             <div class="pf-btns">
-                <button class="sv-btn" id="btn-skin">スキン変更</button>
-                <button class="sv-btn" onclick="location.href='catalog.html'">📖 コレクション</button>
+                <button class="pf-img-btn" id="btn-skin"><img src="img/ui/btn_skin.webp" alt="スキン変更" draggable="false"></button>
+                <button class="pf-img-btn" onclick="location.href='catalog.html'"><img src="img/ui/btn_collection.webp" alt="コレクション" draggable="false"></button>
             </div>
             <div class="hr"></div>
             <div class="uid" id="uid"><span>ユーザーID</span><span class="v" id="uid-v">タップで表示</span><span>⧉</span></div>
