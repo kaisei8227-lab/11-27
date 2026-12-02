@@ -213,6 +213,24 @@ const Cosmetics = {
         return !!item && Cosmetics.leaderFor(item.cls, user) === id;
     },
 
+    // プロフィールで選んだエンブレム（持っているリーダーの丸アイコン）。未設定なら最初のリーダー
+    emblemId(user = Cosmetics.load()) {
+        Cosmetics.ensure(user);
+        const id = user.cosmetics.emblem;
+        const ok = (x) => { const it = Cosmetics.get(x); return it && it.kind === "leader" && Cosmetics.owns(user, x); };
+        if (id && ok(id)) return id;
+        const first = COSMETICS.find((c) => c.kind === "leader" && Cosmetics.owns(user, c.id));
+        return first ? first.id : "";
+    },
+    // エンブレムの <img>（丸い枠いっぱいに出す）。画像が無ければアバターの絵
+    emblemHtml(user = Cosmetics.load(), size = 56) {
+        const id = Cosmetics.emblemId(user);
+        if (!id) return Cosmetics.avatarSvg(Cosmetics.equipped(user), size);
+        const v = typeof ART_MANIFEST !== "undefined" && ART_MANIFEST.leaders ? ART_MANIFEST.leaders[`${id}_icon`] : ".webp";
+        if (!v) return Cosmetics.avatarSvg(Cosmetics.equipped(user), size);
+        return `<img src="img/leaders/${id}_icon${v}" alt="" draggable="false" style="width:118%;height:118%;object-fit:cover;display:block;margin:-9%">`;
+    },
+
     // カードの裏面（スリーブ）の CSS
     sleeveStyle(id) {
         const s = Cosmetics.get(id) || Cosmetics.get("sleeve_default");

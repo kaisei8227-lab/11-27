@@ -683,6 +683,7 @@
     <script src="js/orientation.js"></script>
     <script src="js/rank_util.js"></script>
     <script src="js/missions.js"></script>
+    <script src="js/art-manifest.js"></script>
     <script src="js/cosmetics.js"></script>
     <script src="js/battlepass.js"></script>
 
@@ -719,8 +720,11 @@
                 const unclaimed = Array.from({ length: bpLv }, (_, i) => i + 1).filter((n) => !user.battlePass.claimed.includes(n)).length;
                 document.getElementById('bp-banner').innerText = `バトルパス ${user.battlePass.season}（Lv.${bpLv}${unclaimed ? `・未受取 ${unclaimed}` : ''}）`;
                 document.getElementById('player-title').innerText = Cosmetics.titleName(user) || '称号なし';
-                document.getElementById('avatar-circle').innerHTML = Cosmetics.avatarSvg(Cosmetics.equipped(user), 54);
-                document.getElementById('home-avatar').innerHTML = Cosmetics.avatarSvg(Cosmetics.equipped(user), 56);
+                // プロフィールで選んだエンブレムを、左上・メニュー・パークの案内に出す
+                document.getElementById('avatar-circle').innerHTML = Cosmetics.emblemHtml(user, 54);
+                document.getElementById('home-avatar').innerHTML = `<div style="width:56px;height:56px;border-radius:50%;overflow:hidden;border:2px solid #c9a050">${Cosmetics.emblemHtml(user, 56)}</div>`;
+                const dAv = document.querySelector('.drawer-avatar');
+                if (dAv) { dAv.style.overflow = 'hidden'; dAv.innerHTML = Cosmetics.emblemHtml(user, 64); }
                 document.getElementById('active-deck-text').innerText = activeDeckLabel();
                 document.getElementById('player-name').innerText = user.username || 'プレイヤー';
                 document.getElementById('drawer-username').innerText = user.username || 'プレイヤー';

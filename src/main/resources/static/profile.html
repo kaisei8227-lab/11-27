@@ -334,7 +334,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
             const e = emblemList(u).find((x) => x.id === id);
             return e ? `<img src="${e.src}" alt="">` : Cosmetics.avatarSvg(Cosmetics.equipped(u), 200);
         }
-        function currentEmblem(u) { return u.cosmetics.emblem || (emblemList(u)[0] || {}).id || ""; }
+        function currentEmblem(u) { return Cosmetics.emblemId(u); }
 
         // ---------- 表示 ----------
         function render() {
