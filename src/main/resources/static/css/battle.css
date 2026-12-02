@@ -1746,3 +1746,7 @@ body.big-leaders .leader.opp.framed .leader-ornament .leader-hp { top: calc(100%
 .rankup-fx, .group-promo { position: fixed; }
 .ru-emblem img, .ru-emblem span { width: calc(var(--u) * 32) !important; height: calc(var(--u) * 32) !important; }
 .ru-name { font-size: calc(var(--u) * 3.8); }
+/* ランクアップ：紋章を1.3倍、文字を少し下へ */
+.ru-emblem img, .ru-emblem span { width: calc(var(--u) * 41.6) !important; height: calc(var(--u) * 41.6) !important; font-size: calc(var(--u) * 26) !important; }
+.ru-emblem { top: 42%; }
+.ru-text { top: 73%; }
