@@ -1951,3 +1951,34 @@ body.big-leaders .leader.opp.framed .leader-ornament .leader-hp { top: calc(100%
 .detail .d-actions .card-action.evolve + .card-action.super { bottom: auto; }
 @keyframes act-glow { 50% { filter: brightness(1.2); box-shadow: 0 0 calc(var(--u) * 3) rgba(255, 220, 120, 0.95); } }
 @media (max-height: 500px) { .detail .d-actions .card-action { font-size: calc(var(--u) * 3); padding: calc(var(--u) * 1.6) 0; } }
+@media (max-height: 500px) { #log { display: none; } }
+
+/* スマホ横画面：文字とボタンが小さくなりすぎないように下限をつける */
+@media (max-height: 500px) {
+    .target-hint button, .modal-box button, .result-buttons button {
+        font-size: max(13px, calc(var(--u) * 1.6)); padding: 8px 18px; min-height: 36px;
+    }
+    .modal-box { font-size: max(12px, 1em); }
+    .modal-box h3 { font-size: max(15px, 1em); }
+    .result-box { width: min(92vw, 360px); padding: 16px 18px; }
+    .result-title { font-size: 30px; }
+    .result-sub { font-size: 12px; }
+    .reward-row { font-size: 13px; }
+    .result-buttons { gap: 10px; }
+    .target-hint { font-size: max(13px, 1em); }
+    .stage-row { font-size: max(12px, 1em); min-height: 40px; }
+}
+@media (max-height: 500px) {
+    .stage-list { min-width: min(80vw, 340px); gap: 6px; }
+    .stage-row { padding: 6px 10px !important; min-height: 0; }
+    .stage-row .st-emblem { font-size: 20px; }
+    .stage-row .st-name { font-size: 10px; }
+    .stage-row .st-opp { font-size: 14px; }
+    .stage-row .st-meta { font-size: 10px; }
+    .modal-box { max-height: 92vh; overflow-y: auto; }
+}
+@media (max-height: 500px) {
+    .turn-badge, .deck-badge { font-size: 10px; }
+    .grave-count { font-size: 10px; }
+    .deck-count, .info-row { font-size: max(11px, 1em); }
+}
