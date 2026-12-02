@@ -187,7 +187,7 @@
         /* デッキに入っているカード */
         .ed-deck { flex: 1; min-height: 0; margin: calc(var(--u) * 1.2) calc(var(--u) * 6); border: 1px solid rgba(201, 160, 80, 0.25);
             background: rgba(14, 12, 24, 0.72); overflow-y: auto; position: relative; }
-        .ed-deck-grid { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.4) calc(var(--u) * 0.8); padding: calc(var(--u) * 1.6) calc(var(--u) * 1.6) calc(var(--u) * 1); --cw: calc(var(--u) * 6.4); }
+        .ed-deck-grid { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.8) calc(var(--u) * 1.8); padding: calc(var(--u) * 1.6) calc(var(--u) * 1.6) calc(var(--u) * 1); --cw: calc(var(--u) * 6.4); }
         .ed-deck .dc { position: relative; cursor: pointer; transition: transform 0.12s; }
         .ed-deck .dc:hover { transform: translateY(-3px); }
         .ed-deck .dc:hover .cv-card { box-shadow: 0 0 0 2px #ff8b9b; }
@@ -202,7 +202,7 @@
         /* 下のカード置き場（1列＋ページ送り） */
         .ed-pool { flex: none; padding: calc(var(--u) * 0.6) calc(var(--u) * 6) calc(var(--u) * 1.2); background: linear-gradient(180deg, rgba(10, 8, 18, 0.2), rgba(10, 8, 18, 0.85)); }
         .pool-wrap { position: relative; }
-        .pool-row { display: flex; justify-content: center; gap: calc(var(--u) * 1.6); --cw: calc(var(--u) * 11); min-height: calc(var(--u) * 16.6); padding-top: calc(var(--u) * 1.4); }
+        .pool-row { display: flex; justify-content: center; gap: calc(var(--u) * 3); --cw: calc(var(--u) * 11); min-height: calc(var(--u) * 16.6); padding-top: calc(var(--u) * 1.4); }
         .pool-item { position: relative; cursor: pointer; transition: transform 0.12s; }
         .pool-item:hover { transform: translateY(-5px); }
         .pool-item:hover .cv-card { box-shadow: 0 0 0 2px var(--gold-hi), 0 8px 18px rgba(0, 0, 0, 0.7); }

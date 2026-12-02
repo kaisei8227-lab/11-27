@@ -261,3 +261,32 @@
 .cv-card:not(.spell).r-gold   { background: linear-gradient(160deg, #fff4c0, #f0c040 30%, #a8741a 70%, #ffe08a) !important; }
 .cv-card:not(.spell).r-legend { background: linear-gradient(160deg, #fff7d0, #ffcf4d 22%, #ff9ad9 45%, #8ad7ff 70%, #c79cff 85%, #fff7d0) !important;
     box-shadow: 0 0 calc(var(--u, 4px) * 1.2) rgba(255, 220, 140, 0.55); }
+
+/* ===== レアリティのカード枠（画像）: img/ui/card_frame_{bronze,silver,gold,legend}.webp =====
+   枠の画像を一番上に重ね、絵は枠の窓に、名前は枠の下の名札に入れる（魔法カードも同じ枠） */
+.cv-card.r-bronze { --fr-img: url("../img/ui/card_frame_bronze.webp"); --fr-l: -10.72%; --fr-t: -7.27%; --fr-w: 121.57%; --fr-h: 114.83%;
+    --art-l: 7.46%; --art-t: 5.17%; --art-w: 85.21%; --art-h: 85.84%; --nm-l: 14.38%; --nm-t: 82.97%; --nm-w: 71.23%; --nm-h: 7.85%; }
+.cv-card.r-silver { --fr-img: url("../img/ui/card_frame_silver.webp"); --fr-l: -9.89%; --fr-t: -6.95%; --fr-w: 119.79%; --fr-h: 114.18%;
+    --art-l: 10.70%; --art-t: 7.52%; --art-w: 78.61%; --art-h: 78.12%; --nm-l: 16.84%; --nm-t: 82.87%; --nm-w: 66.31%; --nm-h: 6.57%; }
+.cv-card.r-gold { --fr-img: url("../img/ui/card_frame_gold.webp"); --fr-l: -6.73%; --fr-t: -4.85%; --fr-w: 113.71%; --fr-h: 109.89%;
+    --art-l: 13.83%; --art-t: 12.64%; --art-w: 72.46%; --art-h: 67.67%; --nm-l: 19.67%; --nm-t: 81.32%; --nm-w: 60.79%; --nm-h: 7.14%; }
+.cv-card.r-legend { --fr-img: url("../img/ui/card_frame_legend.webp"); --fr-l: -13.48%; --fr-t: -18.09%; --fr-w: 127.09%; --fr-h: 127.66%;
+    --art-l: 15.74%; --art-t: 10.11%; --art-w: 68.65%; --art-h: 65.00%; --nm-l: 17.59%; --nm-t: 75.64%; --nm-w: 64.96%; --nm-h: 7.23%; }
+.cv-card.r-bronze, .cv-card.r-silver, .cv-card.r-gold, .cv-card.r-legend { background: none !important; padding: 0 !important; border-radius: 0; box-shadow: none !important; }
+.cv-card.r-bronze::after, .cv-card.r-silver::after, .cv-card.r-gold::after, .cv-card.r-legend::after {
+    content: ""; position: absolute; z-index: 1; pointer-events: none;
+    left: var(--fr-l); top: var(--fr-t); width: var(--fr-w); height: var(--fr-h);
+    background: var(--fr-img) center / 100% 100% no-repeat;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
+}
+.cv-card.r-bronze .cv-art, .cv-card.r-silver .cv-art, .cv-card.r-gold .cv-art, .cv-card.r-legend .cv-art { position: absolute; left: var(--art-l); top: var(--art-t); width: var(--art-w); height: var(--art-h); border-radius: 2%; }
+.cv-card.r-bronze .cv-name, .cv-card.r-silver .cv-name, .cv-card.r-gold .cv-name, .cv-card.r-legend .cv-name {
+    left: var(--nm-l); top: var(--nm-t); width: var(--nm-w); height: var(--nm-h); right: auto; bottom: auto;
+    padding: 0 3%; display: block; line-height: 1; align-content: center; background: none; z-index: 2; box-sizing: border-box;
+}
+
+/* 枠つきのカード：攻撃力・体力の宝石は名札にかからないよう角の外側へ、名前は少し小さく */
+.cv-card.r-bronze .cv-atk, .cv-card.r-silver .cv-atk, .cv-card.r-gold .cv-atk, .cv-card.r-legend .cv-atk { left: -11%; bottom: -8%; }
+.cv-card.r-bronze .cv-hp, .cv-card.r-silver .cv-hp, .cv-card.r-gold .cv-hp, .cv-card.r-legend .cv-hp { right: -11%; bottom: -8%; }
+.cv-card.r-bronze .cv-cost, .cv-card.r-silver .cv-cost, .cv-card.r-gold .cv-cost, .cv-card.r-legend .cv-cost { left: -10%; top: -7%; }
+.cv-card.r-bronze .cv-name, .cv-card.r-silver .cv-name, .cv-card.r-gold .cv-name, .cv-card.r-legend .cv-name { font-size: calc(var(--cw) * 0.088); }
