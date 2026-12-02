@@ -2153,3 +2153,66 @@ document.addEventListener("DOMContentLoaded", () => {
     else if (mode === "custom") { /* 2Pick・パズルのページが BATTLE_CONFIG を用意して startCpuBattle を呼ぶ */ }
     else startCpuBattle("free");
 });
+
+// ===== リーダーの進化演出（img/leaders/{スキン}_evolve.webp があるとき） =====
+// シャドバのように、進化は画面中央を横切る帯、超進化は画面いっぱいでリーダーのカットインを流す。
+// 同じ動く画像を毎回最初から流すため、1回だけ読み込んで Blob にし、再生のたびに新しい URL を作る
+const EvolveCutin = {
+    blobs: {},
+    url(skin) {
+        const key = `${skin}_evolve`;
+        if (typeof ART_MANIFEST === "undefined" || !ART_MANIFEST.leaders || !ART_MANIFEST.leaders[key]) return null;
+        return `img/leaders/${key}${ART_MANIFEST.leaders[key]}`;
+    },
+    preload(skin) {
+        const u = skin && this.url(skin);
+        if (!u || this.blobs[skin]) return;
+        this.blobs[skin] = fetch(u).then((r) => (r.ok ? r.blob() : null)).catch(() => null);
+    },
+    async play(player, isSuper) {
+        const skin = player && player.leaderSkin;
+        if (!skin || !this.url(skin)) return;
+        this.preload(skin);
+        const blob = await this.blobs[skin];
+        if (!blob) return;
+        let layer = document.getElementById("evo-cutin");
+        if (!layer) {
+            layer = document.createElement("div");
+            layer.id = "evo-cutin";
+            document.body.appendChild(layer);
+        }
+        const src = URL.createObjectURL(blob);
+        const enemy = UI.opp && player === UI.opp;
+        layer.className = `evo-cutin ${isSuper ? "super" : "normal"} ${enemy ? "enemy" : "mine"}`;
+        layer.innerHTML = `<div class="ec-band"><img alt="" src="${src}"><div class="ec-text">${isSuper ? "SUPER EVOLVE" : "EVOLVE"}</div></div>`;
+        void layer.offsetWidth;
+        layer.classList.add("show");
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => {
+            layer.classList.remove("show");
+            layer.classList.add("out");
+            setTimeout(() => { layer.className = "evo-cutin hidden"; layer.innerHTML = ""; URL.revokeObjectURL(src); }, 400);
+        }, isSuper ? 2400 : 2100);
+    },
+};
+(function hookEvolveCutin() {
+    if (typeof Rules === "undefined") return;
+    const ev = Rules.evolve, sev = Rules.superEvolve;
+    Rules.evolve = function (game, player, card, opts) {
+        const ok = ev.apply(this, arguments);
+        if (ok !== false && game && game === UI.game) EvolveCutin.play(player, false);
+        return ok;
+    };
+    Rules.superEvolve = function (game, player, card, opts) {
+        const ok = sev.apply(this, arguments);
+        if (ok !== false && game && game === UI.game) EvolveCutin.play(player, true);
+        return ok;
+    };
+    // 対戦が始まったら両リーダーの演出を先に読み込んでおく
+    const t = setInterval(() => {
+        if (!UI.game) return;
+        clearInterval(t);
+        EvolveCutin.preload(UI.me && UI.me.leaderSkin);
+        EvolveCutin.preload(UI.opp && UI.opp.leaderSkin);
+    }, 500);
+})();

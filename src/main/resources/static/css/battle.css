@@ -1650,3 +1650,43 @@ body.big-leaders .leader.mine.framed .leader-ornament .leader-hp { left: calc(10
 body.big-leaders .leader.opp .leader-ornament .lo-pp,
 body.big-leaders .leader.opp .leader-ornament .lo-ep { top: calc(100% - var(--pp-y)); }
 body.big-leaders .leader.opp.framed .leader-ornament .leader-hp { top: calc(100% - var(--sh-y)); }
+
+/* ===== リーダーの進化カットイン ===== */
+.evo-cutin { position: fixed; inset: 0; z-index: 900; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+.evo-cutin.hidden { display: none; }
+.evo-cutin::before { content: ""; position: absolute; inset: 0; background: rgba(5, 0, 10, 0.55); opacity: 0; transition: opacity 0.25s; }
+.evo-cutin.show::before { opacity: 1; }
+.evo-cutin .ec-band { position: relative; width: 100%; overflow: hidden; }
+.evo-cutin .ec-band img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+/* 進化：画面中央を斜めに横切る帯 */
+.evo-cutin.normal .ec-band {
+    height: 52vh;
+    clip-path: polygon(0 8%, 100% 0, 100% 92%, 0 100%);
+    border-top: 2px solid rgba(255, 200, 120, 0.9);
+    box-shadow: 0 0 40px rgba(255, 190, 90, 0.6);
+    transform: translateX(-110%);
+    transition: transform 0.35s cubic-bezier(.2, .8, .2, 1);
+}
+.evo-cutin.normal.enemy .ec-band { transform: translateX(110%); }
+.evo-cutin.normal.show .ec-band { transform: none; }
+.evo-cutin.normal.out .ec-band { transform: translateX(110%); transition-duration: 0.3s; }
+.evo-cutin.normal.enemy.out .ec-band { transform: translateX(-110%); }
+.evo-cutin.normal .ec-band::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(255, 210, 140, 0.55), transparent 4%, transparent 96%, rgba(255, 210, 140, 0.55));
+}
+/* 超進化：画面いっぱい＋紫の光 */
+.evo-cutin.super .ec-band { height: 100vh; opacity: 0; transform: scale(1.08); transition: opacity 0.3s, transform 2.4s ease-out; }
+.evo-cutin.super.show .ec-band { opacity: 1; transform: scale(1); }
+.evo-cutin.super.out .ec-band { opacity: 0; transition: opacity 0.35s; }
+.evo-cutin.super .ec-band::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 120px rgba(170, 60, 255, 0.75); }
+.evo-cutin .ec-text {
+    position: absolute; right: 4%; bottom: 10%;
+    font-family: "Cinzel", "Times New Roman", serif; font-weight: 700; letter-spacing: 0.12em;
+    font-size: calc(var(--u, 7px) * 5); color: #fff4d6;
+    text-shadow: 0 0 10px rgba(255, 190, 90, 0.9), 0 0 24px rgba(255, 140, 40, 0.7), 0 2px 4px #000;
+    opacity: 0; transform: translateX(30px); transition: opacity 0.3s 0.3s, transform 0.4s 0.3s;
+}
+.evo-cutin.super .ec-text { color: #f4e6ff; text-shadow: 0 0 10px rgba(190, 110, 255, 0.95), 0 0 28px rgba(150, 60, 255, 0.8), 0 2px 4px #000; bottom: 8%; }
+.evo-cutin.enemy .ec-text { right: auto; left: 4%; }
+.evo-cutin.show .ec-text { opacity: 1; transform: none; }
