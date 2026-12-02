@@ -10,7 +10,13 @@ import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.example.cardgame.model.ParkMessage;
+import com.example.cardgame.repository.ParkMessageRepository;
 import com.example.cardgame.repository.UserRepository;
 
 /**
@@ -25,6 +31,8 @@ import com.example.cardgame.repository.UserRepository;
  * サーバー → クライアント（/topic/lobby）
  *   { type: "STATE", users: [...] }  入室した人がいた時の全員の状態
  *   { type: "MOVE" | "CHAT" | "EMOTE" | "LEAVE", user / userId, ... }
+ *
+ * 全体チャットは保存しておき、GET /api/park/chat で最近の50件を返す（あとから入った人も見られる）
  */
 @Controller
 public class LobbyController {
@@ -34,12 +42,40 @@ public class LobbyController {
 
     private final SimpMessagingTemplate messaging;
     private final UserRepository userRepository;
+    private final ParkMessageRepository chatRepository;
+    /** 連投を防ぐ：最後に発言した時刻 */
+    private final Map<Long, Long> lastChat = new ConcurrentHashMap<>();
     /** userId → { id, name, title, avatar, x, y, seen } */
     private final Map<Long, Map<String, Object>> present = new ConcurrentHashMap<>();
 
-    public LobbyController(SimpMessagingTemplate messaging, UserRepository userRepository) {
+    public LobbyController(SimpMessagingTemplate messaging, UserRepository userRepository, ParkMessageRepository chatRepository) {
         this.messaging = messaging;
         this.userRepository = userRepository;
+        this.chatRepository = chatRepository;
+    }
+
+    /** 最近の全体チャット（古い順に50件） */
+    @GetMapping("/api/park/chat")
+    @ResponseBody
+    public List<Map<String, Object>> recentChat() {
+        List<ParkMessage> list = new ArrayList<>(chatRepository.findTop50ByOrderByIdDesc());
+        java.util.Collections.reverse(list);
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (ParkMessage m : list) out.add(chatView(m));
+        return out;
+    }
+
+    private static Map<String, Object> chatView(ParkMessage m) {
+        Map<String, Object> v = new HashMap<>();
+        v.put("type", "CHAT");
+        v.put("id", m.getId());
+        v.put("userId", m.getUserId());
+        v.put("name", m.getUsername() == null ? "" : m.getUsername());
+        v.put("emblem", m.getEmblem() == null ? "" : m.getEmblem());
+        v.put("title", m.getTitle() == null ? "" : m.getTitle());
+        v.put("text", m.getText());
+        v.put("at", m.getCreatedAt() == null ? "" : m.getCreatedAt().toString());
+        return v;
     }
 
     @MessageMapping("/lobby/move")
@@ -64,15 +100,38 @@ public class LobbyController {
         }
     }
 
+    /** WebSocket がつながらない時の送信（保存して、つながっている人には配信する） */
+    @PostMapping("/api/park/chat")
+    @ResponseBody
+    public Map<String, Object> postChat(@RequestBody Map<String, Object> req) {
+        Map<String, Object> v = saveChat(req);
+        return v == null ? Map.of("ok", false) : v;
+    }
+
     @MessageMapping("/lobby/chat")
     public void chat(@Payload Map<String, Object> req) {
+        saveChat(req);
+    }
+
+    /** 発言を保存して全員に配信する。保存しなかった時は null */
+    private Map<String, Object> saveChat(Map<String, Object> req) {
         Long id = userId(req);
-        if (id == null || !present.containsKey(id)) return;
+        if (id == null) return null;
         String text = limit(req.get("text"), 100);
-        if (text.isEmpty()) return;
-        present.get(id).put("seen", System.currentTimeMillis());
-        send("/topic/lobby", Map.of(
-                "type", "CHAT", "userId", id, "name", present.get(id).getOrDefault("name", ""), "text", text));
+        if (text.isEmpty()) return null;
+        long now = System.currentTimeMillis();
+        Long last = lastChat.get(id);
+        if (last != null && now - last < 1000) return null; // 1秒に1回まで
+        lastChat.put(id, now);
+        if (present.containsKey(id)) present.get(id).put("seen", now);
+        String name = userRepository.findById(id).map(u -> u.getUsername()).orElse("");
+        String emblem = limit(req.get("emblem"), 40);
+        if (!emblem.matches("leader_[a-z0-9]+")) emblem = "";
+        String title = limit(req.get("title"), 30);
+        ParkMessage saved = chatRepository.save(new ParkMessage(id, name, emblem, title, text));
+        Map<String, Object> v = chatView(saved);
+        send("/topic/lobby", v);
+        return v;
     }
 
     @MessageMapping("/lobby/emote")

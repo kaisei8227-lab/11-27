@@ -53,7 +53,7 @@ function drawAvatars() {
     box.querySelectorAll(".avatar").forEach((el) => {
         if (!seen.has(el.dataset.id)) el.remove();
     });
-    $("online").textContent = Park.online ? `オンライン ${Math.max(1, Park.users.size)}人` : "オフライン（あなただけ表示）";
+    $("online").textContent = Park.online ? `パークにいる人 ${Math.max(1, Park.users.size)}人` : "接続中…（チャットは使えます）";
 }
 
 function showBubble(userId, text, isEmote) {
@@ -65,6 +65,45 @@ function showBubble(userId, text, isEmote) {
     b.textContent = text;
     el.prepend(b);
     setTimeout(() => b.remove(), isEmote ? 2500 : 5000);
+}
+
+// ===== 全体チャット（このゲームをしている全員で共有） =====
+const Chat = { seen: new Set(), lastId: 0, pollTimer: null };
+function chatTime(at) {
+    const d = at ? new Date(at) : new Date();
+    if (isNaN(d)) return "";
+    const today = new Date().toDateString() === d.toDateString();
+    const hm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    return today ? hm : `${d.getMonth() + 1}/${d.getDate()} ${hm}`;
+}
+function emblemImg(id) {
+    const v = id && typeof ART_MANIFEST !== "undefined" && ART_MANIFEST.leaders ? ART_MANIFEST.leaders[`${id}_icon`] : null;
+    return v ? `<img class="c-emb" src="img/leaders/${id}_icon${v}" alt="">` : `<span class="c-emb none"></span>`;
+}
+function addChatMessage(m) {
+    if (m.id != null) {
+        if (Chat.seen.has(m.id)) return;
+        Chat.seen.add(m.id);
+        Chat.lastId = Math.max(Chat.lastId, Number(m.id));
+    }
+    const mine = Number(m.userId) === Number(Park.me.id);
+    addChat(`<div class="m ${mine ? "mine" : ""}">${emblemImg(m.emblem)}<div class="c-body">
+        <div class="c-head"><b>${esc(m.name)}</b>${m.title ? `<small>${esc(m.title)}</small>` : ""}<time>${chatTime(m.at)}</time></div>
+        <div class="c-text">${esc(m.text)}</div></div></div>`);
+}
+async function loadChatHistory() {
+    try {
+        const res = await fetch("/api/park/chat");
+        if (!res.ok) return false;
+        const list = await res.json();
+        list.forEach(addChatMessage);
+        return true;
+    } catch (e) { return false; }
+}
+// WebSocket がつながらない時は、5秒ごとに新しい発言を取りに行く
+function startChatPolling() {
+    if (Chat.pollTimer) return;
+    Chat.pollTimer = setInterval(() => { if (!Park.online) loadChatHistory(); }, 5000);
 }
 
 function addChat(html) {
@@ -90,8 +129,8 @@ function sendMove() {
 
 function connect() {
     if (typeof StompJs === "undefined" || Park.me.id == null) {
-        addChat(`<div class="sys">サーバーに接続できないため、オフラインで表示しています。</div>`);
         drawAvatars();
+        loadChatHistory().then((ok) => { if (!ok) addChat(`<div class="sys">サーバーに接続できないため、チャットを読み込めませんでした。</div>`); else startChatPolling(); });
         return;
     }
     const options = { reconnectDelay: 5000 };
@@ -102,7 +141,8 @@ function connect() {
         Park.online = true;
         Park.stomp.subscribe("/topic/lobby", (frame) => onLobby(JSON.parse(frame.body)));
         sendMove();
-        addChat(`<div class="sys">パークに入りました。</div>`);
+        // 抜けていた間の発言も取り直す
+        loadChatHistory();
         drawAvatars();
     };
     Park.stomp.onWebSocketClose = () => {
@@ -114,6 +154,8 @@ function connect() {
         drawAvatars();
     };
     Park.stomp.activate();
+    loadChatHistory().then(() => addChat(`<div class="sys">全体チャット：このゲームをプレイしている全員に届きます。</div>`));
+    startChatPolling();
     // 20秒ごとに「まだいるよ」を送る（60秒来ないとサーバーが退室扱いにする）
     setInterval(() => Park.online && sendMove(), 20000);
     window.addEventListener("pagehide", () => send("/app/lobby/leave", {}));
@@ -127,19 +169,16 @@ function onLobby(msg) {
             break;
         case "MOVE": {
             const u = { ...msg.user, id: Number(msg.user.id) };
-            if (!Park.users.has(u.id)) addChat(`<div class="sys">${esc(u.name)} が来ました。</div>`);
             Park.users.set(u.id, u);
             break;
         }
         case "LEAVE": {
             const u = Park.users.get(Number(msg.userId));
-            if (u) addChat(`<div class="sys">${esc(u.name)} が帰りました。</div>`);
             Park.users.delete(Number(msg.userId));
             break;
         }
         case "CHAT":
-            addChat(`<div class="m"><b>${esc(msg.name)}</b>${esc(msg.text)}</div>`);
-            drawAvatars();
+            addChatMessage(msg);
             showBubble(Number(msg.userId), msg.text, false);
             return;
         case "EMOTE":
@@ -175,9 +214,12 @@ function setupPlaza() {
         if (!text) return;
         $("chat-input").value = "";
         if (typeof Missions !== "undefined") Missions.add("park_chat");
-        if (!send("/app/lobby/chat", { text })) {
-            addChat(`<div class="m"><b>${esc(Park.me.username)}</b>${esc(text)}</div>`);
-            showBubble(Park.me.id, text, false);
+        const body = { text, emblem: Cosmetics.emblemId ? Cosmetics.emblemId() : "", title: Cosmetics.titleName() };
+        if (!send("/app/lobby/chat", body)) {
+            // WebSocket がつながっていない時はサーバーに直接送る
+            fetch("/api/park/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: Park.me.id, ...body }) })
+                .then((r) => r.json()).then((m) => { if (m && m.id != null) addChatMessage(m); else addChat(`<div class="sys">送信できませんでした（連続投稿は1秒あけてください）</div>`); })
+                .catch(() => addChat(`<div class="sys">サーバーに接続できないため送信できませんでした。</div>`));
         }
     });
     document.querySelectorAll(".side-tabs .gd-tab").forEach((t) => t.addEventListener("click", () => {

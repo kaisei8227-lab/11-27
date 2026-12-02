@@ -91,3 +91,15 @@
 .plaza #avatars, .park-bar .emotes, .plaza-wrap .hint { display: none !important; }
 .plaza { cursor: default; }
 .park-bar { justify-content: center; }
+
+/* 全体チャット */
+.chat-log { gap: 8px; }
+.chat-log .m { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.03); }
+.chat-log .m.mine { background: rgba(201, 160, 80, 0.10); border: 1px solid rgba(201, 160, 80, 0.25); }
+.chat-log .c-emb { width: 34px; height: 34px; border-radius: 50%; flex: none; object-fit: cover; border: 1px solid rgba(201, 160, 80, 0.6); background: #1a1028; }
+.chat-log .c-body { min-width: 0; flex: 1; }
+.chat-log .c-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.chat-log .c-head b { color: #ffd76b; margin: 0; }
+.chat-log .c-head small { color: #a792ba; font-size: 11px; }
+.chat-log .c-head time { margin-left: auto; color: #6f6690; font-size: 11px; }
+.chat-log .c-text { color: #efe6cf; word-break: break-word; white-space: pre-wrap; line-height: 1.5; }
