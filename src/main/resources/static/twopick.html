@@ -215,7 +215,7 @@
         @media (max-height: 500px) { .img-btn.sel { height: calc(var(--u) * 5); } .img-btn.rr { height: calc(var(--u) * 4.4); } .img-btn.dk { height: calc(var(--u) * 3.6); } }
 
         /* 使用デッキ・ステージを左に広げて、ステージの枠が潰れないように */
-        .rn .slots2 { margin-left: calc(var(--u) * -16); grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1.6); position: relative; z-index: 2; }
+
         .rn .slot2 { height: calc(var(--u) * 12); }
         .rn-left { justify-content: flex-start; padding-top: calc(var(--u) * 5); }
 
@@ -283,6 +283,16 @@
             :root { --u: min(1vw, 2.05vh); }
             .cls .cards { --cw: min(calc(var(--u) * 8), 10vw); gap: calc(var(--u) * 1.2); }
         }
+        /* バトル選択（ランクマッチ前）と同じ形：左に見出し・説明・使用デッキとステージ、右に戦績・報酬・対戦ボタン */
+        .rn { grid-template-columns: 1.15fr 1fr; }
+        .rn-left { align-items: flex-start !important; justify-content: flex-start !important; gap: calc(var(--u) * 1.2) !important; padding: calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 2.4) calc(var(--u) * 4) !important; }
+        .rn-head { display: flex; align-items: center; gap: calc(var(--u) * 1.6); }
+        .rn-cls { padding-left: 0 !important; background: none !important; }
+        .rn-rule { text-align: left; padding: calc(var(--u) * 0.6) calc(var(--u) * 3) calc(var(--u) * 0.6) calc(var(--u) * 1); background: linear-gradient(90deg, rgba(8, 5, 2, 0.75), transparent); }
+        .rn-left .slots2 { margin-top: auto; width: min(100%, calc(var(--u) * 62)); grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 1.6); }
+        .rn-art { left: 34% !important; max-width: 36% !important; }
+        .rn-right { grid-template-rows: auto auto 1fr !important; }
+        .rn-right .img-btn.go { grid-column: 1 / 3; }
     </style>
 </head>
 <body>
@@ -500,10 +510,18 @@
             $("main").innerHTML = `<div class="rn">
                 ${lv ? `<img class="rn-art" src="img/leaders/${id}${lv}" alt="">` : ""}
                 <div class="rn-left">
-                    <div class="rn-title">2Pick</div>
+                    <div class="rn-head">
+                        <div class="rn-title">2Pick</div>
+                        <button class="img-btn" id="btn-rule" style="height:calc(var(--u)*3)" title="詳細"><img src="img/ui/btn_info.webp" alt="詳細" draggable="false"></button>
+                    </div>
                     <div class="rn-cls">${classLogoHtml(run.cls)}${esc(run.cls)}</div>
-                    <div class="rn-rule">7回勝利または2回敗北するまで<br>挑戦可能</div>
-                    <button class="img-btn" id="btn-rule" style="height:calc(var(--u)*3)" title="詳細"><img src="img/ui/btn_info.webp" alt="詳細" draggable="false"></button>
+                    <div class="rn-rule">7回勝利または2回敗北するまで挑戦可能</div>
+                    <div class="slots2">
+                        <div><div class="slot-h">使用デッキ<button class="img-btn dk" id="btn-check" style="height:calc(var(--u)*3.2)"><img src="img/ui/btn_deck.webp" alt="デッキ確認" draggable="false"></button></div>
+                            <div class="slot2" id="deck-slot">${deckArtHtml(run.cls)}<div class="lock">挑戦中にデッキの変更はできません</div></div></div>
+                        <div><div class="slot-h">ステージ</div>
+                            <div class="slot2" id="stage-slot" style="background:${st ? Stages.background(st) : "linear-gradient(135deg,#2a2a32,#121216)"}"><span class="stage-name">${st ? esc(st.name) : "🔀 ランダム"}</span></div></div>
+                    </div>
                 </div>
                 <div class="rn-right">
                     <div class="wl">
@@ -514,12 +532,6 @@
                         </div>
                     </div>
                     <div class="rw-now"><small>${done ? "獲得報酬" : "現在の獲得報酬"}</small><b>🪙 ${r.coin}</b>${r.title ? `<img class="title-plate-img" src="img/ui/title_2pick.webp" alt="2Pick王者">` : ""}</div>
-                    <div class="slots2">
-                        <div><div class="slot-h">使用デッキ<button class="img-btn dk" id="btn-check" style="height:calc(var(--u)*3.2)"><img src="img/ui/btn_deck.webp" alt="デッキ確認" draggable="false"></button></div>
-                            <div class="slot2" id="deck-slot">${deckArtHtml(run.cls)}<div class="lock">挑戦中にデッキの変更はできません</div></div></div>
-                        <div><div class="slot-h">ステージ</div>
-                            <div class="slot2" id="stage-slot" style="background:${st ? Stages.background(st) : "linear-gradient(135deg,#2a2a32,#121216)"}"><span class="stage-name">${st ? esc(st.name) : "🔀 ランダム"}</span></div></div>
-                    </div>
                     ${done && run.rewarded ? `<button class="big-btn gold" id="btn-big">もう一度</button>`
                         : `<button class="img-btn go" id="btn-big"><img src="img/ui/${done ? "btn_reward" : "btn_battle"}.webp" alt="${done ? "報酬回収" : "対戦"}" draggable="false"></button>`}
                 </div>
