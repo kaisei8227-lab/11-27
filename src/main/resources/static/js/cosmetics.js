@@ -49,7 +49,7 @@ const COSMETICS = [
     { id: "title_bp30", kind: "title", name: "深淵を覗く者", price: null, pass: true },
     { id: "title_bp40", kind: "title", name: "黄昏の覇者", price: null, pass: true },
     { id: "title_bp50", kind: "title", name: "永夜の王", price: null, pass: true },
-    { id: "title_2pick", kind: "title", name: "二択の魔術師", price: null, reward: "2Pickで7勝" },
+    { id: "title_2pick", kind: "title", name: "2Pick王者", price: null, reward: "2Pickで7勝" },
     { id: "title_puzzle", kind: "title", name: "詰めの名手", price: null, reward: "パズルを全問クリア" },
     { id: "title_master", kind: "title", name: "マスター", price: null, reward: "マスターランク到達" },
     // --- リーダースキン（クラスごとに選ぶ。画像は img/leaders/{id}.webp、3:4 の立ち絵） ---
