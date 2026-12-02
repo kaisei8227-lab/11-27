@@ -520,7 +520,7 @@
                         <div><div class="slot-h">使用デッキ<button class="img-btn dk" id="btn-check" style="height:calc(var(--u)*3.2)"><img src="img/ui/btn_deck.webp" alt="デッキ確認" draggable="false"></button></div>
                             <div class="slot2" id="deck-slot">${deckArtHtml(run.cls)}<div class="lock">挑戦中にデッキの変更はできません</div></div></div>
                         <div><div class="slot-h">ステージ</div>
-                            <div class="slot2" id="stage-slot" style="background:${st ? Stages.background(st) : "linear-gradient(135deg,#2a2a32,#121216)"}"><span class="stage-name">${st ? esc(st.name) : "🔀 ランダム"}</span></div></div>
+                            <div class="slot2" id="stage-slot" style="background:${st ? Stages.background(st) : "url('img/stages/random.webp') center / cover no-repeat, #121216"}"><span class="stage-name">${st ? esc(st.name) : "ランダム"}</span></div></div>
                     </div>
                 </div>
                 <div class="rn-right">
@@ -547,7 +547,7 @@
             $("stage-slot").onclick = () => {
                 const cur = Stages.selected();
                 $("modal-box").innerHTML = `<div class="h1" style="font-size:calc(var(--u)*2.6)">ステージ選択</div>
-                    <div class="stage-list"><div data-s="random" class="${cur === "random" ? "sel" : ""}" style="background:linear-gradient(135deg,#2a2a32,#121216)"><span>🔀 ランダム</span></div>
+                    <div class="stage-list"><div data-s="random" class="${cur === "random" ? "sel" : ""}" style="background:url('img/stages/random.webp') center / cover no-repeat, #121216"><span>ランダム</span></div>
                     ${STAGES.map((x) => `<div data-s="${x.id}" class="${x.id === cur ? "sel" : ""}" style="background:${Stages.background(x)}"><span>${esc(x.name)}</span></div>`).join("")}</div>
                     <div class="row"><button class="sv-btn" data-a="close">閉じる</button></div>`;
                 $("modal").classList.add("open");

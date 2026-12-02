@@ -457,8 +457,8 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
 
             const sel = Stages.selected();
             const st = Stages.get(sel);
-            $("stage-slot").style.background = st ? Stages.background(st) : "linear-gradient(135deg, #2a2a32, #121216)";
-            $("stage-slot").innerHTML = st ? `<span class="stage-name">${esc(st.name)}</span>` : `<span class="shuffle">🔀</span><span>ランダム</span><span class="stage-name">ランダム</span>`;
+            $("stage-slot").style.background = st ? Stages.background(st) : "url('img/stages/random.webp') center / cover no-repeat, #121216";
+            $("stage-slot").innerHTML = st ? `<span class="stage-name">${esc(st.name)}</span>` : `<span class="stage-name">ランダム</span>`;
             renderSide();
         }
 
@@ -541,7 +541,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
             const sel = Stages.selected();
             $("modal-box").innerHTML = `<h3>ステージを選択</h3>
                 <div class="list">
-                    <div class="item stage-item ${sel === "random" ? "sel" : ""}" data-s="random" style="background:linear-gradient(135deg,#2a2a32,#121216)"><span>🔀 ランダム</span></div>
+                    <div class="item stage-item ${sel === "random" ? "sel" : ""}" data-s="random" style="background:url('img/stages/random.webp') center / cover no-repeat, #121216"><span>ランダム</span></div>
                     ${STAGES.map((s) => `<div class="item stage-item ${s.id === sel ? "sel" : ""}" data-s="${s.id}" style="background:${Stages.background(s)}"><span>${esc(s.name)}</span></div>`).join("")}
                 </div>
                 <div class="modal-actions"><span></span><button class="mbtn" onclick="closeModal()">閉じる</button></div>`;

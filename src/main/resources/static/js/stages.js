@@ -27,6 +27,10 @@ const STAGES = [
         id: "library", name: "禁書の図書館",
         bg: "radial-gradient(ellipse 60% 30% at 50% 50%, rgba(200,150,255,0.10), transparent 70%), repeating-linear-gradient(0deg, rgba(0,0,0,0.25) 0 2px, transparent 2px 34px), radial-gradient(circle at 50% 50%, #3a2350 0%, #1a0f26 62%, #07040c 100%)",
     },
+    {
+        id: "arena", name: "深夜の闘技場",
+        bg: "radial-gradient(ellipse 60% 30% at 50% 50%, rgba(120,160,255,0.10), transparent 70%), radial-gradient(circle at 50% 50%, #1d2346 0%, #0c1024 62%, #04050d 100%)",
+    },
 ];
 
 // 盤面の背景画像 img/stages/{id}.webp。画像が無ければ上のグラデーションだけが見える
