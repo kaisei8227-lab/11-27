@@ -1,61 +1,72 @@
 // js/twopick.js
-// 2Pick: 提示された2枚1組のどちらかを選ぶのを15回くり返して30枚のデッキを作り、
-//        7勝するか2敗するまで対戦する（対人戦。相手がいなければCPU戦）
+// 2Pick（シャドバ ワールズビヨンドのルールに合わせる）
+//  1. 7クラス全部から選べる。各クラスには「そのクラスのレジェンド＋もう1枚」が提示され、選んだクラスの2枚が最初の2枚になる
+//  2. そのあと2枚1組を2つ提示 → どちらかの組を選ぶ、を14回（合計30枚）
+//     提示されるレアリティは回ごとに決まっている（ブロンズ／シルバー中心、6回目と14回目に強いカード）
+//  3. 引き直しは1回の挑戦で2回まで（引き直した提示はレアリティがランダム）
+//  4. 7勝するか2敗するまで対戦。勝ち数に応じてコイン
 // 保存先: localStorage の twoPickRun
 
 const TwoPick = {
-    PICKS: 15,
+    ROUNDS: 14,            // クラス選択のあとの選択回数
+    DECK_SIZE: 30,
     MAX_WINS: 7,
     MAX_LOSSES: 2,
     REROLLS: 2,
     KEY: "twoPickRun",
+    // 何回目に何のレアリティを出すか（1〜14回目）。14回目は「ゴールドかレジェンド（レジェンドを必ず含む）」
+    RARITY_BY_ROUND: ["ブロンズ", "シルバー", "ブロンズ", "シルバー", "ブロンズ", "ゴールド", "ブロンズ",
+        "シルバー", "ブロンズ", "シルバー", "ブロンズ", "シルバー", "ブロンズ", "ゴールド/レジェンド"],
+    // 勝ち数ごとの報酬コイン（0〜7勝）
+    REWARD_COIN: [100, 300, 500, 700, 850, 1000, 1250, 1500],
+    CLASSES: () => [CLASS.NOBLE, CLASS.MONSTER, CLASS.GHOST, CLASS.WITCH, CLASS.PUPPET, CLASS.HUNTER, CLASS.PIRATE],
 
     load() {
         try { return JSON.parse(localStorage.getItem(TwoPick.KEY) || "null"); } catch (e) { return null; }
     },
-    save(run) {
-        localStorage.setItem(TwoPick.KEY, JSON.stringify(run));
-    },
-    clear() {
-        localStorage.removeItem(TwoPick.KEY);
-    },
+    save(run) { localStorage.setItem(TwoPick.KEY, JSON.stringify(run)); },
+    clear() { localStorage.removeItem(TwoPick.KEY); },
 
     pool(cls) {
         return CARD_DATABASE.filter((c) => !c.isToken && c.implemented !== false && (c.class === cls || c.class === CLASS.NEUTRAL));
     },
+    rand(list) { return list[Math.floor(Math.random() * list.length)]; },
 
-    // 1枚選ぶ（レジェンドは出にくい）
-    drawOne(cls, exclude = new Set()) {
-        const pool = TwoPick.pool(cls).filter((c) => !exclude.has(c.id));
-        const aces = pool.filter((c) => c.isAce);
-        const normal = pool.filter((c) => !c.isAce);
-        const list = Math.random() < 0.12 && aces.length ? aces : normal;
-        return list[Math.floor(Math.random() * list.length)];
+    // レアリティを指定して1枚（そのレアリティが無ければ全体から）
+    drawOne(cls, rarity, exclude) {
+        const all = TwoPick.pool(cls).filter((c) => !exclude.has(c.id));
+        const list = rarity ? all.filter((c) => c.rarity === rarity) : all;
+        return TwoPick.rand(list.length ? list : all);
     },
 
-    // 2枚1組を2つ
-    offer(cls) {
+    // 回ごとの提示：2枚1組を2つ（4枚とも別のカード）
+    offer(cls, round, random = false) {
         const used = new Set();
-        const pair = () => {
-            const a = TwoPick.drawOne(cls, used); used.add(a.id);
-            const b = TwoPick.drawOne(cls, used); used.add(b.id);
-            return [a.id, b.id];
-        };
-        return [pair(), pair()];
+        const take = (r) => { const c = TwoPick.drawOne(cls, r, used); used.add(c.id); return c.id; };
+        const spec = TwoPick.RARITY_BY_ROUND[round - 1];
+        if (random) return [[take(null), take(null)], [take(null), take(null)]];
+        if (spec === "ゴールド/レジェンド") {
+            // 少なくとも1枚はレジェンド
+            const legendPair = Math.random() < 0.5 ? 0 : 1;
+            return [0, 1].map((i) => i === legendPair
+                ? [take("レジェンド"), take(Math.random() < 0.5 ? "レジェンド" : "ゴールド")]
+                : [take(Math.random() < 0.3 ? "レジェンド" : "ゴールド"), take("ゴールド")]);
+        }
+        return [[take(spec), take(spec)], [take(spec), take(spec)]];
     },
 
-    // 新しく始める: クラス候補3つ（それぞれ見本のレジェンドを1枚表示）
+    // 新しく始める：7クラスそれぞれに「レジェンド＋もう1枚」を提示
     start() {
-        const classes = [CLASS.NOBLE, CLASS.MONSTER, CLASS.GHOST, CLASS.WITCH, CLASS.PUPPET, CLASS.HUNTER, CLASS.PIRATE]
-            .sort(() => Math.random() - 0.5).slice(0, 3);
         const run = {
             state: "class",
-            classOptions: classes.map((cls) => {
-                const aces = CARD_DATABASE.filter((c) => c.class === cls && c.isAce && !c.isToken);
-                return { cls, ace: aces[Math.floor(Math.random() * aces.length)].id };
+            classOptions: TwoPick.CLASSES().map((cls) => {
+                const legends = CARD_DATABASE.filter((c) => c.class === cls && c.rarity === "レジェンド" && !c.isToken);
+                const legend = TwoPick.rand(legends);
+                const other = TwoPick.drawOne(cls, Math.random() < 0.5 ? "シルバー" : "ゴールド", new Set([legend.id]));
+                return { cls, cards: [legend.id, other.id] };
             }),
-            cls: null, deck: [], offer: null, rerolls: TwoPick.REROLLS, wins: 0, losses: 0, results: [],
-            startedAt: Date.now(),
+            cls: null, deck: [], round: 0, offer: null, rerolls: TwoPick.REROLLS, rerolled: false,
+            wins: 0, losses: 0, results: [], startedAt: Date.now(),
         };
         TwoPick.save(run);
         return run;
@@ -64,31 +75,36 @@ const TwoPick = {
     chooseClass(run, cls) {
         const opt = run.classOptions.find((o) => o.cls === cls);
         run.cls = cls;
-        run.deck = opt ? [opt.ace] : []; // 見本のレジェンドは最初の1枚としてもらえる（このぶん最後の組は1枚だけ選ぶ）
+        run.deck = opt ? [...opt.cards] : [];
         run.state = "pick";
-        run.offer = TwoPick.offer(cls);
+        run.round = 1;
+        run.rerolled = false;
+        run.offer = TwoPick.offer(cls, run.round);
         TwoPick.save(run);
         return run;
     },
 
     pick(run, index) {
-        const pair = run.offer[index];
-        run.deck.push(...pair);
-        if (run.deck.length >= TwoPick.PICKS * 2) {
-            run.deck = run.deck.slice(0, TwoPick.PICKS * 2);
+        run.deck.push(...run.offer[index]);
+        if (run.deck.length >= TwoPick.DECK_SIZE || run.round >= TwoPick.ROUNDS) {
+            run.deck = run.deck.slice(0, TwoPick.DECK_SIZE);
             run.state = "battle";
             run.offer = null;
         } else {
-            run.offer = TwoPick.offer(run.cls);
+            run.round++;
+            run.rerolled = false;
+            run.offer = TwoPick.offer(run.cls, run.round);
         }
         TwoPick.save(run);
         return run;
     },
 
+    // 引き直し（引き直した提示はレアリティがランダム）
     reroll(run) {
         if (run.rerolls <= 0 || run.state !== "pick") return run;
         run.rerolls--;
-        run.offer = TwoPick.offer(run.cls);
+        run.rerolled = true;
+        run.offer = TwoPick.offer(run.cls, run.round, true);
         TwoPick.save(run);
         return run;
     },
@@ -103,9 +119,9 @@ const TwoPick = {
         return run;
     },
 
-    // 終了時の報酬（勝利数に応じてコイン。7勝で称号）
     reward(run) {
-        return { coin: 100 + run.wins * 150 + (run.wins >= TwoPick.MAX_WINS ? 500 : 0), title: run.wins >= TwoPick.MAX_WINS };
+        const w = Math.min(TwoPick.MAX_WINS, run.wins);
+        return { coin: TwoPick.REWARD_COIN[w], title: w >= TwoPick.MAX_WINS };
     },
 
     claimReward() {
