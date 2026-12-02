@@ -1264,7 +1264,13 @@ function showResultModal(isWin, data) {
         lead.onload = () => lead.classList.remove("hidden");
         r.insertBefore(lead, r.firstChild);
     }
-    if (UI.me && UI.me.leaderSkin) lead.src = `img/leaders/${UI.me.leaderSkin}.webp`;
+    // 勝利時の動く絵（img/leaders/{スキン}_win.webp）があれば、立ち絵の代わりにそれを1回再生する
+    const skin = UI.me && UI.me.leaderSkin;
+    const winKey = skin && `${skin}_win`;
+    const hasWin = isWin && winKey && typeof ART_MANIFEST !== "undefined" && ART_MANIFEST.leaders && ART_MANIFEST.leaders[winKey];
+    lead.classList.toggle("win-art", !!hasWin);
+    if (hasWin) lead.src = `img/leaders/${winKey}${ART_MANIFEST.leaders[winKey]}`;
+    else if (skin) lead.src = `img/leaders/${skin}.webp`;
     else lead.classList.add("hidden");
     // シャドバのように WIN の下へ「N連勝中」の帯（ランクマッチで2連勝以上のとき）
     let ribbon = $("result-streak");
@@ -2034,6 +2040,9 @@ const LEADER_FRAME_SLOTS = {
     monster: { pp: [24.8, 16.4], ep: [75.2, 16.4], sh: [87.8, 33.0] },
     ghost: { pp: [21.2, 24.1], ep: [76.0, 24.1], sh: [88.1, 40.4] },
     witch: { pp: [21.7, 24.5], ep: [76.3, 24.5], sh: [88.2, 42.4] },
+    puppet: { pp: [22.5, 23.7], ep: [77.6, 23.7], sh: [88.8, 41.5] },
+    hunter: { pp: [23.3, 23.2], ep: [76.2, 23.2], sh: [87.5, 41.7] },
+    pirate: { pp: [23.4, 23.8], ep: [78.2, 23.8], sh: [90.0, 41.0] },
 };
 function setFrameSlots(box, key) {
     const s = LEADER_FRAME_SLOTS[key] || LEADER_FRAME_SLOTS[""];
