@@ -114,6 +114,8 @@ function cardArtImg(card, className = "art-img", lazy = null) {
 
 // デッキの見た目：クラスの代用画像を背景に、その上にリーダースキンの立ち絵
 // （画像が無いものは出さない）。親要素は position:relative; overflow:hidden にしておく
+// 立ち絵ごとの顔の高さ（画像の高さに対する割合）
+const DECK_LEADER_FACE_Y = { leader_noble: 0.21, leader_monster: 0.2, leader_ghost: 0.2, leader_witch: 0.2, leader_puppet: 0.17, leader_hunter: 0.19, leader_pirate: 0.17 };
 function deckArtHtml(cls) {
     const key = CLASS_ART_FILES[cls] || "";
     let bg = "";
@@ -125,7 +127,10 @@ function deckArtHtml(cls) {
     let leader = "";
     if (leaderId) {
         const v = HAS_ART_MANIFEST && ART_MANIFEST.leaders ? ART_MANIFEST.leaders[leaderId] : ".webp";
-        if (v) leader = `<img class="deck-art-leader" src="img/leaders/${leaderId}${v}" alt="" onerror="this.remove()">`;
+        // 顔（立ち絵の上からの位置 fy）が枠の高さの 38% あたりに来るように上下をずらす
+        const fy = DECK_LEADER_FACE_Y[leaderId] ?? 0.2;
+        const top = 38 - fy * 160;
+        if (v) leader = `<img class="deck-art-leader" src="img/leaders/${leaderId}${v}" alt="" style="top:${top.toFixed(1)}%" onerror="this.remove()">`;
     }
     return `<div class="deck-art">${bg}${leader}</div>`;
 }
@@ -135,7 +140,7 @@ if (typeof document !== "undefined" && !document.getElementById("deck-art-style"
     st.textContent = `
         .deck-art { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
         .deck-art-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; filter: brightness(.75); }
-        .deck-art-leader { position: absolute; right: -4%; bottom: -30%; height: 170%; width: auto; object-fit: contain;
+        .deck-art-leader { position: absolute; right: 2%; top: 0; height: 160%; width: auto; max-width: none; object-fit: contain;
             filter: drop-shadow(0 0 10px rgba(0,0,0,.7)); }
         .deck-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.75), rgba(0,0,0,.25) 55%, transparent); }`;
     (document.head || document.documentElement).appendChild(st);
