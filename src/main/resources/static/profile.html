@@ -227,6 +227,12 @@
             .pf-card .emb { width: calc(var(--u) * 12); height: calc(var(--u) * 12); }
             .pf-main { padding-top: calc(var(--u) * 0.8); padding-bottom: calc(var(--u) * 1); }
         }
+        .plate.has-img { background: none; border: 0; clip-path: none; box-shadow: none; padding: 0; min-width: 0; }
+        .plate.has-img::before, .plate.has-img::after { display: none; }
+        img.title-img { display: block; height: calc(var(--u) * 6.4); width: auto; max-width: 100%; object-fit: contain; filter: drop-shadow(0 0 10px rgba(255, 200, 80, 0.5)); }
+        .title-pick { display: grid; place-items: center; width: 100%; }
+        .title-pick img.title-img { height: calc(var(--u) * 5.4); }
+        .pick-prev img.title-img { height: calc(var(--u) * 8); }
     </style>
 <style>img.back-ic{height:1.9em;width:auto;vertical-align:middle;margin:-0.45em 0.35em -0.45em -0.2em;filter:drop-shadow(0 0 4px rgba(120,170,255,.5));transition:transform .15s}
 button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.06)}</style>
@@ -323,7 +329,18 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
             const [a, b, c] = PLATE_COLORS[h % PLATE_COLORS.length];
             return `--p1:${a};--p2:${b};--pc:${c}`;
         }
-        function setPlate(el, name) { el.textContent = name || "称号なし"; el.setAttribute("style", plateStyle(name || "称号なし")); }
+        // 専用の称号画像がある称号は画像で出す
+        const TITLE_IMG = { "2Pick王者": "img/ui/title_2pick.webp" };
+        function plateHtml(name, extra = "") {
+            if (TITLE_IMG[name]) return `<img class="title-img ${extra}" src="${TITLE_IMG[name]}" alt="${esc(name)}">`;
+            return null;
+        }
+        function setPlate(el, name) {
+            const img = plateHtml(name);
+            el.classList.toggle("has-img", !!img);
+            if (img) { el.innerHTML = img; el.removeAttribute("style"); return; }
+            el.textContent = name || "称号なし"; el.setAttribute("style", plateStyle(name || "称号なし"));
+        }
 
         // ---------- エンブレム（持っているリーダーのアイコンから選ぶ） ----------
         function emblemList(u) {
@@ -441,8 +458,9 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
             const items = Cosmetics.titles(u).map((t) => ({ id: t.id, name: t.name }));
             const box = openPicker({
                 title: "称号変更", items, per: 6, gridClass: "titles", current: Cosmetics.equipped(u).title,
-                itemHtml: (it, on) => `<div class="plate pick-item ${on ? "on" : ""}" data-a="pick" data-id="${esc(it.id)}" style="${plateStyle(it.name)}">${esc(it.name)}</div>`,
-                previewHtml: (it) => it ? `<div class="plate" style="${plateStyle(it.name)}">${esc(it.name)}</div><div class="cap">${esc(it.name)}</div>` : "",
+                itemHtml: (it, on) => TITLE_IMG[it.name] ? `<div class="pick-item title-pick ${on ? "on" : ""}" data-a="pick" data-id="${esc(it.id)}">${plateHtml(it.name)}</div>`
+                    : `<div class="plate pick-item ${on ? "on" : ""}" data-a="pick" data-id="${esc(it.id)}" style="${plateStyle(it.name)}">${esc(it.name)}</div>`,
+                previewHtml: (it) => it ? `${plateHtml(it.name) || `<div class="plate" style="${plateStyle(it.name)}">${esc(it.name)}</div>`}<div class="cap">${esc(it.name)}</div>` : "",
                 onDecide: (id) => { Cosmetics.equipTitle(id); render(); toast("称号を変更しました"); },
                 extra: `<div class="custom-row"><input class="sv-field" id="new-title" maxlength="15" placeholder="自分で称号を作る（15文字まで）"><button class="sv-btn" data-a="x:add">作成</button></div>`,
             });

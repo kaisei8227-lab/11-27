@@ -160,7 +160,7 @@
             text-shadow: 0 3px 0 #6b4a10, 0 0 20px rgba(255, 220, 120, 0.6); }
         .rn-cls { display: flex; align-items: center; gap: calc(var(--u) * 0.8); padding: calc(var(--u) * 0.3) calc(var(--u) * 5); font-family: "Shippori Mincho", serif; font-size: calc(var(--u) * 2);
             letter-spacing: 0.2em; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent); }
-        .rn-rule { text-align: center; font-size: calc(var(--u) * 2); line-height: 1.6; letter-spacing: 0.1em; text-shadow: 0 2px 4px #000; }
+        .rn-rule { text-align: center; white-space: nowrap; font-size: calc(var(--u) * 1.8); line-height: 1.6; letter-spacing: 0.1em; text-shadow: 0 2px 4px #000; }
         .rn-right { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; gap: calc(var(--u) * 1.4) calc(var(--u) * 2); padding: calc(var(--u) * 2.4) calc(var(--u) * 3); }
         .wl { grid-column: 1 / 3; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: calc(var(--u) * 2); justify-self: end; }
         .wl-badge { position: relative; text-align: center; font-family: "Times New Roman", serif; font-weight: 900; color: #fff4d6; line-height: 0.9; padding: 0 calc(var(--u) * 1.5);
@@ -180,7 +180,7 @@
         .rw-now small { display: block; font-size: calc(var(--u) * 1.5); color: #e6dccb; margin-bottom: calc(var(--u) * 0.4); }
         .rw-now b { font-family: var(--title); font-size: calc(var(--u) * 3.2); color: #ffe08a; }
         .rw-now em { display: block; font-style: normal; font-size: calc(var(--u) * 1.4); color: #f3d98a; }
-        .slots2 { align-self: end; display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 2); }
+        .slots2 { align-self: end; display: grid; grid-template-columns: 1.3fr 1fr; gap: calc(var(--u) * 2); }
         .slot-h { white-space: nowrap; display: flex; align-items: center; justify-content: space-between; padding: calc(var(--u) * 0.3) calc(var(--u) * 1.2); margin-bottom: calc(var(--u) * 0.6);
             font-size: calc(var(--u) * 1.6); letter-spacing: 0.1em; background: linear-gradient(90deg, rgba(10, 6, 2, 0.8), transparent); border-left: 3px solid #d8b25a; }
         .slot-h .sv-btn { font-size: calc(var(--u) * 1.4); padding: calc(var(--u) * 0.3) calc(var(--u) * 1.8); }
@@ -209,6 +209,8 @@
         .img-btn.rr { height: calc(var(--u) * 5.6); }
         .img-btn.dk { height: calc(var(--u) * 4.2); }
         .img-btn.arr { height: calc(var(--u) * 7); }
+        .img-btn.go { align-self: end; justify-self: end; height: calc(var(--u) * 9); }
+        .title-plate-img { display: block; height: calc(var(--u) * 7); margin: calc(var(--u) * 0.6) auto 0; filter: drop-shadow(0 0 12px rgba(255, 200, 80, 0.6)); }
         .car-arrow.img-btn { font-size: 0; text-shadow: none; }
         @media (max-height: 500px) { .img-btn.sel { height: calc(var(--u) * 5); } .img-btn.rr { height: calc(var(--u) * 4.4); } .img-btn.dk { height: calc(var(--u) * 3.6); } }
 
@@ -339,7 +341,7 @@
                         <li>提示されるレアリティは回ごとに決まっています（6回目はゴールド、最後はゴールドかレジェンド）</li>
                         <li>引き直しは<b>2回</b>まで（引き直した提示はレアリティがランダム）</li>
                         <li><b>7勝</b>するか<b>2敗</b>するまで対戦。相手がいなければCPUと対戦します</li>
-                        <li>7勝すると<b>称号「2Pick王者」</b>と<b>1000コイン</b>！</li>
+                        <li>7勝すると<b>称号「2Pick王者」</b>と<b>1000コイン</b>！<img src="img/ui/title_2pick.webp" alt="" style="display:block;height:calc(var(--u)*6);margin-top:calc(var(--u)*0.6)"></li>
                     </ul>
                     <button class="sv-btn primary" id="btn-start" style="font-size:calc(var(--u)*2.2);padding:calc(var(--u)*1.2) calc(var(--u)*6)">はじめる</button>
                 </div>
@@ -506,14 +508,15 @@
                             <div class="wl-row lose"><span>LOSE</span>${Array.from({ length: TwoPick.MAX_LOSSES }, (_, i) => `<i class="dot ${i < run.losses ? "l" : ""}"></i>`).join("")}</div>
                         </div>
                     </div>
-                    <div class="rw-now"><small>${done ? "獲得報酬" : "現在の獲得報酬"}</small><b>🪙 ${r.coin}</b>${r.title ? `<em>＋称号「2Pick王者」</em>` : ""}</div>
+                    <div class="rw-now"><small>${done ? "獲得報酬" : "現在の獲得報酬"}</small><b>🪙 ${r.coin}</b>${r.title ? `<img class="title-plate-img" src="img/ui/title_2pick.webp" alt="2Pick王者">` : ""}</div>
                     <div class="slots2">
                         <div><div class="slot-h">使用デッキ<button class="img-btn dk" id="btn-check" style="height:calc(var(--u)*3.2)"><img src="img/ui/btn_deck.webp" alt="デッキ確認" draggable="false"></button></div>
                             <div class="slot2" id="deck-slot">${deckArtHtml(run.cls)}<div class="lock">挑戦中にデッキの変更はできません</div></div></div>
                         <div><div class="slot-h">ステージ</div>
                             <div class="slot2" id="stage-slot" style="background:${st ? Stages.background(st) : "linear-gradient(135deg,#2a2a32,#121216)"}"><span class="stage-name">${st ? esc(st.name) : "🔀 ランダム"}</span></div></div>
                     </div>
-                    <button class="big-btn ${done ? "gold" : ""}" id="btn-big">${done ? (run.rewarded ? "もう一度" : "報酬受取") : "対戦"}</button>
+                    ${done && run.rewarded ? `<button class="big-btn gold" id="btn-big">もう一度</button>`
+                        : `<button class="img-btn go" id="btn-big"><img src="img/ui/${done ? "btn_reward" : "btn_battle"}.webp" alt="${done ? "報酬回収" : "対戦"}" draggable="false"></button>`}
                 </div>
             </div>`;
             $("btn-check").onclick = () => showDeck(run);
@@ -541,8 +544,8 @@
                 if (!done) return (location.href = "twopick_battle.html");
                 if (run.rewarded) { TwoPick.start(); return render(); }
                 const got = TwoPick.claimReward();
-                $("modal-box").innerHTML = `<div class="h1" style="font-size:calc(var(--u)*3)">報酬受取</div>
-                    <p class="lead">${run.wins}勝 ${run.losses}敗</p><div class="rw-now" style="margin:0 auto"><b>🪙 ${got ? got.coin : r.coin}</b>${r.title ? `<em>＋称号「2Pick王者」</em>` : ""}</div>
+                $("modal-box").innerHTML = `<div class="h1" style="font-size:calc(var(--u)*3)">報酬回収</div>
+                    <p class="lead">${run.wins}勝 ${run.losses}敗</p><div class="rw-now" style="margin:0 auto"><b>🪙 ${got ? got.coin : r.coin}</b>${r.title ? `<img class="title-plate-img" src="img/ui/title_2pick.webp" alt="2Pick王者"><em>称号「2Pick王者」を獲得しました</em>` : ""}</div>
                     <div class="row"><button class="sv-btn" data-a="close">閉じる</button><button class="sv-btn primary" data-a="again">もう一度挑戦する</button></div>`;
                 $("modal").classList.add("open");
                 $("modal-box").onclick = (e) => {
