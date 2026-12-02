@@ -160,6 +160,8 @@ const BattleUI = {
             p.deckClass = c ? c.class : CLASS.NEUTRAL;
         }
         UI.lastCurrent = UI.game.current;
+        // ゲーム側の記録（プレイ・攻撃・進化）をバトルログへ。対人戦でも相手の行動が残るようにここで差し替える
+        UI.game.log = (msg, meta) => addLog(msg, meta);
         // カードが出された時の大きな表示（相手のカードと、自分の魔法）
         UI.followersPlayed = 0;
         UI.game.onCardPlayed = (player, card) => {
@@ -334,13 +336,10 @@ function cardEl(card, where) {
 
     let badges = "";
     if (where === "field") {
-        const list = [];
-        for (const kw of [KEYWORD.STORM, KEYWORD.RUSH, KEYWORD.DRAIN]) if (card.keywords.has(kw)) list.push(KW_SHORT[kw]);
-        if (card.statuses.some((s) => s.type === "CURSE")) list.push("呪");
-        if (card.statuses.some((s) => s.type === "SILENCE")) list.push("封");
-        if (card.attacksPerTurn > 1) list.push(`${card.attacksPerTurn}回`);
-        if (list.length) badges = `<div class="badges">${list.map((b) => `<span class="badge">${b}</span>`).join("")}</div>`;
+        // キーワード（突進・疾走など）は文字で出さず、タップした時の詳細パネルで確認する（シャドバと同じ）
         const icons = effectIcons(card);
+        if (card.statuses.some((s) => s.type === "CURSE")) icons.push(["☠", "呪い"]);
+        if (card.statuses.some((s) => s.type === "SILENCE")) icons.push(["⊘", "能力を失っている"]);
         if (icons.length) badges += `<div class="icons">${icons.map(([i, t]) => `<span class="icon" title="${t}">${i}</span>`).join("")}</div>`;
     }
 
@@ -612,29 +611,74 @@ function floatNumAt(x, y, diff) {
 // ===================================================================
 // カード詳細
 // ===================================================================
+// キーワードの説明（詳細パネルのチップに添える）
+const KW_HELP = {
+    "突進": "出たターンからフォロワーを攻撃できる",
+    "疾走": "出たターンからリーダーも攻撃できる",
+    "守護": "相手はこれ以外のフォロワーやリーダーを攻撃できない",
+    "吸収": "攻撃でダメージを与えた分、自分のリーダーを回復",
+    "必殺": "ダメージを与えたフォロワーを破壊する",
+    "潜伏": "攻撃するまで相手から選ばれない",
+};
+
+// シャドバのように、タップしたカードの能力を画面左に出す
 function showDetail(card) {
     const d = $("detail");
     const isSpell = card.type === TYPE.SPELL;
     const kws = card.keywords ? [...card.keywords] : [];
-    const atk = isSpell ? "" : (UI.game && UI.me.field.concat(UI.opp.field).includes(card) ? Rules.attackOf(UI.game, card) : card.attack);
+    const onField = UI.game && UI.me.field.concat(UI.opp.field).includes(card);
+    const atk = isSpell ? "" : (onField ? Rules.attackOf(UI.game, card) : card.attack);
+    const owner = onField ? (UI.me.field.includes(card) ? "me" : "opp") : (UI.me && UI.me.hand.includes(card) ? "me" : "");
+    let img = "";
+    try { const el = cardEl(card, "peek"); el.classList.add("d-cardimg"); img = el.outerHTML; } catch (e) { img = ""; }
+    const st = [];
+    if (card.evolved) st.push(card.superEvolved ? "超進化済み" : "進化済み");
+    if (card.statuses && card.statuses.some((x) => x.type === "CURSE")) st.push("呪い");
+    if (card.statuses && card.statuses.some((x) => x.type === "SILENCE")) st.push("能力なし");
+    d.className = `detail ${owner ? "own-" + owner : ""}`;
     d.innerHTML = `
-        <div class="d-head">
-            <div class="d-cost">${card.cost}</div>
-            <div>
+        <div class="d-top">
+            <div class="d-pic">${img}</div>
+            <div class="d-headtxt">
                 <div class="d-name">${esc(card.name)}</div>
-                <div class="d-sub">${esc(card.class)} ・ ${isSpell ? "魔法" : "クリーチャー"}${card.rarity && !card.isToken ? ` ・ ${esc(card.rarity)}` : ""}${card.isToken ? " ・ トークン" : ""}</div>
+                <div class="d-sub">${typeof classLogoHtml === "function" ? classLogoHtml(card.class, "") : ""}${esc(card.class)} ・ ${isSpell ? "スペル" : "フォロワー"}${card.rarity && !card.isToken ? ` ・ ${esc(card.rarity)}` : ""}${card.isToken ? " ・ トークン" : ""}</div>
+                <div class="d-stats"><span class="c">◆ ${card.cost}</span>${isSpell ? "" : `<span class="a">⚔ ${atk}</span><span class="h">❤ ${card.hp}${card.maxHp != null && card.hp !== card.maxHp ? `/${card.maxHp}` : ""}</span>`}</div>
+                ${st.length ? `<div class="d-state">${st.map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
             </div>
         </div>
-        ${isSpell ? "" : `<div class="d-stats"><span class="a">⚔ ${atk}</span>　<span class="h">❤ ${card.hp}${card.hp !== card.maxHp ? ` / ${card.maxHp}` : ""}</span></div>`}
-        ${kws.length ? `<div class="d-kw">${kws.map((k) => `<span>${esc(k)}</span>`).join("")}</div>` : ""}
-        <div class="d-text">${esc(card.desc || "（効果なし）")}</div>
-        ${card.evolveDesc ? `<div class="d-evolve">【進化時】${esc(card.evolveDesc)}</div>` : ""}
+        ${kws.length ? `<div class="d-kw">${kws.map((k) => `<span title="${esc(KW_HELP[k] || "")}"><b>${esc(k)}</b>${KW_HELP[k] ? `<small>${esc(KW_HELP[k])}</small>` : ""}</span>`).join("")}</div>` : ""}
+        <div class="d-text">${esc(card.desc || "（能力なし）")}</div>
+        ${card.evolveDesc ? `<div class="d-evolve"><b>進化後</b>${esc(card.evolveDesc)}</div>` : ""}
         ${card.implemented === false ? `<div class="d-todo">※この効果は未実装です</div>` : ""}`;
     d.classList.remove("hidden");
 }
 
 function hideDetail() {
-    if (UI.detailPinned) return;
+    if (UI.detailPinned) {
+        // ホバーで別のカードを見ていた時は、タップで固定したカードに戻す
+        if (UI.pinnedCard && $("detail").dataset.uid !== String(UI.pinnedCard.uid)) showPinned();
+        return;
+    }
+    $("detail").classList.add("hidden");
+}
+
+function showPinned() {
+    showDetail(UI.pinnedCard);
+    $("detail").dataset.uid = String(UI.pinnedCard.uid);
+}
+
+// タップでカードの詳細を固定表示する（もう一度タップ or 何もない所で閉じる）
+function pinDetail(card) {
+    if (!card) return unpinDetail();
+    UI.detailPinned = true;
+    UI.pinnedCard = card;
+    showPinned();
+}
+
+function unpinDetail() {
+    UI.detailPinned = false;
+    UI.pinnedCard = null;
+    $("detail").dataset.uid = "";
     $("detail").classList.add("hidden");
 }
 
@@ -784,7 +828,6 @@ async function doAttack(attacker, defender) {
     UI.selectedUid = null;
     await animateAttack(attacker, defender);
     GothicSoundManager.playAttack();
-    addLog(`${attacker.name} → ${defender.isLeader ? "リーダー" : defender.name}`);
     UI.ctrl.attack(attacker, defender);
     afterAction();
 }
@@ -906,6 +949,10 @@ function centerOf(el) {
 
 function onPointerDown(e) {
     if (UI.ended || e.button > 0) return;
+    // タップ判定用（自分のターンでなくても、カードをタップすれば詳細が見られる）
+    const tapEl = e.target.closest(".card");
+    UI.tap = tapEl && !tapEl.closest("#drag-layer, #fx-layer, .modal, .cutin, #mulligan, .mulligan") && !e.target.closest(".card-action")
+        ? { x: e.clientX, y: e.clientY, uid: Number(tapEl.dataset.uid) } : null;
     if (e.target.closest(".card-action, #end-turn, .modal, .target-hint")) return;
     if (UI.targeting) return; // 対象選択はクリックで処理
     const el = e.target.closest(".card");
@@ -935,7 +982,7 @@ function onPointerMove(e) {
             drag.ghost = cardEl(drag.card, "hand");
             $("drag-layer").appendChild(drag.ghost);
             drag.el.classList.add("dragging");
-            hideDetail();
+            unpinDetail();
         }
     }
     if (!drag.moved) return;
@@ -991,6 +1038,15 @@ function cancelDrag() {
 }
 
 function onPointerUp(e) {
+    const tap = UI.tap;
+    UI.tap = null;
+    if (tap && !UI.targeting && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 10) {
+        const card = findCard(tap.uid);
+        if (card) {
+            if (UI.detailPinned && UI.pinnedCard === card) unpinDetail();
+            else pinDetail(card);
+        }
+    }
     const drag = UI.drag;
     if (!drag) return;
     UI.drag = null;
@@ -1042,7 +1098,8 @@ function onClick(e) {
         if (key != null && UI.targeting.keys.has(key)) endTargeting(objOf(key));
         return;
     }
-    // 何もない所をクリックしたら選択解除
+    // 何もない所をクリックしたら詳細を閉じ、選択も解除
+    if (!e.target.closest(".card") && UI.detailPinned) unpinDetail();
     if (!e.target.closest(".card") && UI.selectedUid != null) {
         UI.selectedUid = null;
         render();
@@ -1054,7 +1111,7 @@ function onPointerOver(e) {
     const el = e.target.closest(".card");
     if (!el || el.closest("#drag-layer, #fx-layer, .modal")) return;
     const card = findCard(Number(el.dataset.uid));
-    if (card) showDetail(card);
+    if (card) { showDetail(card); $("detail").dataset.uid = String(card.uid); }
 }
 
 function onPointerOut(e) {
@@ -1076,13 +1133,56 @@ function banner(text, enemy = false) {
     return sleep(1300).then(() => b.classList.add("hidden"));
 }
 
-function addLog(msg) {
-    UI.allLogs.push(`[T${UI.me ? Math.max(1, UI.me.turnCount) : 1}] ${msg}`);
-    if (UI.allLogs.length > 200) UI.allLogs.shift();
+// バトルログ（シャドバのように「ターンごと・誰が何をしたか」で残す）
+// entry: { who: "me" | "opp" | "sys", turn, kind, text, card, target }
+function addLog(msg, meta) {
+    const g = UI.game;
+    const actor = meta && meta.player ? meta.player : null;
+    const who = actor ? (actor === UI.me ? "me" : "opp") : (meta && meta.who) || "sys";
+    const turnOwner = actor || (g && g.phase === "play" ? g.current : null);
+    const entry = {
+        who,
+        turn: turnOwner ? Math.max(1, turnOwner.turnCount) : 0,
+        turnWho: turnOwner ? (turnOwner === UI.me ? "me" : "opp") : "sys",
+        kind: (meta && meta.kind) || "info",
+        text: msg,
+        card: meta && meta.card ? logCardSnap(meta.card) : null,
+        target: meta && meta.target ? (meta.target.isLeader ? { leader: true, mine: meta.target === UI.me?.leader } : logCardSnap(meta.target)) : null,
+    };
+    UI.allLogs.push(entry);
+    if (UI.allLogs.length > 300) UI.allLogs.shift();
     if (!$("log-panel").classList.contains("hidden")) renderLogPanel();
-    UI.logs.push(msg);
-    if (UI.logs.length > 7) UI.logs.shift();
-    $("log").innerHTML = UI.logs.map((m) => `<div>${esc(m)}</div>`).join("");
+    // 画面左の小さな速報（直近だけ）
+    UI.logs.push(logLine(entry));
+    if (UI.logs.length > 5) UI.logs.shift();
+    $("log").innerHTML = UI.logs.map((m) => `<div>${m}</div>`).join("");
+}
+
+// その時点のカードの姿を残す（後で破壊されても詳細を見られるように）
+function logCardSnap(c) {
+    if (!c || !c.name) return null;
+    return {
+        uid: c.uid, id: c.id, name: c.name, class: c.class, type: c.type, cost: c.cost,
+        attack: c.attack, hp: c.hp, maxHp: c.maxHp, rarity: c.rarity, isToken: c.isToken,
+        desc: c.desc, evolveDesc: c.evolveDesc, evolved: c.evolved, superEvolved: c.superEvolved,
+        keywords: new Set(c.keywords ? [...c.keywords] : []), implemented: c.implemented,
+    };
+}
+
+const LOG_VERB = { play: "プレイ", evolve: "進化", super: "超進化", attack: "攻撃", extrapp: "エクストラPP", "super-hit": "超進化の一撃" };
+
+function logTargetName(t) {
+    if (!t) return "";
+    if (t.leader) return t.mine ? "あなたのリーダー" : "相手リーダー";
+    return t.name;
+}
+
+// 速報用の1行
+function logLine(e) {
+    const whoTxt = e.who === "me" ? "あなた" : e.who === "opp" ? "相手" : "";
+    if (!e.card || !LOG_VERB[e.kind]) return esc(e.text);
+    const tgt = e.target ? ` → ${esc(logTargetName(e.target))}` : "";
+    return `<b class="lg-${e.who}">${whoTxt}</b> ${esc(LOG_VERB[e.kind])}：${esc(e.card.name)}${tgt}`;
 }
 
 function checkEnd() {
@@ -1596,7 +1696,6 @@ async function runCpu(game, cpu, enemy) {
             if (!target) break;
             await animateAttack(atk, target);
             GothicSoundManager.playAttack();
-            addLog(`相手の ${atk.name} → ${target.isLeader ? "あなた" : target.name}`);
             Rules.attack(game, atk, target);
             render();
             await sleep(480);
@@ -1913,9 +2012,36 @@ function showCutin(card, enemy) {
     UI.cutinTimer = setTimeout(() => layer.classList.add("hidden"), 1100);
 }
 
+function logThumb(c) {
+    if (!c) return "";
+    return `<span class="lg-thumb" style="--art:${artOf(c)}">${typeof cardArtImg === "function" ? cardArtImg(c, "lg-img", false) : ""}<i>${c.cost ?? ""}</i></span>`;
+}
+
 function renderLogPanel() {
     const body = $("log-panel-body");
-    body.innerHTML = UI.allLogs.map((m) => `<div>${esc(m)}</div>`).join("");
+    const groups = [];
+    for (const e of UI.allLogs) {
+        const key = `${e.turn}-${e.turnWho}`;
+        let g = groups[groups.length - 1];
+        if (!g || g.key !== key) { g = { key, turn: e.turn, who: e.turnWho, items: [] }; groups.push(g); }
+        g.items.push(e);
+    }
+    UI.logIndex = UI.allLogs;
+    body.innerHTML = groups.map((g) => {
+        const head = g.turn === 0 ? "バトル開始"
+            : `ターン${g.turn}　<b class="lg-${g.who}">${g.who === "me" ? "あなた" : "相手"}</b>`;
+        const rows = g.items.map((e) => {
+            const i = UI.allLogs.indexOf(e);
+            if (e.kind === "extrapp") return `<div class="lg-row lg-${e.who} k-evolve"><span class="lg-verb">PP+1</span><span class="lg-name">エクストラPPを使用</span></div>`;
+            if (!e.card || !LOG_VERB[e.kind]) return `<div class="lg-row lg-info">${esc(e.text)}</div>`;
+            const tgt = e.target ? `<span class="lg-arrow">→</span>${e.target.leader
+                ? `<span class="lg-leader">${esc(logTargetName(e.target))}</span>`
+                : `${logThumb(e.target)}<span class="lg-name" data-li="${i}" data-t="1">${esc(e.target.name)}</span>`}` : "";
+            return `<div class="lg-row lg-${e.who} k-${e.kind}" data-li="${i}">
+                <span class="lg-verb">${esc(LOG_VERB[e.kind])}</span>${logThumb(e.card)}<span class="lg-name">${esc(e.card.name)}</span>${tgt}</div>`;
+        }).join("");
+        return `<section class="lg-turn lg-${g.who}"><h4>${head}</h4>${rows}</section>`;
+    }).join("") || `<div class="lg-row lg-info">まだ記録はありません</div>`;
     body.scrollTop = body.scrollHeight;
 }
 
@@ -2260,6 +2386,15 @@ document.addEventListener("DOMContentLoaded", () => {
         render();
     });
     $("log-close").addEventListener("click", () => $("log-panel").classList.add("hidden"));
+    // ログの行をタップすると、そのカードの詳細を左に出す
+    $("log-panel-body").addEventListener("click", (e) => {
+        const nm = e.target.closest("[data-li]");
+        if (!nm) return;
+        const entry = UI.allLogs[Number(nm.dataset.li)];
+        const c = entry && (nm.dataset.t ? entry.target : entry.card);
+        if (c && !c.leader) { UI.detailPinned = true; UI.pinnedCard = c; showPinned(); }
+        e.stopPropagation();
+    });
     $("btn-retry").addEventListener("click", () => location.reload());
     $("btn-home").addEventListener("click", () => {
         const conf = window.BATTLE_CONFIG || {};

@@ -696,7 +696,7 @@ const Rules = {
         if (card.type === TYPE.SPELL) player.graveyard.push(card);
         [...opponent.field].forEach(c => Rules.callHook(game, c, "onEnemyPlay", { played: card }));
         Rules.refreshAuras(game);
-        game.log(`${player.name} が ${card.name} をプレイ`);
+        game.log(`${player.name} が ${card.name} をプレイ`, { kind: "play", player, card, target: options.target });
         return true;
     },
 
@@ -739,6 +739,7 @@ const Rules = {
         if (!ok) return false;
 
         attacker.attacksUsed++;
+        if (game.log) game.log(`${attacker.name} → ${defender.isLeader ? "リーダー" : defender.name}`, { kind: "attack", player, card: attacker, target: defender });
         Rules.callHook(game, attacker, "onAttack", { defender });
 
         const power = Rules.attackOf(game, attacker);
@@ -770,7 +771,7 @@ const Rules = {
         if (killed) {
             if (attacker.superEvolved && Fx.onField(player, attacker)) {
                 Fx.damageLeader(opponent, 1);
-                game.log(`${attacker.name} の超進化の一撃！ ${opponent.name} のリーダーに1ダメージ`);
+                game.log(`${attacker.name} の超進化の一撃！ ${opponent.name} のリーダーに1ダメージ`, { kind: "super-hit", player, card: attacker });
             }
             Rules.callHook(game, attacker, "onKill", { player, defender });
             player.field.forEach(c => c.uid !== attacker.uid && Rules.callHook(game, c, "onAllyKill", { defender }));
@@ -794,7 +795,7 @@ const Rules = {
         Fx.buff(card, 2, 2);
         Fx.giveKeyword(card, KEYWORD.RUSH);
         Rules.callHook(game, card, "onEvolve", { player, ...options });
-        game.log(`${player.name} が ${card.name} を進化`);
+        game.log(`${player.name} が ${card.name} を進化`, { kind: "evolve", player, card, target: options.target });
         return true;
     },
 
@@ -819,7 +820,7 @@ const Rules = {
         // 「進化時」と「超進化時」の両方が発動する
         Rules.callHook(game, card, "onEvolve", { player, ...options });
         Rules.callHook(game, card, "onSuperEvolve", { player, ...options });
-        game.log(`${player.name} が ${card.name} を超進化！`);
+        game.log(`${player.name} が ${card.name} を超進化！`, { kind: "super", player, card, target: options.target });
         return true;
     },
 
@@ -835,7 +836,7 @@ const Rules = {
         else player.extraPp.late = true;
         player.extraPp.usedThisTurn = true;
         player.pp += 1;
-        game.log(`${player.name} がエクストラPPを使用（PP+1）`);
+        game.log(`${player.name} がエクストラPPを使用（PP+1）`, { kind: "extrapp", player });
         return true;
     },
 
