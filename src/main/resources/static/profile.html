@@ -245,6 +245,8 @@
         .ed-img.gear-img img { height: calc(var(--u) * 4.4); }
         .ed-img:hover { transform: translateY(-1px) scale(1.06); filter: drop-shadow(0 0 8px rgba(180, 160, 255, 0.7)); }
         .name-row { padding-left: calc(var(--u) * 1); }
+        .emb-wrap .emb-edit { position: absolute; left: calc(100% - var(--u) * 0.6); bottom: calc(var(--u) * -0.4); right: auto; }
+        .emb-wrap .emb-edit img { height: calc(var(--u) * 2.9); }
     </style>
 <style>img.back-ic{height:1.9em;width:auto;vertical-align:middle;margin:-0.45em 0.35em -0.45em -0.2em;filter:drop-shadow(0 0 4px rgba(120,170,255,.5));transition:transform .15s}
 button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.06)}</style>
@@ -263,7 +265,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
         <div class="pf-card">
             <div class="emb-wrap">
                 <div class="emb" id="emb"></div>
-                <button class="wrench" id="btn-emblem" title="エンブレム変更">🔧</button>
+                <button class="ed-img emb-edit" id="btn-emblem" title="エンブレム変更"><img src="img/ui/btn_edit.webp" alt="編集" draggable="false"></button>
             </div>
             <div class="name-row"><span class="nm" id="name">プレイヤー</span><button class="ed-img" id="btn-name" title="名前を変更"><img src="img/ui/btn_edit.webp" alt="編集" draggable="false"></button></div>
             <div class="title-row"><div class="plate" id="title-plate">称号なし</div><button class="ed-img" id="btn-title" title="称号変更"><img src="img/ui/btn_edit.webp" alt="編集" draggable="false"></button></div>
