@@ -1366,11 +1366,14 @@ function showGroupPromotion(group) {
         $("result").appendChild(el);
     }
     const icon = typeof groupIconHtml === "function" ? groupIconHtml(group, 170) : group.icon;
+    // 背景の一枚絵（img/bg/group_up.webp：「GROUP RANK UP」「グループ昇格」の文字と真ん中の輪）に、紋章とグループ名を重ねる
     el.innerHTML = `
-        <div class="gp-rays"><span></span><span></span><span></span><span></span></div>
-        <div class="gp-frame" style="--gc:${group.color}"><div class="gp-gem">${icon}</div></div>
-        <div class="gp-title">グループ昇格</div>
-        <div class="gp-sub"><b style="color:${group.color}">${esc(group.name)}</b>　グループボーナス ×${Number(group.mult || 1).toFixed(1)}</div>
+        <div class="gp-stage" style="--gc:${group.color}">
+            <div class="gp-bg"></div>
+            <div class="gp-ring-glow"></div>
+            <div class="gp-gem">${icon}</div>
+            <div class="gp-sub"><b style="color:${group.color}">${esc(group.name)}</b><span>グループボーナス ×${Number(group.mult || 1).toFixed(1)}</span></div>
+        </div>
         <div class="gp-tap">タップで閉じる</div>`;
     el.classList.remove("hidden", "out");
     if (typeof GothicSoundManager !== "undefined" && GothicSoundManager.playGothicVictoryAnthem) {
