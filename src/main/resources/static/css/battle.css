@@ -1609,7 +1609,7 @@ body.big-leaders .field.mine { top: 51%; }
 .mg-card { --fw: calc(var(--u) * 17); cursor: grab; touch-action: none; animation: mg-in 0.18s ease-out; }
 .mg-card:hover { transform: translateY(calc(var(--u) * -0.6)); }
 .mg-card.swap { filter: none; transform: none; }
-.mg-card.swap::after { display: none; }
+.mg-card.swap:not(.r-bronze):not(.r-silver):not(.r-gold):not(.r-legend)::after { display: none; } /* レアリティの枠（::after）は消さない */
 .mg-swap-ic { display: none; position: absolute; inset: 0; place-items: center; z-index: 6; pointer-events: none;
     font-size: calc(var(--u) * 9); font-weight: 900; color: #5fb7ff; text-shadow: 0 0 6px #fff, 0 0 14px #2f8cff; }
 .mg-card.swap .mg-swap-ic { display: grid; }
