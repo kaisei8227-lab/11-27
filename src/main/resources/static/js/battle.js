@@ -269,7 +269,7 @@ function renderLeader(player, side) {
     if (art && art.dataset.skin !== skin + "|" + cls) {
         art.dataset.skin = skin + "|" + cls;
         art.style.setProperty("--art", `radial-gradient(circle at 50% 35%, hsl(${st.hue} ${st.sat}% 30%), hsl(${st.hue} ${st.sat}% 8%) 75%)`);
-        art.innerHTML = `<span class="lo-sigil">${esc(player.portrait || st.sigil)}</span>`;
+        art.innerHTML = `<span class="lo-sigil">${player.portrait ? esc(player.portrait) : classLogoHtml(cls, st.sigil)}</span>`;
         // 立ち絵の透けた部分には、クラスの代表画像を暗めに敷く（単色のグラデーションだと浮いて見えるため）
         const ck = typeof CLASS_ART_FILES !== "undefined" && CLASS_ART_FILES[cls];
         const cv = ck && typeof ART_MANIFEST !== "undefined" && ART_MANIFEST.classes && ART_MANIFEST.classes[ck];
@@ -290,7 +290,7 @@ function renderLeader(player, side) {
         portrait.dataset.skin = skin;
         portrait.dataset.ready = "1";
         portrait.classList.remove("has-icon");
-        portrait.innerHTML = `<span class="leader-sigil">${esc(player.portrait || st.sigil)}</span>`;
+        portrait.innerHTML = `<span class="leader-sigil">${player.portrait ? esc(player.portrait) : classLogoHtml(cls, st.sigil)}</span>`;
         if (skin) {
             // 枠付きのアイコン（{id}_icon.webp）があればそれを、無ければ立ち絵の顔の部分を丸く切り抜いて使う
             const img = document.createElement("img");
@@ -347,7 +347,7 @@ function cardEl(card, where) {
     el.innerHTML = `
         <div class="art" style="--art:${artOf(card)}">
             <div class="glyph">${esc(card.name[0])}</div>
-            <div class="sigil">${st.sigil}</div>
+            <div class="sigil">${typeof classLogoHtml === "function" ? classLogoHtml(card.class, st.sigil) : st.sigil}</div>
             ${typeof cardArtImg === "function" ? cardArtImg(card) : ""}
         </div>
         <div class="name">${esc(card.name)}</div>

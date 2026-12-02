@@ -13,6 +13,13 @@ const CLASS_ART_DIR = "img/classes/";
 const CARD_ART_EXTS = [".webp", ".png", ".jpg"];
 
 // クラス名 → 代用画像のファイル名
+// クラスのロゴ img/class_icons/{key}.png（無所属は ✦ の文字）
+const CLASS_LOGO_KEYS = ["noble", "monster", "ghost", "witch", "puppet", "hunter", "pirate"];
+function classLogoHtml(cls, fallback = "✦") {
+    const key = CLASS_ART_FILES[cls];
+    if (key && CLASS_LOGO_KEYS.includes(key)) return `<img class="cls-logo" src="img/class_icons/${key}.png" alt="${cls}" draggable="false">`;
+    return fallback;
+}
 const CLASS_ART_FILES = {
     "貴族": "noble",
     "怪物": "monster",
@@ -139,6 +146,8 @@ if (typeof document !== "undefined" && !document.getElementById("deck-art-style"
     const st = document.createElement("style");
     st.id = "deck-art-style";
     st.textContent = `
+        img.cls-logo { width: 1em; height: 1em; object-fit: contain; vertical-align: -0.12em; filter: drop-shadow(0 0 2px rgba(0,0,0,.9)); pointer-events: none; }
+        .cv-emblem img.cls-logo { width: 78%; height: 78%; vertical-align: middle; }
         .deck-art { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
         .deck-art-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; filter: brightness(.75); }
         .deck-art-leader { position: absolute; right: 2%; top: 0; height: 160%; width: auto; max-width: none; object-fit: contain;

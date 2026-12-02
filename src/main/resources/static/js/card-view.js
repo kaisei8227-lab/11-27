@@ -33,7 +33,7 @@ const CardView = {
     // クラスの紋章（丸いエンブレム）
     emblem(cls) {
         const st = CardView.style(cls);
-        return `<span class="cv-emblem" style="--emb:radial-gradient(circle at 50% 35%, hsl(${st.hue} ${st.sat}% 32%), hsl(${st.hue} ${st.sat}% 8%) 70%)">${st.sigil}</span>`;
+        return `<span class="cv-emblem" style="--emb:radial-gradient(circle at 50% 35%, hsl(${st.hue} ${st.sat}% 32%), hsl(${st.hue} ${st.sat}% 8%) 70%)">${typeof classLogoHtml === "function" ? classLogoHtml(cls, st.sigil) : st.sigil}</span>`;
     },
 
     // opts: { evolved, badge（右上の文字）, dim（暗くする）, extraClass }
@@ -47,7 +47,7 @@ const CardView = {
         return `<div class="${cls}" data-id="${card.id}">
             <div class="cv-art" style="--art:${CardView.art(card)}">
                 <div class="cv-glyph">${CardView.esc(card.name[0])}</div>
-                <div class="cv-sigil">${st.sigil}</div>
+                <div class="cv-sigil">${typeof classLogoHtml === "function" ? classLogoHtml(card.class, st.sigil) : st.sigil}</div>
                 ${typeof cardArtImg === "function" ? cardArtImg(card, "cv-art-img") : ""}
             </div>
             <div class="cv-name">${CardView.esc(card.name)}</div>

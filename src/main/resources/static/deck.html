@@ -608,7 +608,7 @@
                 const st = CardView.style(cls);
                 const id = Cosmetics.leaderFor(cls);
                 const v = id && typeof ART_MANIFEST !== "undefined" && ART_MANIFEST.leaders ? ART_MANIFEST.leaders[`${id}_icon`] : null;
-                const img = v ? `<img src="img/leaders/${id}_icon${v}" alt="" draggable="false">` : `<span class="sigil">${st.sigil}</span>`;
+                const img = v ? `<img src="img/leaders/${id}_icon${v}" alt="" draggable="false">` : `<span class="sigil">${classLogoHtml(cls, st.sigil)}</span>`;
                 return `<div class="ls-icon" data-cls="${cls}" title="${cls}" style="--ic-bg:radial-gradient(circle, hsl(${st.hue} ${st.sat}% 26%), hsl(${st.hue} ${st.sat}% 7%))">
                     ${img}<span class="badge">${CardView.emblem(cls)}</span></div>`;
             }).join("");

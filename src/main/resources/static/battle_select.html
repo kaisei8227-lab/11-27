@@ -423,7 +423,7 @@
                         <div class="pills">${[["easy", "やさしい"], ["normal", "ふつう"], ["hard", "つよい"]].map(([k, v]) =>
                             `<button class="pill ${k === diff ? "active" : ""}" data-diff="${k}">${v}</button>`).join("")}</div>
                         <div class="lbl" style="margin-top:8px">相手のクラス</div>
-                        <div class="pills">${CLASSES.map((c) => `<button class="pill ${c === cls ? "active" : ""}" data-cls="${c}">${SIGIL[c] || "🎲"} ${c}</button>`).join("")}</div>
+                        <div class="pills">${CLASSES.map((c) => `<button class="pill ${c === cls ? "active" : ""}" data-cls="${c}">${SIGIL[c] ? classLogoHtml(c) : "🎲"} ${c}</button>`).join("")}</div>
                     </div>`;
                 document.querySelectorAll("[data-diff]").forEach((b) => b.onclick = () => { localStorage.setItem("aiDifficulty", b.dataset.diff); renderSide(); });
                 document.querySelectorAll("[data-cls]").forEach((b) => b.onclick = () => { localStorage.setItem("freeCpuClass", b.dataset.cls); renderSide(); });
@@ -442,7 +442,7 @@
             if (active) {
                 const d = active.deck;
                 const leaderId = typeof Cosmetics !== "undefined" ? Cosmetics.leaderFor(d.cls) : "";
-                $("deck-slot").innerHTML = `<span class="sigil">${SIGIL[d.cls] || "✦"}</span>
+                $("deck-slot").innerHTML = `<span class="sigil">${classLogoHtml(d.cls)}</span>
                     ${deckArtHtml(d.cls)}
                     <div class="deck-cap"><div class="deck-name">${esc(d.name)}</div><div class="deck-sub">${esc(d.cls || "")}・40枚</div></div>`;
                 showLeaderBg(leaderId);

@@ -80,7 +80,7 @@
                 <p class="lead center">3つのクラスから1つ選びます。表示されているレジェンドは、最初の1枚としてデッキに入ります。</p>
                 <div class="class-row">${run.classOptions.map((o) => `
                     <div class="class-opt" data-cls="${esc(o.cls)}">
-                        <h3>${CardView.style(o.cls).sigil} ${esc(o.cls)}</h3>
+                        <h3>${classLogoHtml(o.cls, CardView.style(o.cls).sigil)} ${esc(o.cls)}</h3>
                         ${CardView.html(CARD_MAP.get(o.ace))}
                         <div style="font-size:12px;color:#a792ba">${esc(CardView.style(o.cls).theme)}</div>
                     </div>`).join("")}</div>`;
