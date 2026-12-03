@@ -1236,7 +1236,7 @@ function banner(text, enemy = false) {
 function unlockSplash(text, kind) {
     const el = document.createElement("div");
     el.className = `unlock-splash ${kind}`;
-    el.innerHTML = `<b>${text}</b>`;
+    el.innerHTML = `<img src="img/ui/banner_${kind === "sup" ? "super" : "evolve"}_ok.webp" alt="${text}" draggable="false">`;
     ($("board") || document.body).appendChild(el);
     return sleep(1400).then(() => el.remove());
 }
@@ -1561,7 +1561,7 @@ function showResultModal(isWin, data) {
 function winSplash(isWin, note) {
     const el = document.createElement("div");
     el.className = `win-splash ${isWin ? "win" : "lose"}`;
-    el.innerHTML = `${note ? `<p>${esc(note)}</p>` : ""}<b>${isWin ? "WIN" : "LOSE"}</b>`;
+    el.innerHTML = `${note ? `<p>${esc(note)}</p>` : ""}<img src="img/ui/banner_${isWin ? "win" : "lose"}.webp" alt="${isWin ? "WIN" : "LOSE"}" draggable="false">`;
     ($("board") || document.body).appendChild(el);
     return sleep(2200).then(() => { el.classList.add("out"); return sleep(350); }).then(() => el.remove());
 }

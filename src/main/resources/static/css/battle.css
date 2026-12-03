@@ -2158,3 +2158,22 @@ body.big-leaders .hand, body.big-leaders .hand {
 .win-splash.lose b { background: linear-gradient(180deg, #e6ecff 10%, #8ea2d8 50%, #3c4a78 85%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 calc(var(--u) * 2) rgba(120, 150, 255, 0.6)); }
 @keyframes ws-in { from { opacity: 0; } }
 @keyframes ws-text { from { transform: scale(1.8); opacity: 0; } }
+
+/* 画像の見出し（進化可能・超進化可能・WIN・LOSE） */
+.unlock-splash img { width: min(62%, calc(var(--u) * 80)); height: auto; animation: ul-text 1.4s ease-out forwards; filter: drop-shadow(0 0 calc(var(--u) * 3) rgba(0, 0, 0, 0.6)); }
+.unlock-splash.evo { background: radial-gradient(ellipse at center, rgba(60, 130, 255, 0.45), rgba(10, 30, 90, 0.3) 45%, transparent 75%); }
+.win-splash img { width: min(70%, calc(var(--u) * 95)); height: auto; animation: ws-text 0.7s cubic-bezier(.2, 1.4, .4, 1); }
+
+/* 守護：盾の絵を薄くカードに重ねる */
+.field .card.ward::before, .field .card.ward.r-bronze::before, .field .card.ward.r-silver::before,
+.field .card.ward.r-gold::before, .field .card.ward.r-legend::before {
+    inset: -12% -16% -8% -16%;
+    z-index: 4;
+    border: none; border-radius: 0; box-shadow: none;
+    background: url("../img/ui/ward_shield.webp") center / contain no-repeat;
+    opacity: 0.42;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    animation: ward-pulse 2.6s ease-in-out infinite;
+}
+@keyframes ward-pulse { 50% { opacity: 0.6; } }
