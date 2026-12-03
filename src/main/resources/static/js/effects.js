@@ -329,6 +329,7 @@ const Fx = {
         if (card.preventDestroy && card.preventDestroy(card)) return;
         Fx.removeFromField(card, game);
         owner.graveyard.push(card);
+        if (game.log) game.log(`${card.name} が破壊された`, { kind: "destroy", player: owner, card });
         Rules.callHook(game, card, "onDestroy", { player: owner, opponent: game.getOpponent(owner) });
         owner.field.forEach(c => Rules.callHook(game, c, "onAllyDestroyed", { destroyed: card }));
     },
@@ -586,6 +587,7 @@ const Rules = {
         player.deck = Fx.pickRandom([...player.deck, ...back], player.deck.length + back.length);
         Fx.draw(player, back.length);
         player.mulliganDone = true;
+        if (game.log) game.log(back.length ? `${back.length}枚引き直した` : "引き直さなかった", { kind: "mulligan", player });
         if (game.players.every((p) => p.mulliganDone)) {
             game.phase = "play";
             Rules.startTurn(game, game.players[0]);

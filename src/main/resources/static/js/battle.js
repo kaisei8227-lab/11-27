@@ -534,7 +534,9 @@ function renderEndTurn() {
     const btn = $("end-turn");
     const canAct = UI.ctrl && UI.ctrl.canAct() && !UI.targeting;
     btn.disabled = !canAct;
-    btn.querySelector(".end-turn-label").textContent = UI.game.current === UI.me ? "ターン終了" : "相手のターン";
+    const enemyTurn = UI.game.current !== UI.me;
+    btn.querySelector(".end-turn-label").innerHTML = enemyTurn ? "ENEMY<br>TURN" : "ターン終了";
+    btn.classList.toggle("enemy-turn", enemyTurn);
     const nothingLeft = canAct &&
         !UI.me.hand.some((c) => Rules.canPlay(UI.game, UI.me, c)) &&
         !UI.me.field.some((c) => hasAttackTarget(c));
@@ -1197,9 +1199,24 @@ function onPointerOut(e) {
 // ===================================================================
 // バナー・ログ・勝敗
 // ===================================================================
+// シャドバWBのターン開始演出：大きな「YOUR TURN / ENEMY TURN」と、その下に進化できるまでの残りターン
+function evolveCountdownText(player) {
+    if (!player) return "";
+    const evoTurn = player.isFirst ? EVOLVE_TURN.first : EVOLVE_TURN.second;
+    const supTurn = player.isFirst ? SUPER_EVOLVE_TURN.first : SUPER_EVOLVE_TURN.second;
+    const t = Math.max(1, player.turnCount);
+    if (t < evoTurn) return `進化可能まで残り<b>${evoTurn - t}</b>ターン`;
+    if (t === evoTurn && player.evolvePoints > 0) return `<b class="ok">進化可能</b>`;
+    if (t < supTurn) return `超進化可能まで残り<b>${supTurn - t}</b>ターン`;
+    if (t === supTurn && player.superEvolvePoints > 0) return `<b class="ok sup">超進化可能</b>`;
+    return "";
+}
+
 function banner(text, enemy = false) {
     const b = $("banner");
     $("banner-text").textContent = text;
+    const turnBanner = /TURN$/.test(text) && UI.game;
+    if ($("banner-sub")) $("banner-sub").innerHTML = turnBanner ? evolveCountdownText(enemy ? UI.opp : UI.me) : "";
     b.classList.toggle("enemy", enemy);
     b.classList.remove("hidden");
     b.style.animation = "none";
@@ -1214,7 +1231,8 @@ function addLog(msg, meta) {
     const g = UI.game;
     const actor = meta && meta.player ? meta.player : null;
     const who = actor ? (actor === UI.me ? "me" : "opp") : (meta && meta.who) || "sys";
-    const turnOwner = actor || (g && g.phase === "play" ? g.current : null);
+    // どのターンの出来事か（破壊などは「起きた時の手番」で分ける）
+    const turnOwner = g && g.phase === "play" ? g.current : (meta && meta.kind === "mulligan" ? null : actor);
     const entry = {
         who,
         turn: turnOwner ? Math.max(1, turnOwner.turnCount) : 0,
@@ -1244,7 +1262,7 @@ function logCardSnap(c) {
     };
 }
 
-const LOG_VERB = { play: "プレイ", evolve: "進化", super: "超進化", attack: "攻撃", extrapp: "エクストラPP", "super-hit": "超進化の一撃" };
+const LOG_VERB = { play: "プレイ", evolve: "進化", super: "超進化", attack: "攻撃", extrapp: "エクストラPP", "super-hit": "超進化の一撃", destroy: "破壊" };
 
 function logTargetName(t) {
     if (!t) return "";
@@ -2092,32 +2110,89 @@ function logThumb(c) {
     return `<span class="lg-thumb" style="--art:${artOf(c)}">${typeof cardArtImg === "function" ? cardArtImg(c, "lg-img", false) : ""}<i>${c.cost ?? ""}</i></span>`;
 }
 
+// シャドバWBのバトルログ：タブ「ログ / プレイ / 破壊 / 詳細情報」
+function logBannerText(e) {
+    const n = e.card ? esc(e.card.name) : "";
+    const t = e.target ? esc(logTargetName(e.target)) : "";
+    switch (e.kind) {
+        case "play": return `${n}をプレイした`;
+        case "evolve": return `${n}を進化させた`;
+        case "super": return `${n}を超進化させた`;
+        case "attack": return `${n}で${t}を攻撃した`;
+        case "destroy": return `${n}が破壊された`;
+        case "extrapp": return "エクストラPPを使用した";
+        case "mulligan": return esc(e.text);
+        case "super-hit": return `${n}の超進化の一撃`;
+        default: return esc(e.text);
+    }
+}
+
+function logArt(c) {
+    if (!c) return "";
+    return `<span class="lb-art" style="--art:${artOf(c)}">${typeof cardArtImg === "function" ? cardArtImg(c, "lb-img", false) : ""}</span>`;
+}
+
 function renderLogPanel() {
     const body = $("log-panel-body");
-    const groups = [];
-    for (const e of UI.allLogs) {
-        const key = `${e.turn}-${e.turnWho}`;
-        let g = groups[groups.length - 1];
-        if (!g || g.key !== key) { g = { key, turn: e.turn, who: e.turnWho, items: [] }; groups.push(g); }
-        g.items.push(e);
+    const tab = UI.logTab || "log";
+    const side = UI.logSide || "me";
+    document.querySelectorAll("#log-tabs [data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+    const sub = (tab === "play" || tab === "destroy" || tab === "info") ? `<div class="lb-sub">
+        <button type="button" data-side="me" class="${side === "me" ? "on" : ""}">${tab === "info" ? "自分の詳細情報" : tab === "play" ? "自分がプレイしたカード" : "自分の破壊されたカード"}</button>
+        <button type="button" data-side="opp" class="${side === "opp" ? "on" : ""}">${tab === "info" ? "相手の詳細情報" : tab === "play" ? "相手がプレイしたカード" : "相手の破壊されたカード"}</button></div>` : "";
+    let html = "";
+    if (tab === "log") {
+        let lastKey = null;
+        UI.allLogs.forEach((e, i) => {
+            if (e.kind === "info" && !e.card) return; // 「戦闘開始」などの案内文は出さない
+            if (e.turn > 0) {
+                const key = `${e.turn}-${e.turnWho}`;
+                if (key !== lastKey) {
+                    html += `<div class="lb-turn ${e.turnWho}">${e.turnWho === "me" ? "YOUR" : "ENEMY"} TURN(${e.turn})</div>`;
+                    lastKey = key;
+                }
+            }
+            const leaderArt = e.who === "me" ? UI.me : UI.opp;
+            html += `<div class="lb-row ${e.who === "opp" ? "opp" : "me"} k-${e.kind}" data-li="${i}">
+                <span class="lb-txt">${logBannerText(e)}</span>${e.card ? logArt(e.card) : `<span class="lb-art lb-leader">${typeof leaderImgHtml === "function" ? (leaderImgHtml(leaderArt.leaderSkin || "", "lb-img") || "") : ""}</span>`}</div>`;
+        });
+        if (!html) html = `<div class="lb-empty">まだ記録はありません。</div>`;
+    } else if (tab === "play" || tab === "destroy") {
+        const list = UI.allLogs.filter((e) => e.kind === tab && e.card && e.who === side);
+        const groups = new Map();
+        for (const e of list) {
+            const cost = e.card.cost ?? 0;
+            if (!groups.has(cost)) groups.set(cost, new Map());
+            const g = groups.get(cost);
+            const k = e.card.name;
+            if (!g.has(k)) g.set(k, { e, n: 0, i: UI.allLogs.indexOf(e) });
+            g.get(k).n++;
+        }
+        [...groups.keys()].sort((a, b) => a - b).forEach((cost) => {
+            html += `<div class="lb-cost">COST ${cost}</div>`;
+            groups.get(cost).forEach((v) => {
+                html += `<div class="lb-row ${side} lb-count" data-li="${v.i}"><span class="lb-txt">${esc(v.e.card.name)}</span>${logArt(v.e.card)}<b class="lb-n">×${v.n}</b></div>`;
+            });
+        });
+        if (!html) html = `<div class="lb-empty">${tab === "play" ? "プレイしたカードがありません。" : "破壊されたカードはありません。"}</div>`;
+    } else {
+        const mine = UI.allLogs.filter((e) => e.who === side);
+        const played = mine.filter((e) => e.kind === "play" && e.card);
+        const costs = new Set(played.map((e) => Math.min(8, Math.max(1, e.card.cost || 1))));
+        const pl = side === "me" ? UI.me : UI.opp;
+        const rows = [
+            ["プレイしたカードの元のコストの種類数（1〜8）", costs.size, `<div class="lb-dots">${[1,2,3,4,5,6,7,8].map((c) => `<i class="${costs.has(c) ? "on" : ""}">${c}</i>`).join("")}</div>`],
+            ["プレイしたカードの枚数", played.length, ""],
+            ["プレイしたスペルの枚数", played.filter((e) => e.card.type === TYPE.SPELL).length, ""],
+            ["進化・超進化した回数", mine.filter((e) => e.kind === "evolve" || e.kind === "super").length, ""],
+            ["破壊された自分のフォロワー", mine.filter((e) => e.kind === "destroy").length, ""],
+            ["墓場の枚数", pl ? pl.graveyard.length : 0, ""],
+        ];
+        html = rows.map(([k, v, extra]) => `<div class="lb-info"><span>${k}</span><b>${v}</b>${extra}</div>`).join("");
     }
-    UI.logIndex = UI.allLogs;
-    body.innerHTML = groups.map((g) => {
-        const head = g.turn === 0 ? "バトル開始"
-            : `ターン${g.turn}　<b class="lg-${g.who}">${g.who === "me" ? "あなた" : "相手"}</b>`;
-        const rows = g.items.map((e) => {
-            const i = UI.allLogs.indexOf(e);
-            if (e.kind === "extrapp") return `<div class="lg-row lg-${e.who} k-evolve"><span class="lg-verb">PP+1</span><span class="lg-name">エクストラPPを使用</span></div>`;
-            if (!e.card || !LOG_VERB[e.kind]) return `<div class="lg-row lg-info">${esc(e.text)}</div>`;
-            const tgt = e.target ? `<span class="lg-arrow">→</span>${e.target.leader
-                ? `<span class="lg-leader">${esc(logTargetName(e.target))}</span>`
-                : `${logThumb(e.target)}<span class="lg-name" data-li="${i}" data-t="1">${esc(e.target.name)}</span>`}` : "";
-            return `<div class="lg-row lg-${e.who} k-${e.kind}" data-li="${i}">
-                <span class="lg-verb">${esc(LOG_VERB[e.kind])}</span>${logThumb(e.card)}<span class="lg-name">${esc(e.card.name)}</span>${tgt}</div>`;
-        }).join("");
-        return `<section class="lg-turn lg-${g.who}"><h4>${head}</h4>${rows}</section>`;
-    }).join("") || `<div class="lg-row lg-info">まだ記録はありません</div>`;
-    body.scrollTop = body.scrollHeight;
+    body.innerHTML = sub + `<div class="lb-list">${html}</div>`;
+    const list = body.querySelector(".lb-list");
+    if (tab === "log") list.scrollTop = list.scrollHeight;
 }
 
 function openMenu() {
@@ -2462,7 +2537,16 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     $("log-close").addEventListener("click", () => $("log-panel").classList.add("hidden"));
     // ログの行をタップすると、そのカードの詳細を左に出す
+    $("log-tabs") && $("log-tabs").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-tab]");
+        if (!b) return;
+        UI.logTab = b.dataset.tab;
+        renderLogPanel();
+        e.stopPropagation();
+    });
     $("log-panel-body").addEventListener("click", (e) => {
+        const sd = e.target.closest("[data-side]");
+        if (sd) { UI.logSide = sd.dataset.side; renderLogPanel(); e.stopPropagation(); return; }
         const nm = e.target.closest("[data-li]");
         if (!nm) return;
         const entry = UI.allLogs[Number(nm.dataset.li)];

@@ -9,7 +9,7 @@
     <title>Gothic Duel - ソロバトル</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=EB+Garamond:wght@400..800&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@700&family=EB+Garamond:wght@400..800&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/battle.css">
 </head>
 <body data-mode="stage">
@@ -89,7 +89,10 @@
     <!-- 対戦ログ（直近）と、メニューから開く全ログ -->
     <div id="log" class="log"></div>
     <div id="log-panel" class="log-panel hidden">
-        <div class="log-panel-head">BATTLE LOG <button type="button" id="log-close">×</button></div>
+        <div class="log-panel-head">バトルログ <button type="button" id="log-close">×</button></div>
+        <div class="log-tabs" id="log-tabs">
+            <button type="button" data-tab="log" class="on">ログ</button><button type="button" data-tab="play">プレイ</button><button type="button" data-tab="destroy">破壊</button><button type="button" data-tab="info">詳細情報</button>
+        </div>
         <div class="log-panel-body" id="log-panel-body"></div>
     </div>
 
@@ -125,7 +128,7 @@
         <button id="target-cancel" type="button">キャンセル</button>
     </div>
 
-    <div id="banner" class="banner hidden"><span id="banner-text"></span></div>
+    <div id="banner" class="banner hidden"><span id="banner-text"></span><i class="banner-line"></i><em id="banner-sub"></em></div>
 
     <div id="modal" class="modal hidden"><div class="modal-box" id="modal-box"></div></div>
 
