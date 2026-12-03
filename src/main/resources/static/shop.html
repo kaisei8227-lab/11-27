@@ -73,6 +73,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
         const SHOP_KINDS = { leader: "リーダー", sleeve: "スリーブ", title: "称号" };
         let kind = "leader";
         let previewLeader = null;
+        let previewSleeve = null;
         function activeClass() {
             try {
                 const decks = JSON.parse(localStorage.getItem("userDecksList") || "[]");
@@ -101,7 +102,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
             $("leader-cap").textContent = litem ? `${litem.cls || ""}リーダー：${litem.name}` : "";
             $("pname").textContent = user.username || "プレイヤー";
             $("ptitle").textContent = Cosmetics.titleName(user);
-            const sl = Cosmetics.sleeveStyle(eq.sleeve);
+            const sl = Cosmetics.sleeveStyle(previewSleeve || eq.sleeve);
             $("sleeve").style.background = sl.background;
             $("sleeve").textContent = sl.mark;
             $("tabs").innerHTML = Object.entries(SHOP_KINDS).map(([k, v]) => `<div class="gd-tab ${k === kind ? "active" : ""}" data-k="${k}">${v}</div>`).join("");
@@ -114,7 +115,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
                 else if (owned) action = `<button class="gd-btn" data-eq="${it.id}">装備する</button>`;
                 else if (it.price != null) action = `<button class="gd-btn primary" data-buy="${it.id}" ${(user.coin || 0) < it.price ? "disabled" : ""}>🪙 ${it.price} で購入</button>`;
                 else action = `<span class="sub">${it.pass ? "バトルパスの報酬" : esc(it.reward || "報酬で入手")}</span>`;
-                return `<div class="it ${isEq ? "equipped" : ""} ${it.id === previewLeader ? "previewing" : ""}" data-id="${it.id}">${swatch(it)}<div class="nm">${esc(it.name)}${it.cls ? `<br><small class="sub">${esc(it.cls)}</small>` : ""}</div>${action}</div>`;
+                return `<div class="it ${isEq ? "equipped" : ""} ${it.id === previewLeader || it.id === previewSleeve ? "previewing" : ""}" data-id="${it.id}">${swatch(it)}<div class="nm">${esc(it.name)}${it.cls ? `<br><small class="sub">${esc(it.cls)}</small>` : ""}</div>${action}</div>`;
             }).join("");
             document.querySelectorAll("[data-buy]").forEach((b) => b.onclick = () => {
                 const r = Cosmetics.buy(b.dataset.buy);
@@ -125,8 +126,10 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
             // リーダーのカードを押すと左に大きく表示
             document.querySelectorAll("#items .it[data-id]").forEach((el) => el.onmouseenter = el.onclick = (e) => {
                 if (e.target.closest("button")) return;
-                if (Cosmetics.get(el.dataset.id)?.kind !== "leader") return;
-                previewLeader = el.dataset.id; render();
+                const k = Cosmetics.get(el.dataset.id)?.kind;
+                if (k === "sleeve") { if (previewSleeve !== el.dataset.id) { previewSleeve = el.dataset.id; render(); } return; }
+                if (k !== "leader") return;
+                if (previewLeader !== el.dataset.id) { previewLeader = el.dataset.id; render(); }
             });
             document.querySelectorAll("[data-eq]").forEach((b) => b.onclick = () => { Cosmetics.equip(b.dataset.eq); $("msg").textContent = "装備しました"; render(); });
         }

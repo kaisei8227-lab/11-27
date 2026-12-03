@@ -244,7 +244,7 @@ const Cosmetics = {
     sleeveStyle(id) {
         const s = Cosmetics.get(id) || Cosmetics.get("sleeve_default");
         // 画像があればそれを上に重ね、無ければ下のグラデーションと記号が見える
-        if (s.img) return { background: `url("img/sleeves/${s.id}.webp") center / cover no-repeat, ${s.bg}`, mark: "", fallbackMark: s.mark };
+        if (s.img) return { background: `url('img/sleeves/${s.id}.webp') center / cover no-repeat, ${s.bg}`, mark: "", fallbackMark: s.mark };
         return { background: s.bg, mark: s.mark };
     },
 };
