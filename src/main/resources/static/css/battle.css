@@ -2209,3 +2209,10 @@ body.big-leaders .hand, body.big-leaders .hand {
     .menu-btn.hamburger, body .menu-btn.hamburger { width: calc(var(--u) * 10); height: calc(var(--u) * 10); }
 }
 @media (max-height: 500px) { body.big-leaders .end-turn { width: calc(var(--u) * 22); height: calc(var(--u) * 22); } }
+
+/* 相手ターン中のボタンも画像に */
+.end-turn.enemy-turn {
+    background: url("../img/ui/btn_enemyturn.webp") center / contain no-repeat !important;
+    box-shadow: none !important; border: none !important; filter: none !important;
+}
+.end-turn.enemy-turn .end-turn-label, .end-turn.enemy-turn .end-turn-ring { visibility: hidden; }
