@@ -2572,7 +2572,7 @@ document.addEventListener("DOMContentLoaded", () => {
     logBtn.className = "log-btn";
     logBtn.title = "バトルログ";
     logBtn.setAttribute("aria-label", "バトルログ");
-    logBtn.textContent = "📜";
+    logBtn.innerHTML = `<img src="img/ui/btn_log.webp" alt="ログ" draggable="false">`;
     logBtn.addEventListener("click", () => {
         $("log-panel").classList.remove("hidden");
         renderLogPanel();

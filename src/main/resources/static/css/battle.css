@@ -2177,3 +2177,35 @@ body.big-leaders .hand, body.big-leaders .hand {
     animation: ward-pulse 2.6s ease-in-out infinite;
 }
 @keyframes ward-pulse { 50% { opacity: 0.6; } }
+
+/* ===== 画像ボタン：ターン終了・ログ・メニュー ===== */
+.end-turn:not(.enemy-turn) {
+    background: url("../img/ui/btn_endturn.webp") center / contain no-repeat !important;
+    box-shadow: none !important; border-radius: 50%;
+}
+.end-turn:not(.enemy-turn) .end-turn-label, .end-turn:not(.enemy-turn) .end-turn-ring { visibility: hidden; }
+.end-turn:not(.enemy-turn).done { animation: end-glow 1.2s ease-in-out infinite; }
+@keyframes end-glow { 50% { filter: brightness(1.25) drop-shadow(0 0 calc(var(--u) * 2.5) rgba(90, 180, 255, 0.95)); } }
+.end-turn:not(.enemy-turn):disabled { filter: grayscale(0.7) brightness(0.6); }
+.end-turn.timed::before { inset: calc(var(--u) * 0.6); }
+
+.log-btn, body .log-btn {
+    width: calc(var(--u) * 13); height: calc(var(--u) * 8); padding: 0;
+    border: none; border-radius: 0; background: none !important; font-size: 0;
+    left: calc(var(--u) * 1.5);
+}
+.log-btn img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6)); transition: transform 0.15s, filter 0.15s; }
+.log-btn:hover img { transform: scale(1.06); filter: drop-shadow(0 0 8px rgba(120, 180, 255, 0.7)); }
+
+.menu-btn.hamburger, body .menu-btn.hamburger {
+    width: calc(var(--u) * 8); height: calc(var(--u) * 8); padding: 0;
+    border: none !important; border-radius: 50%; box-shadow: none;
+    background: url("../img/ui/btn_menu_round.webp") center / contain no-repeat !important;
+}
+.menu-btn.hamburger span { display: none; }
+.menu-btn.hamburger:hover { filter: brightness(1.2) drop-shadow(0 0 6px rgba(120, 180, 255, 0.7)); }
+@media (max-height: 500px) {
+    .log-btn, body .log-btn { width: calc(var(--u) * 17); height: calc(var(--u) * 10.5); }
+    .menu-btn.hamburger, body .menu-btn.hamburger { width: calc(var(--u) * 10); height: calc(var(--u) * 10); }
+}
+@media (max-height: 500px) { body.big-leaders .end-turn { width: calc(var(--u) * 22); height: calc(var(--u) * 22); } }
