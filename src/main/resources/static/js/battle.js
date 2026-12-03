@@ -467,6 +467,9 @@ function superEvolveOpen(player) {
 
 function renderInfo(player, side) {
     $(`${side}-deck`).textContent = player.deck.length;
+    // 山札の絵は、その人のスリーブ
+    const pile = $(`${side}-deck`).parentElement.querySelector(".deck-icon");
+    if (pile) { const bg = sleeveBg(player); if (pile.dataset.bg !== bg) { pile.style.background = bg; pile.dataset.bg = bg; } }
     $(`${side}-grave`).textContent = player.graveyard.length;
     $(`${side}-pp`).textContent = `${player.pp}/${player.maxPp}`;
     const ep = $(`${side}-ep`);
@@ -2094,6 +2097,12 @@ function openMulligan(onDone) {
         const el = cardEl(card, "peek");
         el.classList.add("mg-card");
         el.insertAdjacentHTML("beforeend", `<div class="mg-swap-ic">⟳</div>`);
+        // 最初は裏向き（自分のスリーブ）で配られ、順番にめくれる
+        const back = document.createElement("div");
+        back.className = "mg-back";
+        back.style.background = sleeveBg(UI.me);
+        back.style.animationDelay = `${0.25 + col * 0.15}s`;
+        el.appendChild(back);
         let downY = null;
         el.addEventListener("pointerdown", (e) => { downY = e.clientY; });
         el.addEventListener("pointerup", (e) => {
@@ -2134,6 +2143,12 @@ function openMulligan(onDone) {
         onDone([...chosen]);
     };
     root.classList.remove("hidden");
+}
+
+// スリーブの背景（未設定ならノーマルの「夜の紋章」）
+function sleeveBg(player) {
+    if (typeof Cosmetics === "undefined") return "";
+    return Cosmetics.sleeveStyle((player && player.sleeve) || "sleeve_default").background;
 }
 
 function closeMulligan() {
