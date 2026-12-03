@@ -2114,3 +2114,47 @@ body.big-leaders .hand, body.big-leaders .hand {
 .end-turn.enemy-turn:disabled { filter: none; }
 .end-turn.enemy-turn .end-turn-ring { border-color: rgba(255, 160, 180, 0.7) !important; }
 .banner { border: none !important; }
+
+/* 守護はシャドバWBと同じ緑の盾 */
+.field .card.ward.r-bronze::before, .field .card.ward.r-silver::before,
+.field .card.ward.r-gold::before, .field .card.ward.r-legend::before, .field .card.ward::before {
+    border-color: rgba(150, 240, 90, 0.95);
+    background: radial-gradient(ellipse at 50% 40%, rgba(150, 240, 90, 0.22), rgba(60, 140, 40, 0.06) 70%);
+    box-shadow: 0 0 calc(var(--fw) * 0.12) rgba(140, 240, 80, 0.8), inset 0 0 calc(var(--fw) * 0.08) rgba(140, 240, 80, 0.5);
+}
+
+/* 能力の発動表示（画面左） */
+.fx-notices { position: absolute; left: calc(var(--u) * 2); top: calc(50% + var(--u) * 5); z-index: 70; display: flex; flex-direction: column; gap: calc(var(--u) * 0.8); pointer-events: none; width: calc(var(--u) * 34); }
+.fx-notice { background: rgba(8, 12, 22, 0.88); border: 1px solid #3c5272; animation: fn-in 0.25s ease-out; transition: opacity 0.4s, transform 0.4s; }
+.fx-notice.out { opacity: 0; transform: translateX(calc(var(--u) * -4)); }
+.fn-head { position: relative; height: calc(var(--u) * 3.6); display: flex; align-items: center; padding-left: calc(var(--u) * 1); overflow: hidden; background: linear-gradient(90deg, #17407a, #0d2244); }
+.fx-notice.opp .fn-head { background: linear-gradient(90deg, #7a1730, #3a0b17); }
+.fn-head span { position: relative; z-index: 2; font-size: calc(var(--u) * 1.7); color: #fff; text-shadow: 0 1px 2px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%; }
+.fn-head i { position: absolute; right: 0; top: 0; bottom: 0; width: 45%; background: var(--art); -webkit-mask-image: linear-gradient(90deg, transparent, #000 50%); mask-image: linear-gradient(90deg, transparent, #000 50%); }
+.fn-head .fn-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+.fn-text { padding: calc(var(--u) * 0.8) calc(var(--u) * 1); font-size: calc(var(--u) * 1.5); line-height: 1.45; color: #e8ecf4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+@keyframes fn-in { from { opacity: 0; transform: translateX(calc(var(--u) * -4)); } }
+@media (max-height: 500px) { .fx-notices { width: calc(var(--u) * 46); } .fn-head span { font-size: max(11px, calc(var(--u) * 2.3)); } .fn-text { font-size: max(11px, calc(var(--u) * 2.1)); } .fn-head { height: calc(var(--u) * 5); } }
+
+/* 進化／超進化が使えるようになった時 */
+.unlock-splash { position: absolute; inset: 0; z-index: 91; display: grid; place-items: center; pointer-events: none; animation: ul-bg 1.4s ease-out forwards; }
+.unlock-splash.sup { background: radial-gradient(ellipse at center, rgba(140, 60, 255, 0.55), rgba(40, 10, 90, 0.35) 45%, transparent 75%); }
+.unlock-splash.evo { background: radial-gradient(ellipse at center, rgba(255, 200, 80, 0.45), rgba(90, 60, 10, 0.3) 45%, transparent 75%); }
+.unlock-splash b { font-family: "Shippori Mincho", serif; font-size: calc(var(--u) * 9); letter-spacing: 0.25em; color: #fff; animation: ul-text 1.4s ease-out forwards; }
+.unlock-splash.sup b { text-shadow: 0 0 calc(var(--u) * 2) #b37bff, 0 0 calc(var(--u) * 6) #7a2dff; }
+.unlock-splash.evo b { text-shadow: 0 0 calc(var(--u) * 2) #ffd76b, 0 0 calc(var(--u) * 6) #ff9d2d; }
+@keyframes ul-bg { 0% { opacity: 0; } 15%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ul-text { 0% { transform: scale(1.6); opacity: 0; filter: blur(8px); } 20% { transform: scale(1); opacity: 1; filter: blur(0); } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(1.05); } }
+
+/* 決着：大きな WIN / LOSE */
+.win-splash { position: absolute; inset: 0; z-index: 120; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(60, 40, 10, 0.55), rgba(0, 0, 0, 0.7) 70%); animation: ws-in 0.5s ease-out; transition: opacity 0.35s; }
+.win-splash.lose { background: radial-gradient(ellipse at center, rgba(20, 25, 50, 0.6), rgba(0, 0, 0, 0.8) 70%); }
+.win-splash.out { opacity: 0; }
+.win-splash p { margin: 0 0 calc(var(--u) * 2); font-size: max(13px, calc(var(--u) * 2.2)); color: #e9e2cf; letter-spacing: 0.1em; }
+.win-splash b { font-family: "Cinzel", serif; font-weight: 700; font-size: calc(var(--u) * 22); line-height: 1; letter-spacing: 0.04em;
+    background: linear-gradient(180deg, #fff6d0 10%, #f3c45a 45%, #a86a12 80%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 calc(var(--u) * 2) rgba(255, 190, 60, 0.8)); animation: ws-text 0.7s cubic-bezier(.2, 1.4, .4, 1); }
+.win-splash.lose b { background: linear-gradient(180deg, #e6ecff 10%, #8ea2d8 50%, #3c4a78 85%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 calc(var(--u) * 2) rgba(120, 150, 255, 0.6)); }
+@keyframes ws-in { from { opacity: 0; } }
+@keyframes ws-text { from { transform: scale(1.8); opacity: 0; } }

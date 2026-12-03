@@ -1205,10 +1205,8 @@ function evolveCountdownText(player) {
     const evoTurn = player.isFirst ? EVOLVE_TURN.first : EVOLVE_TURN.second;
     const supTurn = player.isFirst ? SUPER_EVOLVE_TURN.first : SUPER_EVOLVE_TURN.second;
     const t = Math.max(1, player.turnCount);
-    if (t < evoTurn) return `進化可能まで残り<b>${evoTurn - t}</b>ターン`;
-    if (t === evoTurn && player.evolvePoints > 0) return `<b class="ok">進化可能</b>`;
-    if (t < supTurn) return `超進化可能まで残り<b>${supTurn - t}</b>ターン`;
-    if (t === supTurn && player.superEvolvePoints > 0) return `<b class="ok sup">超進化可能</b>`;
+    if (t <= evoTurn) return `進化可能まで残り<b>${evoTurn - t}</b>ターン`;
+    if (t <= supTurn) return `超進化可能まで残り<b>${supTurn - t}</b>ターン`;
     return "";
 }
 
@@ -1222,7 +1220,25 @@ function banner(text, enemy = false) {
     b.style.animation = "none";
     void b.offsetWidth;
     b.style.animation = "";
-    return sleep(1300).then(() => b.classList.add("hidden"));
+    return sleep(1300).then(() => {
+        b.classList.add("hidden");
+        // 進化／超進化が今ターンから使えるようになった時は、大きく知らせる
+        if (!turnBanner) return;
+        const pl = enemy ? UI.opp : UI.me;
+        const evoTurn = pl.isFirst ? EVOLVE_TURN.first : EVOLVE_TURN.second;
+        const supTurn = pl.isFirst ? SUPER_EVOLVE_TURN.first : SUPER_EVOLVE_TURN.second;
+        const t = pl.turnCount;
+        if (t === supTurn && pl.superEvolvePoints > 0) return unlockSplash("超進化可能", "sup");
+        if (t === evoTurn && pl.evolvePoints > 0) return unlockSplash("進化可能", "evo");
+    });
+}
+
+function unlockSplash(text, kind) {
+    const el = document.createElement("div");
+    el.className = `unlock-splash ${kind}`;
+    el.innerHTML = `<b>${text}</b>`;
+    ($("board") || document.body).appendChild(el);
+    return sleep(1400).then(() => el.remove());
 }
 
 // バトルログ（シャドバのように「ターンごと・誰が何をしたか」で残す）
@@ -1243,6 +1259,11 @@ function addLog(msg, meta) {
         target: meta && meta.target ? (meta.target.isLeader ? { leader: true, mine: meta.target === UI.me?.leader } : logCardSnap(meta.target)) : null,
     };
     UI.allLogs.push(entry);
+    if (meta && meta.card && (entry.kind === "play" || entry.kind === "evolve" || entry.kind === "super")) {
+        const c = meta.card;
+        const txt = entry.kind === "play" ? c.desc : (c.evolveDesc || "");
+        try { effectNotice(c, txt, who); } catch (e) { /* 表示だけなので失敗しても続ける */ }
+    }
     if (UI.allLogs.length > 300) UI.allLogs.shift();
     if (!$("log-panel").classList.contains("hidden")) renderLogPanel();
     // 画面左の小さな速報（直近だけ）
@@ -1527,11 +1548,40 @@ function showResultModal(isWin, data) {
     $("res-bp").textContent = (data.bpText || "").replace("バトルパス ", "");
     $("res-rank-row").classList.toggle("hidden", !data.isRankUp);
     $("res-rank").textContent = data.newRankName;
-    r.classList.remove("hidden");
-    // ランクアップ → グループ昇格の順に演出を出す
+    // シャドバWBのように、まず大きな「WIN / LOSE」を出してからリザルトを開く
     const promo = () => { if (isWin && data.promotedGroup) showGroupPromotion(data.promotedGroup); };
-    if (isWin && data.isRankUp && data.newRankName) showRankUp(data.newRankName, promo);
-    else promo();
+    const note = isWin && UI.opp.leader.hp > 0 ? "対戦相手がリタイアしました。" : (!isWin && UI.me.leader.hp > 0 && UI.me.deck.length > 0 ? "リタイアしました。" : "");
+    winSplash(isWin, note).then(() => {
+        r.classList.remove("hidden");
+        if (isWin && data.isRankUp && data.newRankName) showRankUp(data.newRankName, promo);
+        else promo();
+    });
+}
+
+function winSplash(isWin, note) {
+    const el = document.createElement("div");
+    el.className = `win-splash ${isWin ? "win" : "lose"}`;
+    el.innerHTML = `${note ? `<p>${esc(note)}</p>` : ""}<b>${isWin ? "WIN" : "LOSE"}</b>`;
+    ($("board") || document.body).appendChild(el);
+    return sleep(2200).then(() => { el.classList.add("out"); return sleep(350); }).then(() => el.remove());
+}
+
+// カードの能力が働いた時、画面左に「カード名＋効果」を出す（シャドバWB）
+function effectNotice(card, text, who) {
+    if (!card || !text || /^(特になし|なし|（能力なし）)$/.test(text.trim())) return;
+    let box = $("fx-notices");
+    if (!box) {
+        box = document.createElement("div");
+        box.id = "fx-notices";
+        box.className = "fx-notices";
+        ($("board") || document.body).appendChild(box);
+    }
+    const n = document.createElement("div");
+    n.className = `fx-notice ${who === "opp" ? "opp" : "me"}`;
+    n.innerHTML = `<div class="fn-head"><span>${esc(card.name)}</span><i style="--art:${artOf(card)}">${typeof cardArtImg === "function" ? cardArtImg(card, "fn-img", false) : ""}</i></div><div class="fn-text">${esc(text)}</div>`;
+    box.appendChild(n);
+    while (box.children.length > 2) box.firstElementChild.remove();
+    setTimeout(() => { n.classList.add("out"); setTimeout(() => n.remove(), 400); }, 3200);
 }
 
 // ランクアップの演出（img/bg/rankup.webp の金の枠の真ん中に新しいランクの紋章が降りてくる。タップで閉じる）
