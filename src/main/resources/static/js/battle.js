@@ -2088,9 +2088,9 @@ function openMulligan(onDone) {
             <div class="mg-row keep"><div class="mg-slots" id="mg-keep">${slots()}</div><div class="mg-label">KEEP</div></div>
         </div>
         <div class="mg-side">
-            <div class="mg-box" id="mg-opp"><span class="mg-ic">⌛</span>対戦相手が<br>選択しています。</div>
-            <button type="button" id="mulligan-ok" class="mg-ok">決定</button>
-            <div class="mg-box mg-turn"><span class="mg-ic">⚔</span>あなたの手番<b>${UI.me.isFirst ? "先攻" : "後攻"}</b></div>
+            <div class="mg-box mg-img" id="mg-opp"><img src="img/ui/mg_wait.webp" alt="対戦相手が選択しています。" draggable="false"></div>
+            <button type="button" id="mulligan-ok" class="mg-ok mg-img"><img src="img/ui/mg_ok.webp" alt="決定" draggable="false"></button>
+            <div class="mg-box mg-turn mg-img"><img src="img/ui/mg_${UI.me.isFirst ? "first" : "second"}.webp" alt="あなたの手番は${UI.me.isFirst ? "先攻" : "後攻"}" draggable="false"></div>
         </div>`;
     const chosen = new Set();
     const els = hand.map((card, col) => {
