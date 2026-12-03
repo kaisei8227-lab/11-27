@@ -38,6 +38,15 @@ const COSMETICS = [
     { id: "sleeve_moon", kind: "sleeve", name: "蒼い月", bg: "linear-gradient(135deg,#123a6b,#050d1c)", mark: "☾", price: 400 },
     { id: "sleeve_forest", kind: "sleeve", name: "禁書の森", bg: "linear-gradient(135deg,#1f4a2b,#051208)", mark: "✶", price: 400 },
     { id: "sleeve_gold", kind: "sleeve", name: "黄金の十字", bg: "linear-gradient(135deg,#6b4a10,#1a1003)", mark: "✠", price: 800 },
+    // 画像スリーブ（img/sleeves/{id}.webp。画像が届くまではグラデーションで表示）
+    { id: "sleeve_noble", kind: "sleeve", name: "血薔薇の紋章", img: true, bg: "linear-gradient(135deg,#4a0010,#12020a)", mark: "❦", price: 500 },
+    { id: "sleeve_monster", kind: "sleeve", name: "獣牙の封印", img: true, bg: "linear-gradient(135deg,#3a1a08,#0d0603)", mark: "✶", price: 500 },
+    { id: "sleeve_ghost", kind: "sleeve", name: "冥灯の霊廟", img: true, bg: "linear-gradient(135deg,#1c3a3a,#050f12)", mark: "✝", price: 500 },
+    { id: "sleeve_witch", kind: "sleeve", name: "星詠みの魔法陣", img: true, bg: "linear-gradient(135deg,#2e1257,#0a0418)", mark: "✧", price: 500 },
+    { id: "sleeve_puppet", kind: "sleeve", name: "糸繰りの歯車", img: true, bg: "linear-gradient(135deg,#3b2a1a,#0e0905)", mark: "⚙", price: 500 },
+    { id: "sleeve_hunter", kind: "sleeve", name: "銀弾と月狼", img: true, bg: "linear-gradient(135deg,#2a3344,#080b12)", mark: "☾", price: 500 },
+    { id: "sleeve_pirate", kind: "sleeve", name: "深海の羅針盤", img: true, bg: "linear-gradient(135deg,#0f3a4a,#03101a)", mark: "⚓", price: 500 },
+    { id: "sleeve_royal", kind: "sleeve", name: "夜天の王冠", img: true, bg: "linear-gradient(135deg,#1a1440,#ffd76b33)", mark: "♛", price: 1200 },
     { id: "sleeve_bp_master", kind: "sleeve", name: "覇者の証", bg: "conic-gradient(from 45deg,#2b0050,#ffd76b,#2b0050,#ffd76b,#2b0050)", mark: "♛", price: null, pass: true },
     // --- 称号 ---
     { id: "title_none", kind: "title", name: "称号なし", price: 0 },
@@ -234,6 +243,8 @@ const Cosmetics = {
     // カードの裏面（スリーブ）の CSS
     sleeveStyle(id) {
         const s = Cosmetics.get(id) || Cosmetics.get("sleeve_default");
+        // 画像があればそれを上に重ね、無ければ下のグラデーションと記号が見える
+        if (s.img) return { background: `url("img/sleeves/${s.id}.webp") center / cover no-repeat, ${s.bg}`, mark: "", fallbackMark: s.mark };
         return { background: s.bg, mark: s.mark };
     },
 };

@@ -84,7 +84,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
         function swatch(it) {
             if (it.kind === "hairColor") return `<div class="swatch" style="background:${it.color}"></div>`;
             if (it.kind === "outfit") return `<div class="swatch" style="background:${it.color};border-color:${it.trim}"></div>`;
-            if (it.kind === "sleeve") return `<div class="swatch" style="background:${it.bg};border-radius:8px;height:70px;width:50px">${it.mark}</div>`;
+            if (it.kind === "sleeve") { const sl = Cosmetics.sleeveStyle(it.id); return `<div class="swatch" style="background:${sl.background};border-radius:8px;height:70px;width:50px">${sl.mark}</div>`; }
             if (it.kind === "accessory") return `<div class="swatch">${it.icon || "–"}</div>`;
             if (it.kind === "leader") return `<div class="swatch" style="width:66px;height:88px;border-radius:8px;overflow:hidden;padding:0">${leaderImgHtml(it.id, "leader-thumb") || "♛"}</div>`;
             if (it.kind === "hair") return `<div class="swatch">${Cosmetics.avatarSvg({ ...Cosmetics.equipped(), hair: it.id, accessory: "acc_none" }, 46)}</div>`;
