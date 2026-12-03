@@ -2216,3 +2216,6 @@ body.big-leaders .hand, body.big-leaders .hand {
     box-shadow: none !important; border: none !important; filter: none !important;
 }
 .end-turn.enemy-turn .end-turn-label, .end-turn.enemy-turn .end-turn-ring { visibility: hidden; }
+
+/* カードの裏面：スリーブが無い時はノーマルスリーブの絵 */
+.card-back { background: url("../img/sleeves/sleeve_default.webp") center / cover no-repeat, #15121f; }

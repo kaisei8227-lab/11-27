@@ -33,7 +33,7 @@ const COSMETICS = [
     { id: "acc_hat", kind: "accessory", name: "魔女帽子", icon: "▲", price: 500 },
     { id: "acc_bp_wings", kind: "accessory", name: "蝙蝠の翼", icon: "⋀", price: null, pass: true },
     // --- カードスリーブ（カードの裏面） ---
-    { id: "sleeve_default", kind: "sleeve", name: "夜の紋章", bg: "linear-gradient(135deg,#1d1730,#0b0814)", mark: "✦", price: 0 },
+    { id: "sleeve_default", kind: "sleeve", name: "夜の紋章", img: true, bg: "linear-gradient(135deg,#1d1730,#0b0814)", mark: "✦", price: 0 },
     { id: "sleeve_blood", kind: "sleeve", name: "血の薔薇", bg: "linear-gradient(135deg,#5a0012,#16020a)", mark: "❦", price: 400 },
     { id: "sleeve_moon", kind: "sleeve", name: "蒼い月", bg: "linear-gradient(135deg,#123a6b,#050d1c)", mark: "☾", price: 400 },
     { id: "sleeve_forest", kind: "sleeve", name: "禁書の森", bg: "linear-gradient(135deg,#1f4a2b,#051208)", mark: "✶", price: 400 },
