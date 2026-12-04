@@ -577,15 +577,16 @@ const Rules = {
         return Rules.startMatch({ seed, players, reveal, log, mulligan, isCPU: meFirst ? [false, true] : [true, false] });
     },
 
-    // マリガン（最初の手札の入れ替え）: 選んだカードを山札に戻して混ぜ、同じ枚数を引き直す
+    // マリガン（最初の手札の入れ替え）: 先に同じ枚数を引いてから、選んだカードを山札に戻して混ぜる
+    // （シャドバと同じく、戻したカードをすぐ引き直すことはない）
     // 両者が終わったら先攻の1ターン目を始める
     mulligan(game, player, cards = []) {
         if (game.phase !== "mulligan" || player.mulliganDone) return false;
         const uids = new Set(cards.map((c) => (typeof c === "number" ? c : c.uid)));
         const back = player.hand.filter((c) => uids.has(c.uid));
         player.hand = player.hand.filter((c) => !uids.has(c.uid));
-        player.deck = Fx.pickRandom([...player.deck, ...back], player.deck.length + back.length);
         Fx.draw(player, back.length);
+        player.deck = Fx.pickRandom([...player.deck, ...back], player.deck.length + back.length);
         player.mulliganDone = true;
         if (game.log) game.log(back.length ? `${back.length}枚引き直した` : "引き直さなかった", { kind: "mulligan", player });
         if (game.players.every((p) => p.mulliganDone)) {
