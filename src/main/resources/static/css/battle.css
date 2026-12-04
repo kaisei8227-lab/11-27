@@ -2255,3 +2255,20 @@ body.big-leaders .hand, body.big-leaders .hand {
 }
 .mg-side .mg-box.mg-turn.mg-img { width: calc(var(--u) * 34); }
 @media (max-height: 500px) { .mg-side .mg-box.mg-turn.mg-img { width: calc(var(--u) * 38); } }
+
+/* ===== 行動できるカードの光（枠画像のカードでは box-shadow が消えるので drop-shadow で） ===== */
+.hand .card.playable { filter: drop-shadow(0 0 calc(var(--u) * 0.5) #5fd0ff) drop-shadow(0 0 calc(var(--u) * 1.4) rgba(60, 170, 255, 0.85)); }
+.hand .card.playable .gem.cost { filter: drop-shadow(0 0 calc(var(--u) * 0.8) #8fe3ff); }
+.field .card.can-attack { filter: drop-shadow(0 0 calc(var(--u) * 0.5) #7dff6a) drop-shadow(0 0 calc(var(--u) * 1.6) rgba(90, 255, 90, 0.8)); animation: ready-glow 1.6s ease-in-out infinite; }
+.field .card.can-attack.ready-storm { filter: drop-shadow(0 0 calc(var(--u) * 0.5) #ffe36a) drop-shadow(0 0 calc(var(--u) * 1.6) rgba(255, 210, 70, 0.85)); }
+@keyframes ready-glow { 50% { filter: drop-shadow(0 0 calc(var(--u) * 0.8) #b5ff9e) drop-shadow(0 0 calc(var(--u) * 2.4) rgba(110, 255, 110, 0.95)); } }
+.field .card.can-attack.ready-storm { animation: none; }
+.card.targetable { filter: drop-shadow(0 0 calc(var(--u) * 0.6) #ff5d73) drop-shadow(0 0 calc(var(--u) * 1.8) rgba(255, 60, 90, 0.9)); }
+.field .card.selected { filter: drop-shadow(0 0 calc(var(--u) * 0.7) #ffe9a0) drop-shadow(0 0 calc(var(--u) * 2) rgba(255, 210, 90, 0.95)); animation: none; }
+
+/* 場のカードを大きく（シャドバWBくらい） */
+body.big-leaders { --fw: calc(var(--u) * 15.5); }
+body.big-leaders .field { gap: calc(var(--u) * 5); width: calc(var(--fw) * 5 + var(--u) * 26); }
+body.big-leaders .field.opp { top: 19.5%; }
+body.big-leaders .field.mine { top: 49%; }
+.hand .card { --fw: var(--hw); }
