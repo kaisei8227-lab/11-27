@@ -2289,3 +2289,23 @@ body.big-leaders .field.mine { top: 49%; }
 .float-num { -webkit-text-stroke: 0; text-shadow:
     2px 0 0 #fff, -2px 0 0 #fff, 0 2px 0 #fff, 0 -2px 0 #fff, 2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff,
     0 0 calc(var(--u) * 2) rgba(0, 0, 0, 0.95); }
+
+/* ===== マリガンの盤面（画像の枠に合わせてカードを置く） ===== */
+.mulligan { --mgw: min(calc(var(--u) * 104), 62vw); }
+.mg-wrap { position: relative; display: block; width: var(--mgw); height: calc(var(--mgw) * 0.75); background: url("../img/ui/mulligan_board.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 0 calc(var(--u) * 3) rgba(0, 0, 0, 0.8)); }
+.mg-row, .mg-row.change, .mg-row.keep { position: absolute; inset: 0; padding: 0; border: none; background: none; box-shadow: none; }
+.mg-label { display: none; }
+.mg-slots { position: absolute; inset: 0; display: block; gap: 0; }
+.mg-slot { position: absolute; width: 15.54%; height: 32.69%; aspect-ratio: auto; display: grid; place-items: center; border-radius: 0; }
+.mg-row.change .mg-slot { top: 9.48%; }
+.mg-row.keep .mg-slot { top: 58.2%; }
+.mg-slot:nth-child(1) { left: 4.83%; }
+.mg-slot:nth-child(2) { left: 23.62%; }
+.mg-slot:nth-child(3) { left: 42.33%; }
+.mg-slot:nth-child(4) { left: 61.12%; }
+.mg-slot:nth-child(5) { left: 79.9%; }
+.mg-slot.empty { background: none; border: none; box-shadow: none; }
+.mg-empty-ic { display: none; }
+.mg-card { --fw: calc(var(--mgw) * 0.128); }
+.mulligan-sub { position: absolute; left: 18%; right: 18%; top: 46.3%; height: 7.5%; display: flex; align-items: center; justify-content: center; margin: 0; opacity: 0; font-size: max(12px, calc(var(--mgw) * 0.026)); color: #eef3ff; background: #0b1630; transition: opacity 0.2s; }
+.mulligan-sub.show { opacity: 1; }

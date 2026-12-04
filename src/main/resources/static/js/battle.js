@@ -230,7 +230,7 @@ function render() {
         } else if (game.phase === "play" && UI.mulliganOpen) {
             closeMulligan();
         } else if (game.phase === "mulligan" && me.mulliganDone) {
-            $("mulligan-sub").textContent = "相手の入れ替えを待っています…";
+            $("mulligan-sub").textContent = "相手の入れ替えを待っています…"; $("mulligan-sub").classList.add("show");
         }
     }
     updateTimer();
@@ -2114,6 +2114,7 @@ function openMulligan(onDone) {
         back.className = "mg-back";
         back.style.background = sleeveBg(UI.me);
         back.style.animationDelay = `${0.25 + col * 0.15}s`;
+        back.addEventListener("animationend", () => back.remove()); // 枠を移動した時にもう一度めくれないように
         el.appendChild(back);
         let downY = null;
         el.addEventListener("pointerdown", (e) => { downY = e.clientY; });
@@ -2149,7 +2150,7 @@ function openMulligan(onDone) {
     ok.disabled = false;
     ok.onclick = () => {
         ok.disabled = true;
-        $("mulligan-sub").textContent = "相手の入れ替えを待っています…";
+        $("mulligan-sub").textContent = "相手の入れ替えを待っています…"; $("mulligan-sub").classList.add("show");
         $("mg-opp").classList.add("waiting");
         hideDetail();
         onDone([...chosen]);
