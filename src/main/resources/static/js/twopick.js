@@ -32,9 +32,16 @@ const TwoPick = {
     },
     rand(list) { return list[Math.floor(Math.random() * list.length)]; },
 
+    // 無所属のカードが出る割合（クラスのカードと同じ確率だと半分近くが無所属になってしまうので抑える）
+    NEUTRAL_RATE: 0.15,
+
     // レアリティを指定して1枚（そのレアリティが無ければ全体から）
-    drawOne(cls, rarity, exclude) {
-        const all = TwoPick.pool(cls).filter((c) => !exclude.has(c.id));
+    // neutralOk=false ならクラスのカードだけ。true でも NEUTRAL_RATE の確率でしか無所属は出さない
+    drawOne(cls, rarity, exclude, neutralOk = true) {
+        const useNeutral = neutralOk && Math.random() < TwoPick.NEUTRAL_RATE;
+        const base = TwoPick.pool(cls).filter((c) => !exclude.has(c.id));
+        const side = base.filter((c) => (c.class === CLASS.NEUTRAL) === useNeutral);
+        const all = side.length ? side : base;
         const list = rarity ? all.filter((c) => c.rarity === rarity) : all;
         return TwoPick.rand(list.length ? list : all);
     },
@@ -63,7 +70,7 @@ const TwoPick = {
                 const legends = CARD_DATABASE.filter((c) => c.class === cls && c.rarity === "レジェンド" && !c.isToken);
                 const legend = TwoPick.rand(legends);
                 // もう1枚は「レジェンド」か「ゴールド」（半々）
-                const other = TwoPick.drawOne(cls, Math.random() < 0.5 ? "レジェンド" : "ゴールド", new Set([legend.id]));
+                const other = TwoPick.drawOne(cls, Math.random() < 0.5 ? "レジェンド" : "ゴールド", new Set([legend.id]), false);
                 return { cls, cards: [legend.id, other.id] };
             }),
             cls: null, deck: [], round: 0, offer: null, rerolls: TwoPick.REROLLS, rerolled: false,
