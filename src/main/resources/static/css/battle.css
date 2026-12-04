@@ -2272,3 +2272,20 @@ body.big-leaders .field { gap: calc(var(--u) * 5); width: calc(var(--fw) * 5 + v
 body.big-leaders .field.opp { top: 19.5%; }
 body.big-leaders .field.mine { top: 49%; }
 .hand .card { --fw: var(--hw); }
+
+/* ダメージ・回復の数字を大きく、白縁で読みやすく */
+.float-num { font-family: "Cinzel", var(--title); font-size: calc(var(--u) * 7.5); z-index: 80; pointer-events: none;
+    -webkit-text-stroke: calc(var(--u) * 0.35) #fff; paint-order: stroke fill;
+    text-shadow: 0 0 calc(var(--u) * 1.2) rgba(0, 0, 0, 0.9), 0 calc(var(--u) * 0.4) 0 #000;
+    animation: float-up 1.2s cubic-bezier(.2, 1.3, .4, 1) forwards; }
+.float-num.dmg { color: #e01e3c; }
+.float-num.heal { color: #1fbf5a; }
+@keyframes float-up {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(2.2); }
+    18% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    70% { opacity: 1; transform: translate(-50%, -75%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -110%) scale(0.95); }
+}
+.float-num { -webkit-text-stroke: 0; text-shadow:
+    2px 0 0 #fff, -2px 0 0 #fff, 0 2px 0 #fff, 0 -2px 0 #fff, 2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff,
+    0 0 calc(var(--u) * 2) rgba(0, 0, 0, 0.95); }

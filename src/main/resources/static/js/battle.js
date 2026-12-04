@@ -382,6 +382,9 @@ function hasAttackTarget(card) {
 }
 
 function renderField(player, box, mine, prevUids) {
+    // 並びが変わった時（破壊・新しく出た時）に、残ったカードが今の位置からすべるように動かす
+    const oldPos = new Map();
+    box.querySelectorAll(":scope > .card").forEach((c) => oldPos.set(c.dataset.uid, c.getBoundingClientRect().left));
     box.innerHTML = "";
     const myTurn = UI.ctrl && UI.ctrl.canAct();
     for (const card of player.field) {
@@ -404,6 +407,15 @@ function renderField(player, box, mine, prevUids) {
             // 進化・超進化・起動のボタンは、シャドバと同じく画面左の詳細パネルに出す（showDetail）
         }
         box.appendChild(el);
+    }
+    if (oldPos.size) {
+        box.querySelectorAll(":scope > .card").forEach((c) => {
+            const was = oldPos.get(c.dataset.uid);
+            if (was == null) return;
+            const dx = was - c.getBoundingClientRect().left;
+            if (Math.abs(dx) < 2) return;
+            c.animate([{ translate: `${dx}px 0` }, { translate: "0 0" }], { duration: 320, easing: "cubic-bezier(.25,.8,.3,1)" });
+        });
     }
 }
 
@@ -1571,7 +1583,7 @@ function winSplash(isWin, note) {
 
 // カードの能力が働いた時、画面左に「カード名＋効果」を出す（シャドバWB）
 function effectNotice(card, text, who) {
-    if (!card || !text || /^(特になし|なし|（能力なし）)$/.test(text.trim())) return;
+    if (!card || !text || /^(特になし|なし|（能力なし）)/.test(text.trim())) return;
     let box = $("fx-notices");
     if (!box) {
         box = document.createElement("div");
