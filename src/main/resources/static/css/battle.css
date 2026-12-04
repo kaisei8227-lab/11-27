@@ -2253,3 +2253,5 @@ body.big-leaders .hand, body.big-leaders .hand {
     .mg-side .mg-box.mg-img { width: calc(var(--u) * 30); }
     .mg-side .mg-ok.mg-img { width: calc(var(--u) * 23); height: calc(var(--u) * 23); }
 }
+.mg-side .mg-box.mg-turn.mg-img { width: calc(var(--u) * 34); }
+@media (max-height: 500px) { .mg-side .mg-box.mg-turn.mg-img { width: calc(var(--u) * 38); } }
