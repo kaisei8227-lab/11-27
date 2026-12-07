@@ -25,7 +25,7 @@ import com.example.cardgame.service.MatchService;
  * GameController（/join, /action）とは宛先が重ならないので共存できる。
  *
  * クライアント → サーバー（先頭の /app は WebSocketConfig の setApplicationDestinationPrefixes）
- *   /app/match/join            マッチング待ちに入る  { userId, deck: [カードID...], mode: "rank" | "2pick", sleeve, title, leader }
+ *   /app/match/join            マッチング待ちに入る  { userId, deck: [カードID...], mode: "rank" | "2pick", sleeve, title, leader, group }
  *   /app/match/cancel          待ちをやめる          { userId }
  *   /app/room/{roomId}/action  対戦中の操作          { by, type, ... }
  *   /app/room/{roomId}/result  勝敗の報告            { by, winnerId }
@@ -53,7 +53,7 @@ public class MatchController {
         this.matchResultRepository = matchResultRepository;
     }
 
-    public record JoinRequest(long userId, List<Integer> deck, String mode, String sleeve, String title, String leader) {}
+    public record JoinRequest(long userId, List<Integer> deck, String mode, String sleeve, String title, String leader, String group) {}
     public record CancelRequest(long userId) {}
     public record ResultReport(long by, long winnerId) {}
 
@@ -67,7 +67,8 @@ public class MatchController {
         if (size == null || req.deck() == null || req.deck().size() != size) return;
 
         MatchRoom.Entry entry = new MatchRoom.Entry(req.userId(), user.get().getUsername(), req.deck(),
-                limit(req.sleeve(), 40), limit(req.title(), 30), limit(req.leader(), 40));
+                limit(req.sleeve(), 40), limit(req.title(), 30), limit(req.leader(), 40),
+                user.get().getMp(), limit(req.group(), 20));
         MatchRoom room = matchService.join(mode, entry);
         if (room == null) return; // 相手待ち
 

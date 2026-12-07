@@ -2099,14 +2099,20 @@ function playMatchIntro() {
     const meFirst = UI.game.players[0] === me;
     let user = {};
     try { user = JSON.parse(localStorage.getItem("user") || "{}"); } catch (e) { /* なし */ }
-    const myRank = typeof getRankInfo === "function" && user.mp != null ? getRankInfo(user.mp).name : "";
+    // ランクとグループの紋章（自分は手元の値、対人戦の相手はサーバーから届いた値。CPU は出さない）
+    const badges = (mp, group) => {
+        if (mp == null || typeof getRankInfo !== "function") return "";
+        const rank = getRankInfo(mp).name;
+        const rk = typeof rankIconHtml === "function" ? `<span class="mi-rank-logo">${rankIconHtml(rank, 64, "")}</span>` : "";
+        const gp = group && typeof groupIconHtml === "function" ? `<span class="mi-rank-logo">${groupIconHtml(getGroupInfo(group), 64)}</span>` : "";
+        return rk + gp;
+    };
     const side = (p, mine) => {
         const skin = p.leaderSkin || "";
         const turn = (p === me) === meFirst ? "先攻" : "後攻";
         const emblem = mine && typeof Cosmetics !== "undefined" && Cosmetics.emblemHtml ? Cosmetics.emblemHtml(undefined, 44) : `<span class="mi-emb-def">${typeof classLogoHtml === "function" ? classLogoHtml(p.deckClass, "✦") : "✦"}</span>`;
-        // ランクは紋章のロゴだけ（文字は出さない）
-        const rankLogo = myRank && typeof rankIconHtml === "function" ? `<span class="mi-rank-logo">${rankIconHtml(myRank, 64, "")}</span>` : "";
-        const sub = mine ? rankLogo : "";
+        const sub = mine ? badges(user.mp, user.group || (typeof GROUP_TABLE !== "undefined" ? GROUP_TABLE[0].name : ""))
+            : (!p.isCPU ? badges(p.mp, p.group) : "");
         return `<div class="mi-side ${mine ? "left" : "right"}">
             <div class="mi-art">${skin ? `<img src="img/leaders/${skin}.webp" alt="" draggable="false" onerror="this.remove()">` : ""}</div>
             <div class="mi-cls">${typeof classLogoHtml === "function" ? classLogoHtml(p.deckClass, "") : ""}<span>${esc(p.deckClass || "")}</span><b class="mi-turn ${turn === "先攻" ? "first" : "second"}">${turn}</b></div>
@@ -2408,6 +2414,8 @@ function applyPlayerInfo(client, startMsg) {
         p.sleeve = info.sleeve || "sleeve_default";
         p.title = info.title || "";
         p.leaderSkin = info.leader || "";
+        p.mp = info.mp != null ? Number(info.mp) : null;
+        p.group = info.group || "";
     });
 }
 
@@ -2469,6 +2477,7 @@ function startRank(opts = {}) {
         sleeve: eq.sleeve,
         title: typeof Cosmetics !== "undefined" ? Cosmetics.titleName() : "",
         leader: typeof Cosmetics !== "undefined" ? Cosmetics.leaderFor(myDeck.cls) : "",
+        group: (() => { try { return JSON.parse(localStorage.getItem("user") || "{}").group || ""; } catch (e) { return ""; } })(),
         onStart: (client, startMsg) => {
             $("modal").classList.add("hidden");
             client.me.deckClass = myDeck.cls;
