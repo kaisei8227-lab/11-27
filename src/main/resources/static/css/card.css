@@ -294,3 +294,7 @@
 /* コストの丸：画像（img/ui/cost_gem.webp）。宝石の飾りぶん一回り大きく */
 .cv-card .cv-cost { background: url("../img/ui/cost_gem.webp") center / contain no-repeat !important; border: 0 !important; border-radius: 0; box-shadow: none !important;
     width: calc(var(--cw) * 0.38); height: calc(var(--cw) * 0.38); filter: drop-shadow(0 2px 3px rgba(0,0,0,.8)); }
+
+/* 新しいクラスロゴは枠付きの紋章なので、外側の丸枠は出さずにロゴを大きく */
+.cv-emblem:has(.cls-logo) { border: none; background: none; box-shadow: none; }
+.cv-emblem .cls-logo { width: 118%; height: 118%; max-width: none; object-fit: contain; filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.8)); }

@@ -13,8 +13,8 @@ const CLASS_ART_DIR = "img/classes/";
 const CARD_ART_EXTS = [".webp", ".png", ".jpg"];
 
 // クラス名 → 代用画像のファイル名
-// クラスのロゴ img/class_icons/{key}.png（無所属は ✦ の文字）
-const CLASS_LOGO_KEYS = ["noble", "monster", "ghost", "witch", "puppet", "hunter", "pirate"];
+// クラスのロゴ img/class_icons/{key}.png（無所属も neutral.png）
+const CLASS_LOGO_KEYS = ["noble", "monster", "ghost", "witch", "puppet", "hunter", "pirate", "neutral"];
 function classLogoHtml(cls, fallback = "✦") {
     const key = CLASS_ART_FILES[cls];
     if (key && CLASS_LOGO_KEYS.includes(key)) return `<img class="cls-logo" src="img/class_icons/${key}.png" alt="${cls}" draggable="false">`;
