@@ -2396,3 +2396,6 @@ body.big-leaders .field.mine { top: 49%; }
 @keyframes mi-drift { from { transform: translateX(0) scale(1.06); } to { transform: translateX(0) scale(1); } }
 @keyframes mi-flash { 0% { opacity: 0.85; } 100% { opacity: 0; } }
 @keyframes mi-arrive { 0% { filter: brightness(3) drop-shadow(0 0 30px #8fd8ff); opacity: 0; } 40% { opacity: 1; } 100% { filter: none; } }
+/* VS画面：対戦相手のリーダーは左右反転して向かい合わせる */
+.mi-side.right .mi-art img { transform: scaleX(-1); animation-name: mi-drift-flip; }
+@keyframes mi-drift-flip { from { transform: scaleX(-1) scale(1.06); } to { transform: scaleX(-1) scale(1); } }
