@@ -2519,8 +2519,8 @@ function startRank(opts = {}) {
     const me = { id: user.id, name: user.username || "あなた" };
 
     // ランダムマッチ画面の「CPU と対戦する」から来た時
-    if (new URLSearchParams(location.search).get("cpu") === "1" && mode === "rank") {
-        startCpuBattle("rank-cpu", myDeck);
+    if (new URLSearchParams(location.search).get("cpu") === "1" && (mode === "rank" || mode === "2pick")) {
+        startCpuBattle(mode === "2pick" ? "2pick-cpu" : "rank-cpu", myDeck);
         return;
     }
     // ランダムマッチ画面でマッチ済みなら、待たずにその試合を始める

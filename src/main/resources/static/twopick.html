@@ -210,6 +210,28 @@
         .img-btn.dk { height: calc(var(--u) * 4.2); }
         .img-btn.arr { height: calc(var(--u) * 7); }
         .img-btn.go { align-self: end; justify-self: end; height: calc(var(--u) * 9); }
+        /* 対戦ボタン（丸）：マッチング中はキャンセルに変わり、上に「マッチング中」、周りに光の輪 */
+        .go-wrap { grid-column: 1 / 3; justify-self: end; align-self: end; position: relative; display: grid; place-items: center; margin: calc(var(--u) * 2) calc(var(--u) * 2) calc(var(--u) * 3) 0; }
+        .img-btn.go.round { height: calc(var(--u) * 24); width: calc(var(--u) * 24); justify-self: center; position: relative; overflow: visible; }
+        .img-btn.go.round img { width: 100%; height: 100%; object-fit: contain; }
+        .img-btn.go.round::before, .img-btn.go.round::after { content: ""; position: absolute; inset: 6%; border-radius: 50%; border: 2px solid rgba(255, 230, 160, 0.8); opacity: 0; pointer-events: none; }
+        body.matching .img-btn.go.round::before { animation: go-ring 2s ease-out infinite; }
+        body.matching .img-btn.go.round::after { animation: go-ring 2s 1s ease-out infinite; }
+        body.matching .img-btn.go.round:hover { transform: none; }
+        @keyframes go-ring { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(1.7); opacity: 0; } }
+        @media (max-height: 500px) { .img-btn.go.round { height: calc(var(--u) * 19); width: calc(var(--u) * 19); } .go-wrap { margin: 0 calc(var(--u) * 1) calc(var(--u) * 1) 0; } }
+        .go-state { position: absolute; z-index: 3; top: calc(var(--u) * -1.5); left: 50%; transform: translateX(-50%); display: none; white-space: nowrap; font-size: max(11px, calc(var(--u) * 1.8)); letter-spacing: 0.2em; padding: calc(var(--u) * 0.3) calc(var(--u) * 2); color: #e8f0ff; background: rgba(10, 20, 40, 0.85); border: 1px solid #9fb8e8; animation: go-blink 1.4s ease-in-out infinite; }
+        body.matching .go-state, body.offline .go-state { display: block; }
+        @keyframes go-blink { 50% { filter: brightness(1.5); } }
+        .go-cpu { display: none; position: absolute; right: calc(100% + var(--u) * 1); bottom: 8%; white-space: nowrap; margin: 0; font-family: inherit; font-size: max(11px, calc(var(--u) * 1.6)); padding: calc(var(--u) * 0.4) calc(var(--u) * 1.6); color: #f3ead2; background: rgba(10, 8, 4, 0.75); border: 1px solid rgba(201, 165, 76, 0.7); cursor: pointer; }
+        body.matching .go-cpu, body.offline .go-cpu { display: block; }
+        .matched-fx { position: fixed; inset: 0; z-index: 300; display: none; place-items: center; backdrop-filter: blur(7px) brightness(0.75); -webkit-backdrop-filter: blur(7px) brightness(0.75); }
+        body.matched .matched-fx { display: grid; animation: mf-in 0.3s ease-out; }
+        .matched-fx img { width: min(70vw, 760px); height: auto; animation: mf-banner 0.45s cubic-bezier(.2, 1.3, .4, 1); filter: drop-shadow(0 0 30px rgba(40, 140, 255, 0.6)); }
+        .matched-fx i { position: absolute; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle, rgba(120, 220, 255, 0.55), rgba(40, 130, 255, 0.2) 50%, transparent 70%); animation: mf-glow 1.3s ease-out forwards; }
+        @keyframes mf-in { from { opacity: 0; } }
+        @keyframes mf-banner { from { transform: scaleX(0.2); opacity: 0; } }
+        @keyframes mf-glow { 0% { transform: scale(0.3); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1.8); opacity: 0.4; } }
         .title-plate-img { display: block; height: calc(var(--u) * 7); margin: calc(var(--u) * 0.6) auto 0; filter: drop-shadow(0 0 12px rgba(255, 200, 80, 0.6)); }
         .car-arrow.img-btn { font-size: 0; text-shadow: none; }
         @media (max-height: 500px) { .img-btn.sel { height: calc(var(--u) * 5); } .img-btn.rr { height: calc(var(--u) * 4.4); } .img-btn.dk { height: calc(var(--u) * 3.6); } }
@@ -313,6 +335,47 @@
     <script src="js/cosmetics.js"></script>
     <script src="js/stages.js"></script>
     <script src="js/twopick.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7/bundles/stomp.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="js/rank-match.js"></script>
+    <script>
+        // ---------- 2Pick のマッチング（ランダムマッチ画面と同じく、画面を切り替えずに待つ） ----------
+        let matching = false;
+        function setMatching(on) {
+            matching = on;
+            document.body.classList.toggle("matching", on);
+            const img = document.getElementById("go-img");
+            if (img) { img.src = on ? "img/ui/btn_cancel_round.webp" : "img/ui/btn_battle_2pick.webp"; img.alt = on ? "キャンセル" : "対戦"; }
+        }
+        function startMatching(run) {
+            let u = {};
+            try { u = JSON.parse(localStorage.getItem("user") || "{}"); } catch (e) { u = {}; }
+            if (u.id == null) { location.href = "login.html"; return; }
+            const me = { id: u.id, name: u.username || "あなた" };
+            setMatching(true);
+            RankMatch.start(me, run.deck, {
+                mode: "2pick",
+                sleeve: Cosmetics.equipped().sleeve,
+                title: Cosmetics.titleName(),
+                leader: Cosmetics.leaderFor(run.cls),
+                emblem: Cosmetics.emblemId(),
+                group: u.group || "",
+                onMatched: (msg) => {
+                    sessionStorage.setItem("pendingMatch", JSON.stringify({ mode: "2pick", msg, at: Date.now() }));
+                    matching = false;
+                    document.body.classList.add("matched");
+                    setTimeout(() => { location.href = "twopick_battle.html"; }, 1300);
+                },
+                onError: (m) => { setMatching(false); document.body.classList.add("offline"); const st = document.querySelector(".go-state"); if (st) st.textContent = "接続できません"; },
+            });
+            window.__cancelMatch = () => RankMatch.cancel(me);
+        }
+        function cancelMatching() {
+            if (window.__cancelMatch) window.__cancelMatch();
+            setMatching(false);
+        }
+        window.addEventListener("pagehide", () => { if (matching) cancelMatching(); });
+    </script>
     <script>
         const $ = (id) => document.getElementById(id);
         const esc = CardView.esc;
@@ -533,7 +596,8 @@
                     </div>
                     <div class="rw-now"><small>${done ? "獲得報酬" : "現在の獲得報酬"}</small><b>🪙 ${r.coin}</b>${r.title ? `<img class="title-plate-img" src="img/ui/title_2pick.webp" alt="2Pick王者">` : ""}</div>
                     ${done && run.rewarded ? `<button class="big-btn gold" id="btn-big">もう一度</button>`
-                        : `<button class="img-btn go" id="btn-big"><img src="img/ui/${done ? "btn_reward" : "btn_battle"}.webp" alt="${done ? "報酬回収" : "対戦"}" draggable="false"></button>`}
+                        : done ? `<button class="img-btn go" id="btn-big"><img src="img/ui/btn_reward.webp" alt="報酬回収" draggable="false"></button>`
+                        : `<div class="go-wrap"><span class="go-state">マッチング中</span><button class="img-btn go round" id="btn-big"><img id="go-img" src="img/ui/btn_battle_2pick.webp" alt="対戦" draggable="false"></button><button class="go-cpu" id="go-cpu" type="button">CPU と対戦する</button></div>`}
                 </div>
             </div>`;
             $("btn-check").onclick = () => showDeck(run);
@@ -557,8 +621,14 @@
                     if (e.target.closest("[data-a=close]")) $("modal").classList.remove("open");
                 };
             };
+            // 対戦：この画面のまま相手を待つ（ボタンがキャンセルに変わる）
+            if (!done) {
+                $("go-cpu").onclick = () => { cancelMatching(); location.href = "twopick_battle.html?cpu=1"; };
+                $("btn-big").onclick = () => (matching ? cancelMatching() : startMatching(run));
+                if (matching) setMatching(true);
+                return;
+            }
             $("btn-big").onclick = () => {
-                if (!done) return (location.href = "twopick_battle.html");
                 if (run.rewarded) { TwoPick.start(); return render(); }
                 const got = TwoPick.claimReward();
                 $("modal-box").innerHTML = `<div class="h1" style="font-size:calc(var(--u)*3)">報酬回収</div>
@@ -609,6 +679,7 @@
         };
         render();
     </script>
+    <div class="matched-fx"><i></i><img src="img/ui/banner_matched.webp" alt="マッチングしました"></div>
     <script src="js/ui-icons.js"></script>
 </body>
 </html>
