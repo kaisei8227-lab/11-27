@@ -322,7 +322,8 @@
         .intro .rules { margin-bottom: 0 !important; }
         .intro .rules { margin: calc(var(--u) * 1) 0 calc(var(--u) * 1.6); gap: calc(var(--u) * 0.7); line-height: 1.5; }
         .intro .rw th, .intro .rw td { padding: calc(var(--u) * 0.4) calc(var(--u) * 1); }
-        .intro #btn-start { padding: calc(var(--u) * 0.9) calc(var(--u) * 6) !important; }
+        .intro #btn-start.img-btn { height: calc(var(--u) * 8); }
+        @media (max-height: 500px) { .intro #btn-start.img-btn { height: calc(var(--u) * 6.4); } }
         @media (max-height: 500px) { .intro .rules { font-size: max(11px, calc(var(--u) * 1.5)); } .intro .rw { font-size: max(11px, calc(var(--u) * 1.5)); } }
     </style>
 </head>
@@ -432,7 +433,7 @@
                     </ul>
                 </div>
                 <div class="intro-right">${rewardTable(-1)}
-                    <button class="sv-btn primary" id="btn-start" style="font-size:calc(var(--u)*2.2);padding:calc(var(--u)*1.2) calc(var(--u)*6)">はじめる</button></div>
+                    <button class="img-btn start" id="btn-start"><img src="img/ui/btn_start.webp" alt="はじめる" draggable="false"></button></div>
             </div>`;
             $("btn-start").onclick = () => { TwoPick.start(); render(); };
         }
