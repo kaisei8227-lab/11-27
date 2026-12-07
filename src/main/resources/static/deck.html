@@ -272,6 +272,7 @@
         .sv-btn.img-choice.foot { height: calc(var(--u) * 7); }
         .sv-x.img-x { background: none !important; border: none !important; padding: 0; width: calc(var(--u) * 5.2); height: calc(var(--u) * 5.2); }
         .sv-x.img-x img { width: 100%; height: 100%; object-fit: contain; display: block; }
+        #btn-list-edit.img-choice { height: calc(var(--u) * 6.4); }
     </style>
 <style>img.back-ic{height:1.9em;width:auto;vertical-align:middle;margin:-0.45em 0.35em -0.45em -0.2em;filter:drop-shadow(0 0 4px rgba(120,170,255,.5));transition:transform .15s}
 button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.06)}</style>
@@ -281,7 +282,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
     <div class="dk-top">
         <button class="dk-back" id="btn-back"><span class="arw"><img class="back-ic" src="img/icons/back.webp" alt="" draggable="false"></span><span id="page-title">デッキ編成</span></button>
         <div class="dk-spacer"></div>
-        <button class="sv-btn" id="btn-list-edit">一覧編集</button>
+        <button class="sv-btn img-choice" id="btn-list-edit"><img src="img/ui/btn_list_edit.webp" alt="一覧編集" draggable="false"></button>
     </div>
 
     <!-- デッキ一覧 -->
@@ -430,7 +431,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
             $("btn-list-edit").style.visibility = v === "list" ? "visible" : "hidden";
             document.body.classList.remove("list-edit");
             $("btn-list-edit").classList.remove("on");
-            $("btn-list-edit").textContent = "一覧編集";
+            $("btn-list-edit").innerHTML = `<img src="img/ui/btn_list_edit.webp" alt="一覧編集" draggable="false">`;
             if (v === "list") renderList();
         }
         $("btn-back").onclick = () => {
@@ -443,7 +444,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
         $("btn-list-edit").onclick = () => {
             const on = document.body.classList.toggle("list-edit");
             $("btn-list-edit").classList.toggle("on", on);
-            $("btn-list-edit").textContent = on ? "完了" : "一覧編集";
+            $("btn-list-edit").innerHTML = `<img src="img/ui/${on ? "btn_done" : "btn_list_edit"}.webp" alt="${on ? "完了" : "一覧編集"}" draggable="false">`;
         };
 
         // ---------- デッキ一覧 ----------
@@ -505,11 +506,11 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
             const d = decks[i];
             const ok = deckTotal(d) === MAX_DECK;
             const box = openModal(null, `<div class="sv-choices">
-                    <button class="sv-btn primary" data-a="edit">編集する</button>
-                    <button class="sv-btn primary" data-a="use" ${ok ? "" : "disabled"}>このデッキを使う</button>
+                    <button class="sv-btn img-choice" data-a="edit"><img src="img/ui/btn_edit.webp" alt="編集する" draggable="false"></button>
+                    <button class="sv-btn img-choice" data-a="use" ${ok ? "" : "disabled"}><img src="img/ui/btn_use_deck.webp" alt="このデッキを使う" draggable="false"></button>
                     <button class="sv-btn img-choice" data-a="copy"><img src="img/ui/btn_copy.webp" alt="コピーする" draggable="false"></button>
                     <button class="sv-btn img-choice" data-a="code"><img src="img/ui/btn_deck_code.webp" alt="デッキコード" draggable="false"></button>
-                    <button class="sv-btn danger" data-a="del">削除する</button>
+                    <button class="sv-btn img-choice" data-a="del"><img src="img/ui/btn_delete.webp" alt="削除する" draggable="false"></button>
                     <button class="sv-btn img-choice" data-a="close"><img src="img/ui/btn_close_wide.webp" alt="閉じる" draggable="false"></button>
                 </div>${ok ? "" : `<p class="sv-note" style="text-align:center">40枚そろうとバトルで使えます</p>`}`, null, (a) => {
                     if (a === "edit") { closeModal(); startEdit(i, d.cls); }
@@ -957,7 +958,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
         // ---------- モーダル ----------
         // title: 上の帯（null なら無し）／ buttons: [[action, 文字, "primary"|"danger"]]／中の [data-a] を押すと onAction(a)
         // 画像のボタンがある文字は画像で出す
-        const BTN_IMG = { "閉じる": "img/ui/btn_close_wide.webp", "コピー": "img/ui/btn_copy.webp", "デッキコード": "img/ui/btn_deck_code.webp" };
+        const BTN_IMG = { "閉じる": "img/ui/btn_close_wide.webp", "コピー": "img/ui/btn_copy.webp", "デッキコード": "img/ui/btn_deck_code.webp", "完了": "img/ui/btn_done.webp", "削除する": "img/ui/btn_delete.webp", "削除": "img/ui/btn_delete.webp" };
         function openModal(title, bodyHtml, buttons, onAction, extraClass) {
             const box = $("modal-box");
             box.className = "sv-box" + (extraClass ? " " + extraClass : "");
