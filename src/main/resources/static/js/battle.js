@@ -2118,15 +2118,15 @@ function playMatchIntro() {
             : (!p.isCPU ? badges(p.mp, p.group) : "");
         return `<div class="mi-side ${mine ? "left" : "right"}">
             <div class="mi-art">${skin ? `<img src="img/leaders/${skin}.webp" alt="" draggable="false" onerror="this.remove()">` : ""}</div>
-            <div class="mi-cls">${typeof classLogoHtml === "function" ? classLogoHtml(p.deckClass, "") : ""}<span>${esc(p.deckClass || "")}</span><b class="mi-turn ${turn === "先攻" ? "first" : "second"}">${turn}</b></div>
+            <div class="mi-cls">${typeof classLogoHtml === "function" ? classLogoHtml(p.deckClass, "") : ""}<span>${esc(p.deckClass || "")}</span><b class="mi-turn img"><img src="img/ui/badge_${turn === "先攻" ? "first" : "second"}.webp" alt="${turn}" draggable="false"></b></div>
             <div class="mi-bar"><span class="mi-emb">${emblem}</span><span class="mi-name">${esc(p.name || "")}${p.title ? `<small>${esc(p.title)}</small>` : ""}</span><span class="mi-rank">${sub}</span></div>
         </div>`;
     };
-    const back = (p) => `<div class="mi-card ${p === me ? "l" : "r"}"><div class="mi-cback" style="background:${sleeveBg(p)}"></div><div class="mi-cface ${(p === me) === meFirst ? "first" : "second"}"><span>${(p === me) === meFirst ? "先<br>攻" : "後<br>攻"}</span></div></div>`;
+    const back = (p) => `<div class="mi-card ${p === me ? "l" : "r"}"><div class="mi-cback" style="background:${sleeveBg(p)}"></div><div class="mi-cface img"><img src="img/ui/card_${(p === me) === meFirst ? "first" : "second"}.webp" alt="" draggable="false"></div></div>`;
     const el = document.createElement("div");
     el.className = "match-intro";
     el.innerHTML = `
-        <div class="mi-found"><div class="mi-found-ic">⚔</div><div>マッチングしました</div></div>
+        <div class="mi-found"><img src="img/ui/banner_matched.webp" alt="マッチングしました" draggable="false"></div>
         <div class="mi-warp"><div class="mi-circle"><i></i><i></i><i></i></div></div>
         <div class="mi-vs">${side(me, true)}${side(opp, false)}<div class="mi-beam"></div><div class="mi-vs-text">VS</div>${back(me)}${back(opp)}</div>
         <div class="mi-flash"></div>`;
@@ -2461,7 +2461,7 @@ function startRank(opts = {}) {
     box.innerHTML = `<h3>対戦相手を探しています…</h3>
         <div class="choices">
             <button type="button" id="match-cpu">CPU と対戦する</button>
-            <button type="button" id="match-cancel">キャンセル</button>
+            <button type="button" id="match-cancel" class="round-img"><img src="img/ui/btn_cancel_round.webp" alt="キャンセル" draggable="false"></button>
         </div>`;
     $("modal").classList.remove("hidden");
     $("match-cancel").onclick = () => {

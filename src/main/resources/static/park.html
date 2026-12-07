@@ -10,7 +10,10 @@
     <link rel="stylesheet" href="css/card.css">
     <link rel="stylesheet" href="css/park.css">
 <style>img.back-ic{height:1.9em;width:auto;vertical-align:middle;margin:-0.45em 0.35em -0.45em -0.2em;filter:drop-shadow(0 0 4px rgba(120,170,255,.5));transition:transform .15s}
-button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.06)}</style>
+button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.06)}        .gd-btn.img-send { padding: 0 !important; background: none !important; border: none !important; box-shadow: none !important; height: 34px; width: 128px; min-width: 0; flex: 0 0 128px; }
+        .gd-btn.img-send img { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .gd-btn.img-send:hover img { filter: brightness(1.15); }
+    </style>
 </head>
 <body class="gd-page park-page">
     <!-- パークを開いたときの導入（広場の絵を全画面で見せてから中へ。タップで飛ばせる） -->
@@ -56,7 +59,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
                 <div class="chat-log" id="chat-log"></div>
                 <form class="chat-form" id="chat-form">
                     <input class="gd-input" id="chat-input" maxlength="100" placeholder="メッセージ（100文字まで）" autocomplete="off">
-                    <button class="gd-btn primary">送信</button>
+                    <button class="gd-btn primary img-send"><img src="img/ui/btn_send.webp" alt="送信" draggable="false"></button>
                 </form>
             </div>
             <div class="tab-body hidden" id="tab-guild"></div>

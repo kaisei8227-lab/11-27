@@ -2403,3 +2403,22 @@ body.big-leaders .field.mine { top: 49%; }
 .mi-rank-logo { display: inline-flex; width: calc(var(--u) * 7); height: calc(var(--u) * 7); margin: calc(var(--u) * -1.5) 0; }
 .mi-rank-logo img { width: 100% !important; height: 100% !important; }
 .mi-mp { font-family: "Cinzel", serif; color: #9fd0ff; }
+
+/* 画像の閉じるボタン（バトルログ・AIアドバイス） */
+button.img-x { background: none !important; border: none !important; padding: 0 !important; width: calc(var(--u) * 5); height: calc(var(--u) * 5); line-height: 0; cursor: pointer; }
+button.img-x img { width: 100%; height: 100%; object-fit: contain; display: block; }
+button.img-x:hover img { filter: brightness(1.2) drop-shadow(0 0 6px rgba(120, 180, 255, 0.7)); }
+@media (max-height: 500px) { button.img-x { width: calc(var(--u) * 7); height: calc(var(--u) * 7); } }
+/* マッチング待ちのキャンセル（丸い画像） */
+.choices button.round-img { background: none !important; border: none !important; box-shadow: none !important; padding: 0 !important; width: 120px; height: 120px; margin: 8px auto 0; display: block; }
+.choices button.round-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.choices button.round-img:hover img { filter: brightness(1.15); }
+
+/* 対戦開始の演出：画像版 */
+.mi-found { background: none; }
+.mi-found img { width: min(72%, calc(var(--u) * 100)); height: auto; filter: drop-shadow(0 0 calc(var(--u) * 3) rgba(40, 140, 255, 0.6)); }
+.mi-cface.img { background: none !important; border: none; box-shadow: none; }
+.mi-cface.img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.mi-turn.img { padding: 0; border: none; background: none; width: calc(var(--u) * 9); height: calc(var(--u) * 9); margin: 0 calc(var(--u) * 1); }
+.mi-turn.img img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7)); }
+.mi-cls { bottom: calc(var(--u) * 13); }

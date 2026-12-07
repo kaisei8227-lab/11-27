@@ -261,6 +261,14 @@
         .rank-img img { height: calc(var(--u) * 3); }
         .wins-row { justify-content: space-between; }
         .wins-row b { flex: none !important; }
+            /* 画像ボタン（変更・パスワード変更・ログアウト・閉じる） */
+        .sv-btn.img-act { padding: 0 !important; background: none !important; border: none !important; box-shadow: none !important; clip-path: none !important; height: calc(var(--u) * 4.6); aspect-ratio: 4 / 1; }
+        .sv-btn.img-act.wide { height: calc(var(--u) * 6.4); }
+        .sv-btn.img-act img { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .sv-btn.img-act:hover img { filter: brightness(1.15) drop-shadow(0 0 8px rgba(120, 180, 255, 0.6)); }
+        .skin .ft .sv-btn.img-act { width: 92%; height: auto; padding: 0; }
+        .sv-x.img-x { background: none !important; border: none !important; padding: 0; width: calc(var(--u) * 5.2); height: calc(var(--u) * 5.2); }
+        .sv-x.img-x img { width: 100%; height: 100%; object-fit: contain; display: block; }
     </style>
 <style>img.back-ic{height:1.9em;width:auto;vertical-align:middle;margin:-0.45em 0.35em -0.45em -0.2em;filter:drop-shadow(0 0 4px rgba(120,170,255,.5));transition:transform .15s}
 button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.06)}</style>
@@ -424,7 +432,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
         function openModal(title, body, buttons, onAction, width) {
             const box = $("modal-box");
             box.style.width = width || "";
-            box.innerHTML = `<div class="sv-title">${esc(title)}</div><button class="sv-x" data-a="__x">×</button>
+            box.innerHTML = `<div class="sv-title">${esc(title)}</div><button class="sv-x img-x" data-a="__x"><img src="img/ui/icon_close.webp" alt="閉じる" draggable="false"></button>
                 <div class="sv-body">${body}</div>
                 ${buttons && buttons.length ? `<div class="sv-foot">${buttons.map(([a, l, k]) => `<button class="sv-btn ${k || ""}" data-a="${a}">${l}</button>`).join("")}</div>` : ""}`;
             box.onclick = (e) => {
@@ -516,7 +524,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
                 const st = CardView.style(cls);
                 return `<div class="skin" style="--sk-bg:linear-gradient(180deg, hsl(${st.hue} ${st.sat}% 26%), hsl(${st.hue} ${st.sat}% 6%))">
                     ${v ? `<img class="st" src="img/leaders/${id}${v}" alt="" style="${SKIN_SHIFT_X[id] ? `transform:translateX(calc(-50% + ${SKIN_SHIFT_X[id]}%))` : ""}">` : ""}<div class="shade"></div>
-                    <div class="ft">${CardView.emblem(cls)}<div class="nm">${esc(it ? it.name : cls)}</div><button class="sv-btn" data-a="cls:${cls}">変更</button></div></div>`;
+                    <div class="ft">${CardView.emblem(cls)}<div class="nm">${esc(it ? it.name : cls)}</div><button class="sv-btn img-act" data-a="cls:${cls}"><img src="img/ui/btn_change.webp" alt="変更" draggable="false"></button></div></div>`;
             }).join("")}</div>`;
             openModal("リーダースキン変更", html, [["close", "閉じる"]], (a) => {
                 if (a === "close") closeModal();
@@ -598,7 +606,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
         // アカウント設定（パスワード変更・ログアウト）
         $("btn-gear").onclick = () => {
             openModal("アカウント設定", `<div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.4);max-width:calc(var(--u)*50);margin:0 auto">
-                <button class="sv-btn" data-a="pass">パスワード変更</button><button class="sv-btn danger" data-a="logout">ログアウト</button></div>`,
+                <button class="sv-btn img-act wide" data-a="pass"><img src="img/ui/btn_password.webp" alt="パスワード変更" draggable="false"></button><button class="sv-btn img-act wide" data-a="logout"><img src="img/ui/btn_logout.webp" alt="ログアウト" draggable="false"></button></div>`,
                 [["close", "閉じる"]], (a) => {
                     if (a === "close") closeModal();
                     if (a === "pass") openPass();

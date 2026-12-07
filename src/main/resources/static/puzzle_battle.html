@@ -79,7 +79,7 @@
     <!-- AIアドバイス（CPU戦のみ） -->
     <button type="button" id="advice-btn" class="advice-btn hidden" title="AIがおすすめの手を教えてくれます">💡 AIアドバイス</button>
     <div id="advice-panel" class="advice-panel hidden">
-        <div class="advice-head">AI ADVICE <button type="button" id="advice-close">×</button></div>
+        <div class="advice-head">AI ADVICE <button type="button" id="advice-close" class="img-x"><img src="img/ui/icon_close.webp" alt="閉じる" draggable="false"></button></div>
         <ol id="advice-list"></ol>
     </div>
 
@@ -89,7 +89,7 @@
     <!-- 対戦ログ（直近）と、メニューから開く全ログ -->
     <div id="log" class="log"></div>
     <div id="log-panel" class="log-panel hidden">
-        <div class="log-panel-head">バトルログ <button type="button" id="log-close">×</button></div>
+        <div class="log-panel-head">バトルログ <button type="button" id="log-close" class="img-x"><img src="img/ui/icon_close.webp" alt="閉じる" draggable="false"></button></div>
         <div class="log-tabs" id="log-tabs">
             <button type="button" data-tab="log" class="on">ログ</button><button type="button" data-tab="play">プレイ</button><button type="button" data-tab="destroy">破壊</button><button type="button" data-tab="info">詳細情報</button>
         </div>
