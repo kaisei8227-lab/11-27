@@ -2556,3 +2556,7 @@ button.img-x:hover img { filter: brightness(1.2) drop-shadow(0 0 6px rgba(120, 1
 .mi-side.right .mi-cls { right: calc(var(--u) * 10); }
 .mi-side.left .mi-cls .mi-turn.img { left: calc(var(--u) * 47); }
 .mi-side.right .mi-cls .mi-turn.img { right: calc(var(--u) * 47); }
+/* 先攻/後攻の札を 1.2 倍にして、中央寄りに */
+.mi-turn.img { width: calc(var(--u) * 20.4); height: calc(var(--u) * 20.4); bottom: calc(var(--u) * -4.5); }
+.mi-side.left .mi-cls .mi-turn.img { left: calc(var(--u) * 56); }
+.mi-side.right .mi-cls .mi-turn.img { right: calc(var(--u) * 56); }
