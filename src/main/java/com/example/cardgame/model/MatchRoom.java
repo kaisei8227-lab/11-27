@@ -13,8 +13,8 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public class MatchRoom {
 
-    /** 対戦参加者。players の先頭が先攻。sleeve・title・leader・mp・group は相手に見せる情報（mp は DB の値） */
-    public record Entry(long id, String name, List<Integer> deck, String sleeve, String title, String leader, int mp, String group) {}
+    /** 対戦参加者。players の先頭が先攻。sleeve・title・leader・mp・group・emblem は相手に見せる情報（mp は DB の値） */
+    public record Entry(long id, String name, List<Integer> deck, String sleeve, String title, String leader, int mp, String group, String emblem) {}
 
     private final String roomId;
     private final int seed;

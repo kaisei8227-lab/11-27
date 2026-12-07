@@ -2110,7 +2110,10 @@ function playMatchIntro() {
     const side = (p, mine) => {
         const skin = p.leaderSkin || "";
         const turn = (p === me) === meFirst ? "先攻" : "後攻";
-        const emblem = mine && typeof Cosmetics !== "undefined" && Cosmetics.emblemHtml ? Cosmetics.emblemHtml(undefined, 44) : `<span class="mi-emb-def">${typeof classLogoHtml === "function" ? classLogoHtml(p.deckClass, "✦") : "✦"}</span>`;
+        // アイコン：自分はプロフィールで選んだもの、対人戦の相手は相手が選んだもの、CPU はそのリーダーの丸アイコン
+        const iconImg = (id) => id ? `<img src="img/leaders/${id}_icon.webp" alt="" draggable="false" style="width:118%;height:118%;object-fit:cover;display:block;margin:-9%" onerror="this.remove()">` : "";
+        const emblem = mine && typeof Cosmetics !== "undefined" && Cosmetics.emblemHtml ? Cosmetics.emblemHtml(undefined, 44)
+            : (iconImg(p.isCPU ? p.leaderSkin : (p.emblem || p.leaderSkin)) || `<span class="mi-emb-def">${typeof classLogoHtml === "function" ? classLogoHtml(p.deckClass, "✦") : "✦"}</span>`);
         const sub = mine ? badges(user.mp, user.group || (typeof GROUP_TABLE !== "undefined" ? GROUP_TABLE[0].name : ""))
             : (!p.isCPU ? badges(p.mp, p.group) : "");
         return `<div class="mi-side ${mine ? "left" : "right"}">
@@ -2416,6 +2419,7 @@ function applyPlayerInfo(client, startMsg) {
         p.leaderSkin = info.leader || "";
         p.mp = info.mp != null ? Number(info.mp) : null;
         p.group = info.group || "";
+        p.emblem = info.emblem || "";
     });
 }
 
@@ -2477,6 +2481,7 @@ function startRank(opts = {}) {
         sleeve: eq.sleeve,
         title: typeof Cosmetics !== "undefined" ? Cosmetics.titleName() : "",
         leader: typeof Cosmetics !== "undefined" ? Cosmetics.leaderFor(myDeck.cls) : "",
+        emblem: typeof Cosmetics !== "undefined" && Cosmetics.emblemId ? Cosmetics.emblemId() : "",
         group: (() => { try { return JSON.parse(localStorage.getItem("user") || "{}").group || ""; } catch (e) { return ""; } })(),
         onStart: (client, startMsg) => {
             $("modal").classList.add("hidden");

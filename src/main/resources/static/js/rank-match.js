@@ -39,7 +39,7 @@ const RankMatch = {
             this.stomp.publish({
                 destination: "/app/match/join",
                 // 名前はサーバーが DB から引く。mode ごとに別々の待ち列になる（rank / 2pick）
-                body: JSON.stringify({ userId: me.id, deck, mode: ui.mode || "rank", sleeve: ui.sleeve || "", title: ui.title || "", leader: ui.leader || "", group: ui.group || "" }),
+                body: JSON.stringify({ userId: me.id, deck, mode: ui.mode || "rank", sleeve: ui.sleeve || "", title: ui.title || "", leader: ui.leader || "", group: ui.group || "", emblem: ui.emblem || "" }),
             });
             ui.onWaiting && ui.onWaiting();
         };
