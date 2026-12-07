@@ -264,6 +264,14 @@
             .curve .fill-bg { height: calc(var(--u) * 3.4); }
             .ls-main { height: calc(var(--u) * 24); }
         }
+        /* 画像ボタン（新規作成・おまかせ編成・コピー・デッキコード・閉じる） */
+        .sv-btn.img-choice { padding: 0 !important; background: none !important; border: none !important; box-shadow: none !important; clip-path: none !important; height: calc(var(--u) * 8.4); min-width: 0; line-height: 0; justify-self: center; }
+        .sv-btn.img-choice img { height: 100%; width: auto; max-width: 100%; object-fit: contain; display: block; transition: transform .15s, filter .15s; }
+        .sv-btn.img-choice:hover:not(:disabled) img { transform: scale(1.04); filter: brightness(1.15) drop-shadow(0 0 8px rgba(120, 180, 255, 0.7)); }
+        .sv-btn.img-choice:disabled img { filter: grayscale(0.8) brightness(0.5); }
+        .sv-btn.img-choice.foot { height: calc(var(--u) * 7); }
+        .sv-x.img-x { background: none !important; border: none !important; padding: 0; width: calc(var(--u) * 5.2); height: calc(var(--u) * 5.2); }
+        .sv-x.img-x img { width: 100%; height: 100%; object-fit: contain; display: block; }
     </style>
 <style>img.back-ic{height:1.9em;width:auto;vertical-align:middle;margin:-0.45em 0.35em -0.45em -0.2em;filter:drop-shadow(0 0 4px rgba(120,170,255,.5));transition:transform .15s}
 button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.06)}</style>
@@ -499,10 +507,10 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
             const box = openModal(null, `<div class="sv-choices">
                     <button class="sv-btn primary" data-a="edit">編集する</button>
                     <button class="sv-btn primary" data-a="use" ${ok ? "" : "disabled"}>このデッキを使う</button>
-                    <button class="sv-btn" data-a="copy">コピーする</button>
-                    <button class="sv-btn" data-a="code">デッキコード</button>
+                    <button class="sv-btn img-choice" data-a="copy"><img src="img/ui/btn_copy.webp" alt="コピーする" draggable="false"></button>
+                    <button class="sv-btn img-choice" data-a="code"><img src="img/ui/btn_deck_code.webp" alt="デッキコード" draggable="false"></button>
                     <button class="sv-btn danger" data-a="del">削除する</button>
-                    <button class="sv-btn" data-a="close">閉じる</button>
+                    <button class="sv-btn img-choice" data-a="close"><img src="img/ui/btn_close_wide.webp" alt="閉じる" draggable="false"></button>
                 </div>${ok ? "" : `<p class="sv-note" style="text-align:center">40枚そろうとバトルで使えます</p>`}`, null, (a) => {
                     if (a === "edit") { closeModal(); startEdit(i, d.cls); }
                     if (a === "use") { localStorage.setItem("activeDeckIndex", String(i)); closeModal(); renderList(); toast(`「${d.name}」を使用中にしました`); }
@@ -560,10 +568,10 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
             if (decks.length >= MAX_SLOTS) return toast("デッキはこれ以上作れません");
             openModal("デッキ新規作成", `<p class="sv-lead">デッキを作成する方法を選んでください。</p>
                 <div class="sv-choices">
-                    <button class="sv-btn primary" data-a="new">新規作成</button>
-                    <button class="sv-btn primary" data-a="auto">おまかせ編成</button>
-                    <button class="sv-btn" data-a="copy" ${decks.length ? "" : "disabled"}>コピー</button>
-                    <button class="sv-btn" data-a="code">デッキコード</button>
+                    <button class="sv-btn img-choice" data-a="new"><img src="img/ui/btn_new_deck.webp" alt="新規作成" draggable="false"></button>
+                    <button class="sv-btn img-choice" data-a="auto"><img src="img/ui/btn_auto_build.webp" alt="おまかせ編成" draggable="false"></button>
+                    <button class="sv-btn img-choice" data-a="copy" ${decks.length ? "" : "disabled"}><img src="img/ui/btn_copy.webp" alt="コピー" draggable="false"></button>
+                    <button class="sv-btn img-choice" data-a="code"><img src="img/ui/btn_deck_code.webp" alt="デッキコード" draggable="false"></button>
                 </div>`, [["close", "閉じる"]], (a) => {
                     if (a === "new") openLeaderSelect((cls) => startEdit(-1, cls));
                     if (a === "auto") openLeaderSelect((cls) => { startEdit(-1, cls); autoBuild(); dirty = true; toast("おまかせでデッキを組みました"); });
@@ -948,13 +956,15 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
 
         // ---------- モーダル ----------
         // title: 上の帯（null なら無し）／ buttons: [[action, 文字, "primary"|"danger"]]／中の [data-a] を押すと onAction(a)
+        // 画像のボタンがある文字は画像で出す
+        const BTN_IMG = { "閉じる": "img/ui/btn_close_wide.webp", "コピー": "img/ui/btn_copy.webp", "デッキコード": "img/ui/btn_deck_code.webp" };
         function openModal(title, bodyHtml, buttons, onAction, extraClass) {
             const box = $("modal-box");
             box.className = "sv-box" + (extraClass ? " " + extraClass : "");
             box.innerHTML = `${title ? `<div class="sv-title">${esc(title)}</div>` : ""}
-                <button class="sv-x" data-a="__x" aria-label="閉じる">×</button>
+                <button class="sv-x img-x" data-a="__x" aria-label="閉じる"><img src="img/ui/icon_close.webp" alt="閉じる" draggable="false"></button>
                 <div class="sv-body">${bodyHtml}</div>
-                ${buttons && buttons.length ? `<div class="sv-foot">${buttons.map(([a, l, k]) => `<button class="sv-btn ${k || ""}" data-a="${a}">${l}</button>`).join("")}</div>` : ""}`;
+                ${buttons && buttons.length ? `<div class="sv-foot">${buttons.map(([a, l, k]) => BTN_IMG[l] ? `<button class="sv-btn img-choice foot" data-a="${a}"><img src="${BTN_IMG[l]}" alt="${esc(l)}" draggable="false"></button>` : `<button class="sv-btn ${k || ""}" data-a="${a}">${l}</button>`).join("")}</div>` : ""}`;
             if (extraClass === "ls-box" || extraClass === "dm-box") {
                 // 本文の余白をなくして絵を端まで出す
                 box.querySelector(".sv-body").style.padding = extraClass === "ls-box" ? "0" : "";
