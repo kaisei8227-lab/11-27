@@ -34,7 +34,10 @@ const RankMatch = {
             // マッチ成立の通知を待つ
             this.stomp.subscribe(`/topic/match/${me.id}`, frame => {
                 const msg = JSON.parse(frame.body);
-                if (msg.type === "START") this._onStart(me, msg, ui);
+                if (msg.type !== "START") return;
+                // ランダムマッチ画面で待っている時は、対戦画面へ移る（onMatched）。対戦画面ならそのまま始める
+                if (ui.onMatched) ui.onMatched(msg);
+                else this._onStart(me, msg, ui);
             });
             this.stomp.publish({
                 destination: "/app/match/join",
@@ -42,6 +45,25 @@ const RankMatch = {
                 body: JSON.stringify({ userId: me.id, deck, mode: ui.mode || "rank", sleeve: ui.sleeve || "", title: ui.title || "", leader: ui.leader || "", group: ui.group || "", emblem: ui.emblem || "" }),
             });
             ui.onWaiting && ui.onWaiting();
+        };
+        this.stomp.activate();
+    },
+
+    // ランダムマッチ画面でマッチした試合を、対戦画面で始める（接続し直して、取りこぼした操作を送り直してもらう）
+    resume(me, msg, ui) {
+        if (typeof StompJs === "undefined") {
+            setTimeout(() => ui.onError && ui.onError("サーバーに接続できませんでした"), 0);
+            return;
+        }
+        const protocol = location.protocol === "https:" ? "wss" : "ws";
+        const options = { reconnectDelay: 0 };
+        if (window.SockJS) options.webSocketFactory = () => new SockJS(this.endpoint);
+        else options.brokerURL = `${protocol}://${location.host}${this.endpoint}`;
+        this.stomp = new StompJs.Client(options);
+        this.stomp.onWebSocketError = () => ui.onError && ui.onError("サーバーに接続できませんでした");
+        this.stomp.onConnect = () => {
+            this._onStart(me, msg, ui);
+            this.stomp.publish({ destination: `/app/room/${msg.roomId}/sync`, body: JSON.stringify({ by: me.id }) });
         };
         this.stomp.activate();
     },

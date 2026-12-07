@@ -1,5 +1,6 @@
 package com.example.cardgame.model;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -23,6 +24,8 @@ public class MatchRoom {
     /** 各プレイヤーが報告した勝者ID */
     private final Map<Long, Long> reportedWinner = new ConcurrentHashMap<>();
     private volatile boolean finished = false;
+    /** 配った操作の記録。画面を移る間に取りこぼした操作を、あとから送り直すために使う */
+    private final List<Map<String, Object>> actionLog = new ArrayList<>();
 
     public MatchRoom(String roomId, int seed, List<Entry> players) {
         this.roomId = roomId;
@@ -38,9 +41,16 @@ public class MatchRoom {
         return players.stream().filter(p -> p.id() == userId).findFirst().orElse(null);
     }
 
-    /** 操作に付ける通し番号。両者のブラウザはこの順に適用する */
-    public long nextSeq() {
-        return nextSeq.getAndIncrement();
+    /** 操作に通し番号を付けて記録する。両者のブラウザはこの順に適用する */
+    public synchronized Map<String, Object> stamp(Map<String, Object> action) {
+        action.put("seq", nextSeq.getAndIncrement());
+        if (actionLog.size() < 2000) actionLog.add(action);
+        return action;
+    }
+
+    /** これまでに配った操作（古い順） */
+    public synchronized List<Map<String, Object>> getActionLog() {
+        return new ArrayList<>(actionLog);
     }
 
     /**

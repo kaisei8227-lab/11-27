@@ -102,8 +102,21 @@ public class MatchController {
         Object by = action.get("by");
         if (!(by instanceof Number n) || !room.hasPlayer(n.longValue())) return;
 
-        action.put("seq", room.nextSeq());
-        send("/topic/room/" + roomId, action);
+        send("/topic/room/" + roomId, room.stamp(action));
+    }
+
+    /**
+     * 送り直し：ランダムマッチ画面でマッチした後、対戦画面に移って接続し直したブラウザが呼ぶ。
+     * それまでに配った操作をもう一度流す（受け取り側は番号で重複を捨てる）
+     */
+    @MessageMapping("/room/{roomId}/sync")
+    public void sync(@DestinationVariable String roomId, @Payload Map<String, Object> req) {
+        MatchRoom room = matchService.getRoom(roomId);
+        Object by = req.get("by");
+        if (room == null || !(by instanceof Number n) || !room.hasPlayer(n.longValue())) return;
+        for (Map<String, Object> a : room.getActionLog()) {
+            send("/topic/room/" + roomId, a);
+        }
     }
 
     /** 両者の報告がそろって一致したら結果を保存する */

@@ -115,6 +115,7 @@ class MatchClient {
     // action = { seq, by, type, ... }
     receive(action) {
         if (this.finished) return;
+        if (action.seq < this.nextSeq || this.pending.has(action.seq)) return; // 送り直しで届いた重複は捨てる
         this.pending.set(action.seq, action);
         while (this.pending.has(this.nextSeq)) {
             const next = this.pending.get(this.nextSeq);

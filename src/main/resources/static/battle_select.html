@@ -309,7 +309,34 @@
         .list.stage-list4 { grid-template-columns: repeat(4, 1fr); }
         .stage-list4 .stage-item { height: 96px; }
         @media (max-height: 500px) { .stage-list4 .stage-item { height: 58px; } .stage-list4 .stage-item span { font-size: 10px; padding: 2px; } }
-            /* バトルボタン：画像 */
+            /* マッチング中：ボタンがキャンセルに変わり、上に「マッチング中」、周りに光の輪 */
+        .bb-wrap { position: relative; justify-self: center; align-self: end; display: grid; place-items: center; }
+        .bb-wrap .battle-btn { justify-self: auto; align-self: auto; overflow: visible; }
+        .bb-ring { display: none; }
+        .battle-btn::before, .battle-btn::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255, 230, 160, 0.8); opacity: 0; pointer-events: none; }
+        body.matching .battle-btn::before { animation: bb-ring 2s ease-out infinite; }
+        body.matching .battle-btn::after { animation: bb-ring 2s 1s ease-out infinite; }
+        body.matching .battle-btn:hover { transform: none; }
+        @keyframes bb-ring { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(1.8); opacity: 0; } }
+        .bb-state { position: absolute; top: 4%; left: 50%; transform: translateX(-50%); z-index: 3; display: none; white-space: nowrap; font-size: 13px; letter-spacing: 3px; padding: 2px 16px; color: #e8f0ff;
+            background: rgba(10, 20, 40, 0.85); border: 1px solid #9fb8e8; animation: bb-blink 1.4s ease-in-out infinite; }
+        body.matching .bb-state { display: block; }
+        @keyframes bb-blink { 50% { filter: brightness(1.5); } }
+        .bb-cpu { position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); white-space: nowrap; display: none; font-family: inherit; font-size: 12px; padding: 3px 12px; color: #f3ead2; background: rgba(10, 8, 4, 0.75); border: 1px solid rgba(201, 165, 76, 0.7); cursor: pointer; }
+        body.matching .bb-cpu, body.offline .bb-cpu { display: block; }
+        /* マッチングしました：画面をぼかして帯を出す */
+        .matched-fx { position: fixed; inset: 0; z-index: 300; display: none; place-items: center; backdrop-filter: blur(7px) brightness(0.75); -webkit-backdrop-filter: blur(7px) brightness(0.75); }
+        body.matched .matched-fx { display: grid; animation: mf-in 0.3s ease-out; }
+        .matched-fx img { width: min(70vw, 760px); height: auto; animation: mf-banner 0.45s cubic-bezier(.2, 1.3, .4, 1); filter: drop-shadow(0 0 30px rgba(40, 140, 255, 0.6)); }
+        .matched-fx i { position: absolute; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle, rgba(120, 220, 255, 0.55), rgba(40, 130, 255, 0.2) 50%, transparent 70%); animation: mf-glow 1.3s ease-out forwards; }
+        @keyframes mf-in { from { opacity: 0; } }
+        @keyframes mf-banner { from { transform: scaleX(0.2); opacity: 0; } }
+        @keyframes mf-glow { 0% { transform: scale(0.3); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1.8); opacity: 0.4; } }
+        @media (max-height: 500px) {
+            .bb-state { font-size: 9px; letter-spacing: 1px; padding: 1px 8px; top: 2%; }
+            .bb-cpu { font-size: 9px; padding: 1px 8px; bottom: -6px; }
+        }
+        /* バトルボタン：画像 */
         .battle-btn { border: none !important; outline: none !important; background: none !important; box-shadow: none !important; font-size: 0 !important; padding: 0; }
         .battle-btn .bb-img { width: 112%; height: 112%; margin: -6%; object-fit: contain; display: block; filter: drop-shadow(0 0 18px rgba(60, 140, 255, 0.55)); }
         .battle-btn .fmt { z-index: 2; }
@@ -345,7 +372,11 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
                 </div>
             </div>
             <div class="side" id="side"></div>
-            <button class="battle-btn" id="battle-btn"><span class="fmt" id="fmt">ランクマッチ</span><img class="bb-img" src="img/ui/btn_battle_round.webp" alt="バトル" draggable="false"></button>
+            <div class="bb-wrap" id="bb-wrap">
+                <i class="bb-ring"></i><i class="bb-ring r2"></i>
+                <button class="battle-btn" id="battle-btn"><span class="fmt" id="fmt">ランクマッチ</span><span class="bb-state" id="bb-state">マッチング中</span><img class="bb-img" id="bb-img" src="img/ui/btn_battle_round.webp" alt="バトル" draggable="false"></button>
+                <button class="bb-cpu" id="bb-cpu" type="button">CPU と対戦する</button>
+            </div>
         </div>
     </section>
 
@@ -362,6 +393,11 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
         <a href="park.html"><span class="i">🏰</span>パーク</a>
     </nav>
 
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7/bundles/stomp.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="js/effects.js"></script>
+    <script src="js/cards.js"></script>
+    <script src="js/rank-match.js"></script>
     <script src="js/rank_util.js"></script>
     <script src="js/stages.js"></script>
     <script src="js/cosmetics.js"></script>
@@ -567,18 +603,75 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
         });
         $("deck-slot").onclick = openDeckModal;
         $("stage-slot").onclick = openStageModal;
+        // ---------- ランクマッチ：この画面のまま相手を待つ（シャドバWB） ----------
+        let matching = false;
+        const meUser = () => { try { return JSON.parse(localStorage.getItem("user") || "{}"); } catch (e) { return {}; } };
+        // 保存デッキを cards.js のカードIDに直す（battle.js の loadUserDeck と同じ）
+        function deckIds(d) {
+            const ids = [];
+            for (const c of (d.cards || [])) {
+                const data = (c.id != null && CARD_MAP.get(Number(c.id))) || CARD_DATABASE.find((x) => x.name === c.name);
+                if (!data) continue;
+                for (let i = 0; i < (Number(c.count) || 1); i++) ids.push(data.id);
+            }
+            return ids;
+        }
+        function setMatching(on) {
+            matching = on;
+            document.body.classList.toggle("matching", on);
+            $("bb-img").src = on ? "img/ui/btn_cancel_round.webp" : "img/ui/btn_battle_round.webp";
+            $("bb-img").alt = on ? "キャンセル" : "バトル";
+            document.querySelectorAll(".mode, #deck-slot, #stage-slot").forEach((el) => el.style.pointerEvents = on ? "none" : "");
+        }
+        function startMatching() {
+            const u = meUser();
+            const active = activeDeck();
+            if (u.id == null) { location.href = "login.html"; return; }
+            const ids = deckIds(active.deck);
+            if (ids.length !== 40) { location.href = MODES.rank.url; return; } // 変換できない時は対戦画面側で案内する
+            const me = { id: u.id, name: u.username || "あなた" };
+            setMatching(true);
+            $("warn").textContent = "";
+            RankMatch.start(me, ids, {
+                mode: "rank",
+                sleeve: Cosmetics.equipped().sleeve,
+                title: Cosmetics.titleName(),
+                leader: Cosmetics.leaderFor(active.deck.cls),
+                emblem: Cosmetics.emblemId(),
+                group: u.group || "",
+                onMatched: (msg) => {
+                    // 対戦画面に試合を引き継ぐ（対戦画面で接続し直し、取りこぼした操作は送り直してもらう）
+                    sessionStorage.setItem("pendingMatch", JSON.stringify({ mode: "rank", msg, at: Date.now() }));
+                    matching = false;
+                    document.body.classList.add("matched");
+                    setTimeout(() => { location.href = MODES.rank.url; }, 1300);
+                },
+                onError: (m) => { setMatching(false); $("warn").textContent = m + "（CPU 戦は「CPU と対戦する」から）"; document.body.classList.add("offline"); },
+            });
+            window.__cancelMatch = () => RankMatch.cancel(me);
+        }
+        function cancelMatching() {
+            if (window.__cancelMatch) window.__cancelMatch();
+            setMatching(false);
+        }
+        window.addEventListener("pagehide", () => { if (matching) cancelMatching(); });
+        $("bb-cpu").onclick = () => { cancelMatching(); location.href = "rank_match.html?cpu=1"; };
+
         $("battle-btn").onclick = () => {
             if (!activeDeck()) return openDeckModal();
             if (mode === "free") {
                 const cls = localStorage.getItem("freeCpuClass") || "ランダム";
                 location.href = cls === "ランダム" ? "battle.html" : `battle.html?cpu=${encodeURIComponent(cls)}`;
+            } else if (matching) {
+                cancelMatching();
             } else {
-                location.href = MODES.rank.url;
+                startMatching();
             }
         };
         document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
         render();
     </script>
     <script src="js/ui-icons.js"></script>
+<div class="matched-fx"><i></i><img src="img/ui/banner_matched.webp" alt="マッチングしました"></div>
 </body>
 </html>

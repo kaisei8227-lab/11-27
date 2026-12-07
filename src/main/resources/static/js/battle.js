@@ -2131,7 +2131,7 @@ function hideMatchWait() {
 //  マッチングしました → 魔法陣のワープ → 左右にリーダーが並ぶ VS → 2枚のカードがめくれて先攻/後攻 → 盤面へ
 //  画面のどこかをタップすると飛ばせる
 // ===================================================================
-function playMatchIntro() {
+function playMatchIntro(opts = {}) {
     const me = UI.me, opp = UI.opp;
     if (!me || !opp) return Promise.resolve();
     UI.introPlaying = true;
@@ -2178,7 +2178,7 @@ function playMatchIntro() {
     return new Promise((resolve) => {
         let done = false;
         const timers = [];
-        const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+        let at = (ms, fn) => timers.push(setTimeout(fn, ms));
         const finish = () => {
             if (done) return;
             done = true;
@@ -2189,7 +2189,11 @@ function playMatchIntro() {
             setTimeout(() => { el.remove(); hideMatchWait(); UI.introPlaying = false; resolve(); }, 450);
         };
         el.addEventListener("pointerdown", finish);
-        at(0, () => el.classList.add("p-found"));
+        // ランダムマッチ画面で「マッチングしました」を見せてから来た時は、ワープから
+        const t0 = opts.skipFound ? -1300 : 0;
+        if (!opts.skipFound) at(0, () => el.classList.add("p-found"));
+        const _at = at;
+        at = (ms, fn) => _at(Math.max(0, ms + t0), fn);
         at(1300, () => { el.classList.add("p-warp"); hideMatchWait(); });
         at(2200, () => el.classList.add("p-vs"));
         at(3300, () => el.classList.add("p-cards"));
@@ -2500,19 +2504,31 @@ function startRank(opts = {}) {
     UI.deckClassKey = CLASS_KEY[myDeck.cls] || "noble";
     const me = { id: user.id, name: user.username || "あなた" };
 
+    // ランダムマッチ画面の「CPU と対戦する」から来た時
+    if (new URLSearchParams(location.search).get("cpu") === "1" && mode === "rank") {
+        startCpuBattle("rank-cpu", myDeck);
+        return;
+    }
+    // ランダムマッチ画面でマッチ済みなら、待たずにその試合を始める
+    let pending = null;
+    try { pending = JSON.parse(sessionStorage.getItem("pendingMatch") || "null"); } catch (e) { pending = null; }
+    sessionStorage.removeItem("pendingMatch");
+    const resumeMsg = pending && pending.mode === mode && Date.now() - (pending.at || 0) < 60000 ? pending.msg : null;
+
     // マッチング待ちの表示（シャドバWB：バトルボタンが「キャンセル」になり、周りに光の輪が広がる）
-    showMatchWait(myDeck, user, label, () => {
+    const openWait = () => showMatchWait(myDeck, user, label, () => {
         RankMatch.cancel(me);
-        location.href = mode === "2pick" ? "twopick.html" : "home.html";
+        location.href = mode === "2pick" ? "twopick.html" : (mode === "rank" ? "battle_select.html?mode=rank" : "home.html");
     }, () => {
         // 相手が見つからない時は CPU 戦に切り替えられる（MP は増減するが、グループの判定には数えない）
         RankMatch.cancel(me);
         hideMatchWait();
         startCpuBattle(mode === "2pick" ? "2pick-cpu" : "rank-cpu", myDeck);
     });
+    if (!resumeMsg) openWait();
 
     const eq = typeof Cosmetics !== "undefined" ? Cosmetics.equipped() : {};
-    RankMatch.start(me, myDeck.ids, {
+    (resumeMsg ? (ids, ui) => RankMatch.resume(me, resumeMsg, ui) : (ids, ui) => RankMatch.start(me, ids, ui))(myDeck.ids, {
         mode,
         sleeve: eq.sleeve,
         title: typeof Cosmetics !== "undefined" ? Cosmetics.titleName() : "",
@@ -2529,7 +2545,7 @@ function startRank(opts = {}) {
             UI.introPlaying = true; // 演出の間はマリガンを開かない
             BattleUI.attach(client);
             addLog(`${label}が開始しました`);
-            playMatchIntro().then(() => render());
+            playMatchIntro({ skipFound: !!resumeMsg }).then(() => render());
         },
         onUpdate: () => render(),
         onGameOver: (winner, game, isWin) => showResult(isWin),
@@ -2537,6 +2553,7 @@ function startRank(opts = {}) {
         onError: (msg) => {
             if (UI.mode === "rank-cpu" || UI.mode === "2pick-cpu") return; // CPU 戦に切り替え済み
             // 待ち画面のまま、メッセージだけ差し替える（CPU 戦ボタンはそのまま使える）
+            if (!$("match-wait")) openWait();
             const dots = document.querySelector("#match-wait .mw-dots");
             if (dots) { dots.textContent = msg; dots.classList.add("err"); }
             const plate = document.querySelector("#match-wait .mw-plate");
