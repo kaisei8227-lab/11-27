@@ -504,6 +504,8 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
             });
         };
 
+        // 縦長パネルで顔が端に寄るリーダーの横ずらし（画像の幅に対する％。マイナスで絵を左へ＝顔が中央へ）
+        const SKIN_SHIFT_X = { leader_pirate: -14 };
         // スキン変更（7クラス）
         function openSkins() {
             const u = user();
@@ -513,7 +515,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
                 const v = id && manifest(id);
                 const st = CardView.style(cls);
                 return `<div class="skin" style="--sk-bg:linear-gradient(180deg, hsl(${st.hue} ${st.sat}% 26%), hsl(${st.hue} ${st.sat}% 6%))">
-                    ${v ? `<img class="st" src="img/leaders/${id}${v}" alt="">` : ""}<div class="shade"></div>
+                    ${v ? `<img class="st" src="img/leaders/${id}${v}" alt="" style="${SKIN_SHIFT_X[id] ? `transform:translateX(calc(-50% + ${SKIN_SHIFT_X[id]}%))` : ""}">` : ""}<div class="shade"></div>
                     <div class="ft">${CardView.emblem(cls)}<div class="nm">${esc(it ? it.name : cls)}</div><button class="sv-btn" data-a="cls:${cls}">変更</button></div></div>`;
             }).join("")}</div>`;
             openModal("リーダースキン変更", html, [["close", "閉じる"]], (a) => {
