@@ -2488,3 +2488,35 @@ button.img-x:hover img { filter: brightness(1.2) drop-shadow(0 0 6px rgba(120, 1
 .mw-dots.err { color: #7a0e1e; font-weight: 700; }
 .mw-dots { left: 50%; bottom: auto; top: 88%; white-space: nowrap; }
 @media (max-height: 500px) { .mw-panel { height: calc(var(--u) * 72); } }
+
+/* ===== VS の下の帯（シャドバWB：大きな丸アイコン／名前／称号／ランク・グループ・MP） ===== */
+.mi-bar { display: none; }
+.mi-bar2 { position: absolute; z-index: 3; bottom: calc(var(--u) * 3); display: flex; align-items: center; gap: calc(var(--u) * 1.4); }
+.mi-side.left .mi-bar2 { left: calc(var(--u) * 5); }
+.mi-side.right .mi-bar2 { right: calc(var(--u) * 5); flex-direction: row-reverse; }
+.mi-icon { flex: none; width: calc(var(--u) * 13); height: calc(var(--u) * 13); border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+    background: #120c1c; border: calc(var(--u) * 0.45) solid #e9e2f3; box-shadow: 0 0 0 calc(var(--u) * 0.3) rgba(201, 165, 76, 0.8), 0 0 calc(var(--u) * 2) rgba(0, 0, 0, 0.8); }
+.mi-icon img { width: 118%; height: 118%; object-fit: cover; display: block; }
+.mi-icon .mi-emb-def .cls-logo { width: calc(var(--u) * 10); height: auto; }
+.mi-info { display: flex; flex-direction: column; gap: calc(var(--u) * 0.6); }
+.mi-side.right .mi-info { align-items: flex-end; }
+.mi-nm { font-size: max(12px, calc(var(--u) * 2.2)); color: #f4efe2; text-shadow: 0 1px 3px #000; padding: 0 calc(var(--u) * 1) calc(var(--u) * 0.6);
+    border-bottom: 1px solid rgba(233, 226, 243, 0.55); min-width: calc(var(--u) * 52); }
+.mi-side.right .mi-nm { text-align: right; }
+.mi-row { display: flex; align-items: flex-end; gap: calc(var(--u) * 2); }
+.mi-side.right .mi-row { flex-direction: row-reverse; }
+.mi-title { display: inline-flex; align-items: center; height: calc(var(--u) * 5.5); padding: 0 calc(var(--u) * 3); font-family: "Shippori Mincho", serif; font-size: max(11px, calc(var(--u) * 2)); color: #fff2d6;
+    background: linear-gradient(180deg, #4a2a5e, #24122e); border: 1px solid #c9a54c; clip-path: polygon(6% 0, 94% 0, 100% 50%, 94% 100%, 6% 100%, 0 50%); white-space: nowrap; }
+.mi-title-img { height: calc(var(--u) * 6); width: auto; }
+.mi-stats { display: flex; align-items: flex-end; gap: calc(var(--u) * 2); }
+.mi-st { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 0.3); }
+.mi-st small { font-size: max(9px, calc(var(--u) * 1.4)); color: #e9e2f3; letter-spacing: 0.1em; text-shadow: 0 1px 2px #000; }
+.mi-st img { width: calc(var(--u) * 5.5) !important; height: calc(var(--u) * 5.5) !important; }
+.mi-st .rank-icon { width: calc(var(--u) * 5.5); height: calc(var(--u) * 5.5); }
+.mi-st.mp b { font-family: "Cinzel", serif; font-weight: 600; font-size: max(13px, calc(var(--u) * 3)); color: #f4efe2; text-shadow: 0 1px 3px #000; line-height: calc(var(--u) * 5.5); }
+/* クラス名の下にリーダー名 */
+.mi-cls-txt { display: flex; flex-direction: column; line-height: 1.1; }
+.mi-cls-txt small { font-size: 0.55em; color: #e9e2f3; }
+.mi-side.right .mi-cls-txt { align-items: flex-end; }
+.mi-cls { bottom: calc(var(--u) * 21); }
+.mi-cls .cls-logo { width: calc(var(--u) * 8); height: calc(var(--u) * 8); }

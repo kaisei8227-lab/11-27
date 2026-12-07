@@ -2139,26 +2139,40 @@ function playMatchIntro(opts = {}) {
     let user = {};
     try { user = JSON.parse(localStorage.getItem("user") || "{}"); } catch (e) { /* なし */ }
     // ランクとグループの紋章（自分は手元の値、対人戦の相手はサーバーから届いた値。CPU は出さない）
-    const badges = (mp, group) => {
+    // ランク・グループ・MP の欄（見出し付き）。相手側は並びを逆に
+    const stats = (mp, group, mine) => {
         if (mp == null || typeof getRankInfo !== "function") return "";
         const rank = getRankInfo(mp).name;
-        const rk = typeof rankIconHtml === "function" ? `<span class="mi-rank-logo">${rankIconHtml(rank, 64, "")}</span>` : "";
-        const gp = group && typeof groupIconHtml === "function" ? `<span class="mi-rank-logo">${groupIconHtml(getGroupInfo(group), 64)}</span>` : "";
-        return rk + gp;
+        const cells = [
+            `<span class="mi-st"><small>ランク</small>${typeof rankIconHtml === "function" ? rankIconHtml(rank, 64, "") : ""}</span>`,
+            `<span class="mi-st"><small>グループ</small>${group && typeof groupIconHtml === "function" ? groupIconHtml(getGroupInfo(group), 64) : ""}</span>`,
+            `<span class="mi-st mp"><small>MP</small><b>${Number(mp).toLocaleString()}</b></span>`,
+        ];
+        return (mine ? cells : cells.reverse()).join("");
     };
+    const TITLE_IMG = { "2Pick王者": "img/ui/title_2pick.webp" };
     const side = (p, mine) => {
         const skin = p.leaderSkin || "";
+        const skinItem = typeof Cosmetics !== "undefined" && skin ? Cosmetics.get(skin) : null;
+        const leaderName = skinItem ? skinItem.name.split(/\s+/).pop() : "";
         const turn = (p === me) === meFirst ? "先攻" : "後攻";
         // アイコン：自分はプロフィールで選んだもの、対人戦の相手は相手が選んだもの、CPU はそのリーダーの丸アイコン
-        const iconImg = (id) => id ? `<img src="img/leaders/${id}_icon.webp" alt="" draggable="false" style="width:118%;height:118%;object-fit:cover;display:block;margin:-9%" onerror="this.remove()">` : "";
-        const emblem = mine && typeof Cosmetics !== "undefined" && Cosmetics.emblemHtml ? Cosmetics.emblemHtml(undefined, 44)
-            : (iconImg(p.isCPU ? p.leaderSkin : (p.emblem || p.leaderSkin)) || `<span class="mi-emb-def">${typeof classLogoHtml === "function" ? classLogoHtml(p.deckClass, "✦") : "✦"}</span>`);
-        const sub = mine ? badges(user.mp, user.group || (typeof GROUP_TABLE !== "undefined" ? GROUP_TABLE[0].name : ""))
-            : (!p.isCPU ? badges(p.mp, p.group) : "");
+        const iconImg = (id) => id ? `<img src="img/leaders/${id}_icon.webp" alt="" draggable="false" onerror="this.remove()">` : "";
+        const icon = iconImg(mine ? (typeof Cosmetics !== "undefined" && Cosmetics.emblemId ? Cosmetics.emblemId() : skin) : (p.isCPU ? skin : (p.emblem || skin)))
+            || `<span class="mi-emb-def">${typeof classLogoHtml === "function" ? classLogoHtml(p.deckClass, "✦") : "✦"}</span>`;
+        const st = mine ? stats(user.mp, user.group || (typeof GROUP_TABLE !== "undefined" ? GROUP_TABLE[0].name : ""), true)
+            : (!p.isCPU ? stats(p.mp, p.group, false) : "");
+        const plate = p.title ? (TITLE_IMG[p.title] ? `<img class="mi-title-img" src="${TITLE_IMG[p.title]}" alt="${esc(p.title)}">` : `<span class="mi-title">${esc(p.title)}</span>`) : "";
         return `<div class="mi-side ${mine ? "left" : "right"}">
             <div class="mi-art">${skin ? `<img src="img/leaders/${skin}.webp" alt="" draggable="false" onerror="this.remove()">` : ""}</div>
-            <div class="mi-cls">${typeof classLogoHtml === "function" ? classLogoHtml(p.deckClass, "") : ""}<span>${esc(p.deckClass || "")}</span><b class="mi-turn img"><img src="img/ui/badge_${turn === "先攻" ? "first" : "second"}.webp" alt="${turn}" draggable="false"></b></div>
-            <div class="mi-bar"><span class="mi-emb">${emblem}</span><span class="mi-name"><em>${esc(p.name || "")}</em>${p.title ? `<small>${esc(p.title)}</small>` : ""}</span><span class="mi-rank">${sub}</span></div>
+            <div class="mi-cls">${typeof classLogoHtml === "function" ? classLogoHtml(p.deckClass, "") : ""}<span class="mi-cls-txt"><span>${esc(p.deckClass || "")}</span>${leaderName ? `<small>${esc(leaderName)}</small>` : ""}</span><b class="mi-turn img"><img src="img/ui/badge_${turn === "先攻" ? "first" : "second"}.webp" alt="${turn}" draggable="false"></b></div>
+            <div class="mi-bar2">
+                <span class="mi-icon">${icon}</span>
+                <div class="mi-info">
+                    <div class="mi-nm">${esc(p.name || "")}</div>
+                    <div class="mi-row">${plate}<span class="mi-stats">${st}</span></div>
+                </div>
+            </div>
         </div>`;
     };
     const back = (p) => `<div class="mi-card ${p === me ? "l" : "r"}"><div class="mi-cback" style="background:${sleeveBg(p)}"></div><div class="mi-cface img"><img src="img/ui/card_${(p === me) === meFirst ? "first" : "second"}.webp" alt="" draggable="false"></div></div>`;
