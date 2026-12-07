@@ -2523,3 +2523,29 @@ button.img-x:hover img { filter: brightness(1.2) drop-shadow(0 0 6px rgba(120, 1
 /* クラスのロゴ・クラス名・リーダー名を 1.4 倍 */
 .mi-cls { font-size: max(18px, calc(var(--u) * 3.9)); bottom: calc(var(--u) * 22); }
 .mi-cls .cls-logo { width: calc(var(--u) * 11.2); height: calc(var(--u) * 11.2); }
+
+/* ===== VS画面：参考画像の配置に寄せる ===== */
+/* クラス（ロゴ＋クラス名＋リーダー名）は外側寄り、少し上 */
+.mi-side.left .mi-cls { left: calc(var(--u) * 17); }
+.mi-side.right .mi-cls { right: calc(var(--u) * 17); }
+.mi-cls { bottom: calc(var(--u) * 25); }
+/* 先攻/後攻の札は大きく、中央の光の柱寄り（クラス名と同じ高さ） */
+.mi-turn.img { width: calc(var(--u) * 19); height: calc(var(--u) * 19); bottom: calc(var(--u) * -4); }
+.mi-side.left .mi-turn.img { left: auto; right: calc(-100% - var(--u) * 0); }
+.mi-side .mi-cls .mi-turn.img { position: absolute; }
+.mi-side.left .mi-cls .mi-turn.img { left: calc(var(--u) * 52); right: auto; }
+.mi-side.right .mi-cls .mi-turn.img { right: calc(var(--u) * 52); left: auto; }
+/* 下の帯：大きな丸アイコンを内側へ、線を長く */
+.mi-side.left .mi-bar2 { left: calc(var(--u) * 15); }
+.mi-side.right .mi-bar2 { right: calc(var(--u) * 15); }
+.mi-bar2 { bottom: calc(var(--u) * 2.5); }
+.mi-icon { width: calc(var(--u) * 15); height: calc(var(--u) * 15); }
+.mi-nm { min-width: calc(var(--u) * 60); }
+/* VS の文字はカードが消えた後もはっきり */
+.match-intro.p-labels .mi-vs-text { opacity: 1; }
+.mi-vs-text { top: 40%; font-size: calc(var(--u) * 19); }
+/* 下の帯の後ろを少し暗く（文字を読みやすく） */
+.mi-vs::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(0deg, rgba(0, 0, 0, 0.55), transparent); pointer-events: none; }
+.mi-side.left .mi-cls .mi-turn.img { left: calc(var(--u) * 40); }
+.mi-side.right .mi-cls .mi-turn.img { right: calc(var(--u) * 40); }
+.mi-turn.img { width: calc(var(--u) * 17); height: calc(var(--u) * 17); bottom: calc(var(--u) * -3); }
