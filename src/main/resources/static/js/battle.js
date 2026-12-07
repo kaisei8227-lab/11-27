@@ -2087,6 +2087,45 @@ function chooseStage() {
 // マリガン・カットイン・メニュー・制限時間
 // ===================================================================
 // onDone(入れ替えるカードの配列) を呼ぶ
+// マッチング待ちの画面
+function showMatchWait(deck, user, label, onCancel, onCpu) {
+    hideMatchWait();
+    const skin = typeof Cosmetics !== "undefined" ? Cosmetics.leaderFor(deck.cls) : "";
+    const rank = typeof getRankInfo === "function" ? getRankInfo(user.mp || 0) : null;
+    const group = typeof getGroupInfo === "function" ? getGroupInfo(user) : null;
+    const stageBg = getComputedStyle($("board") || document.body).backgroundImage;
+    const el = document.createElement("div");
+    el.id = "match-wait";
+    el.className = "match-wait";
+    if (stageBg && stageBg !== "none") el.style.setProperty("--mw-bg", stageBg);
+    el.innerHTML = `
+        <div class="mw-inner">
+            <div class="mw-panel">
+                <div class="mw-art">${skin ? `<img src="img/leaders/${skin}.webp" alt="" draggable="false" onerror="this.remove()">` : ""}</div>
+                <div class="mw-head">${esc(label)}</div>
+                <div class="mw-deck">${typeof classLogoHtml === "function" ? classLogoHtml(deck.cls, "") : ""}<span>${esc(deck.name)}</span></div>
+                <div class="mw-rank">${rank && typeof rankIconHtml === "function" ? rankIconHtml(rank.name, 150, "") : ""}
+                    <b>${rank ? esc(rank.name) : ""}</b>
+                    <span class="mw-mp">MP <em>${Number(user.mp || 0).toLocaleString()}</em></span>
+                    ${group && typeof groupIconHtml === "function" ? `<span class="mw-group">${groupIconHtml(group, 46)}<i>グループ<br>${esc(group.name)}</i></span>` : ""}</div>
+                <div class="mw-btnwrap">
+                    <div class="mw-ring"></div><div class="mw-ring r2"></div>
+                    <div class="mw-plate">マッチング中</div>
+                    <button type="button" class="mw-cancel" id="match-cancel"><img src="img/ui/btn_cancel_round.webp" alt="キャンセル" draggable="false"></button>
+                </div>
+                <button type="button" class="mw-cpu" id="match-cpu">CPU と対戦する</button>
+                <div class="mw-dots">対戦相手を探しています<span>.</span><span>.</span><span>.</span></div>
+            </div>
+        </div>`;
+    ($("board") || document.body).appendChild(el);
+    el.querySelector("#match-cancel").onclick = onCancel;
+    el.querySelector("#match-cpu").onclick = onCpu;
+}
+function hideMatchWait() {
+    const el = $("match-wait");
+    if (el) el.remove();
+}
+
 // ===================================================================
 // 対戦開始の演出（シャドバWB）
 //  マッチングしました → 魔法陣のワープ → 左右にリーダーが並ぶ VS → 2枚のカードがめくれて先攻/後攻 → 盤面へ
@@ -2119,18 +2158,23 @@ function playMatchIntro() {
         return `<div class="mi-side ${mine ? "left" : "right"}">
             <div class="mi-art">${skin ? `<img src="img/leaders/${skin}.webp" alt="" draggable="false" onerror="this.remove()">` : ""}</div>
             <div class="mi-cls">${typeof classLogoHtml === "function" ? classLogoHtml(p.deckClass, "") : ""}<span>${esc(p.deckClass || "")}</span><b class="mi-turn img"><img src="img/ui/badge_${turn === "先攻" ? "first" : "second"}.webp" alt="${turn}" draggable="false"></b></div>
-            <div class="mi-bar"><span class="mi-emb">${emblem}</span><span class="mi-name">${esc(p.name || "")}${p.title ? `<small>${esc(p.title)}</small>` : ""}</span><span class="mi-rank">${sub}</span></div>
+            <div class="mi-bar"><span class="mi-emb">${emblem}</span><span class="mi-name"><em>${esc(p.name || "")}</em>${p.title ? `<small>${esc(p.title)}</small>` : ""}</span><span class="mi-rank">${sub}</span></div>
         </div>`;
     };
     const back = (p) => `<div class="mi-card ${p === me ? "l" : "r"}"><div class="mi-cback" style="background:${sleeveBg(p)}"></div><div class="mi-cface img"><img src="img/ui/card_${(p === me) === meFirst ? "first" : "second"}.webp" alt="" draggable="false"></div></div>`;
     const el = document.createElement("div");
     el.className = "match-intro";
     el.innerHTML = `
-        <div class="mi-found"><img src="img/ui/banner_matched.webp" alt="マッチングしました" draggable="false"></div>
+        <div class="mi-found"><div class="mi-found-glow"></div><img src="img/ui/banner_matched.webp" alt="マッチングしました" draggable="false"></div>
         <div class="mi-warp"><div class="mi-circle"><i></i><i></i><i></i></div></div>
         <div class="mi-vs">${side(me, true)}${side(opp, false)}<div class="mi-beam"></div><div class="mi-vs-text">VS</div>${back(me)}${back(opp)}</div>
         <div class="mi-flash"></div>`;
+    // VS の背景はステージの絵（左は青、右は赤みがかる）
+    const stageBg = getComputedStyle($("board") || document.body).backgroundImage;
+    if (stageBg && stageBg !== "none") el.style.setProperty("--mi-stage", stageBg);
     ($("board") || document.body).appendChild(el);
+    const wait = $("match-wait");
+    if (wait) wait.classList.add("found"); // 待ち画面をぼかして、その上に「マッチングしました」
     return new Promise((resolve) => {
         let done = false;
         const timers = [];
@@ -2142,16 +2186,16 @@ function playMatchIntro() {
             el.classList.add("out");
             // リーダーに光が降りてくる
             document.querySelectorAll(".leader").forEach((l) => { l.classList.remove("mi-arrive"); void l.offsetWidth; l.classList.add("mi-arrive"); });
-            setTimeout(() => { el.remove(); UI.introPlaying = false; resolve(); }, 450);
+            setTimeout(() => { el.remove(); hideMatchWait(); UI.introPlaying = false; resolve(); }, 450);
         };
         el.addEventListener("pointerdown", finish);
         at(0, () => el.classList.add("p-found"));
-        at(1000, () => el.classList.add("p-warp"));
-        at(1900, () => el.classList.add("p-vs"));
-        at(3200, () => el.classList.add("p-cards"));
-        at(3700, () => el.classList.add("p-flip"));
-        at(5000, () => el.classList.add("p-labels"));
-        at(6000, finish);
+        at(1300, () => { el.classList.add("p-warp"); hideMatchWait(); });
+        at(2200, () => el.classList.add("p-vs"));
+        at(3300, () => el.classList.add("p-cards"));
+        at(3800, () => el.classList.add("p-flip"));
+        at(5100, () => el.classList.add("p-labels"));
+        at(6400, finish);
     });
 }
 
@@ -2456,24 +2500,16 @@ function startRank(opts = {}) {
     UI.deckClassKey = CLASS_KEY[myDeck.cls] || "noble";
     const me = { id: user.id, name: user.username || "あなた" };
 
-    // マッチング待ちの表示（キャンセル可）
-    const box = $("modal-box");
-    box.innerHTML = `<h3>対戦相手を探しています…</h3>
-        <div class="choices">
-            <button type="button" id="match-cpu">CPU と対戦する</button>
-            <button type="button" id="match-cancel" class="round-img"><img src="img/ui/btn_cancel_round.webp" alt="キャンセル" draggable="false"></button>
-        </div>`;
-    $("modal").classList.remove("hidden");
-    $("match-cancel").onclick = () => {
+    // マッチング待ちの表示（シャドバWB：バトルボタンが「キャンセル」になり、周りに光の輪が広がる）
+    showMatchWait(myDeck, user, label, () => {
         RankMatch.cancel(me);
         location.href = mode === "2pick" ? "twopick.html" : "home.html";
-    };
-    // 相手が見つからない時は CPU 戦に切り替えられる（MP は増減するが、グループの判定には数えない）
-    $("match-cpu").onclick = () => {
+    }, () => {
+        // 相手が見つからない時は CPU 戦に切り替えられる（MP は増減するが、グループの判定には数えない）
         RankMatch.cancel(me);
-        $("modal").classList.add("hidden");
+        hideMatchWait();
         startCpuBattle(mode === "2pick" ? "2pick-cpu" : "rank-cpu", myDeck);
-    };
+    });
 
     const eq = typeof Cosmetics !== "undefined" ? Cosmetics.equipped() : {};
     RankMatch.start(me, myDeck.ids, {
@@ -2486,6 +2522,7 @@ function startRank(opts = {}) {
         onStart: (client, startMsg) => {
             $("modal").classList.add("hidden");
             client.me.deckClass = myDeck.cls;
+            UI.matchedFromWait = true;
             UI.mode = mode; // 対人戦（ランクはグループ判定の対象）
             UI.timerEnabled = true;
             applyPlayerInfo(client, startMsg);
@@ -2499,15 +2536,11 @@ function startRank(opts = {}) {
         onDesync: () => addLog("通信エラー：盤面がずれました"),
         onError: (msg) => {
             if (UI.mode === "rank-cpu" || UI.mode === "2pick-cpu") return; // CPU 戦に切り替え済み
-            box.innerHTML = `<h3>${esc(msg)}</h3>
-                <div class="choices">
-                    <button type="button" id="err-cpu">CPU と対戦する</button>
-                    <button type="button" onclick="location.href='home.html'">戻る</button>
-                </div>`;
-            $("err-cpu").onclick = () => {
-                $("modal").classList.add("hidden");
-                startCpuBattle(mode === "2pick" ? "2pick-cpu" : "rank-cpu", myDeck);
-            };
+            // 待ち画面のまま、メッセージだけ差し替える（CPU 戦ボタンはそのまま使える）
+            const dots = document.querySelector("#match-wait .mw-dots");
+            if (dots) { dots.textContent = msg; dots.classList.add("err"); }
+            const plate = document.querySelector("#match-wait .mw-plate");
+            if (plate) plate.textContent = "接続できません";
         },
         reveal: (viewer, cards) => reveal(viewer, cards),
     });
