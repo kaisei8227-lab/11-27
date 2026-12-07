@@ -2309,3 +2309,90 @@ body.big-leaders .field.mine { top: 49%; }
 .mg-card { --fw: calc(var(--mgw) * 0.128); }
 .mulligan-sub { position: absolute; left: 18%; right: 18%; top: 46.3%; height: 7.5%; display: flex; align-items: center; justify-content: center; margin: 0; opacity: 0; font-size: max(12px, calc(var(--mgw) * 0.026)); color: #eef3ff; background: #0b1630; transition: opacity 0.2s; }
 .mulligan-sub.show { opacity: 1; }
+
+/* ===== 対戦開始の演出 ===== */
+.match-intro { position: absolute; inset: 0; z-index: 200; overflow: hidden; background: rgba(4, 6, 14, 0.7); transition: opacity 0.45s; cursor: pointer; }
+.match-intro.out { opacity: 0; pointer-events: none; }
+.match-intro > div { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+
+/* 1. マッチングしました */
+.mi-found { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 1.5);
+    font-family: "Shippori Mincho", serif; font-size: max(15px, calc(var(--u) * 3)); color: #eaf4ff; letter-spacing: 0.15em;
+    background: linear-gradient(90deg, transparent, rgba(20, 60, 120, 0.85) 25%, rgba(20, 60, 120, 0.85) 75%, transparent) center / 100% calc(var(--u) * 22) no-repeat; }
+.mi-found-ic { font-size: calc(var(--u) * 8); color: #9fe0ff; text-shadow: 0 0 calc(var(--u) * 2) #3fb6ff; }
+.match-intro.p-found .mi-found { opacity: 1; animation: mi-in 0.35s ease-out; }
+.match-intro.p-warp .mi-found { opacity: 0; transition: opacity 0.3s; }
+
+/* 2. 魔法陣のワープ */
+.mi-warp { display: grid; place-items: center; background: radial-gradient(circle, #0b3a7a 0%, #04122e 55%, #000 100%); }
+.mi-circle { position: relative; width: calc(var(--u) * 50); aspect-ratio: 1; }
+.mi-circle i { position: absolute; inset: 0; border-radius: 50%; border: calc(var(--u) * 0.5) solid #4fd2ff; box-shadow: 0 0 calc(var(--u) * 2) #2fb0ff, inset 0 0 calc(var(--u) * 2) #2fb0ff; }
+.mi-circle i:nth-child(2) { inset: 18%; border-style: dashed; animation: mi-spin 2s linear infinite; }
+.mi-circle i:nth-child(3) { inset: 36%; border-width: calc(var(--u) * 0.8); animation: mi-spin 1.4s linear infinite reverse; }
+.match-intro.p-warp .mi-warp { opacity: 1; transition: opacity 0.25s; }
+.match-intro.p-warp .mi-circle { animation: mi-zoom 0.9s ease-in forwards; }
+.match-intro.p-vs .mi-warp { opacity: 0; transition: opacity 0.2s; }
+
+/* 3. VS */
+.mi-vs { background: #06060c; }
+.match-intro.p-vs .mi-vs { opacity: 1; }
+.mi-side { position: absolute; top: 0; bottom: 0; width: 56%; overflow: hidden; transition: transform 0.55s cubic-bezier(.2, .9, .3, 1); }
+.mi-side.left { left: 0; clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); background: linear-gradient(120deg, #0d1d44, #1c3c86 60%, #2a5ad0); transform: translateX(-100%); }
+.mi-side.right { right: 0; clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); background: linear-gradient(240deg, #3a0c22, #7a1c40 60%, #c03060); transform: translateX(100%); }
+.match-intro.p-vs .mi-side { transform: none; }
+.mi-art { position: absolute; inset: 0; }
+.mi-art img { position: absolute; top: -4%; height: 112%; width: auto; filter: drop-shadow(0 0 calc(var(--u) * 3) rgba(0, 0, 0, 0.8)); animation: mi-drift 4s ease-out forwards; }
+.mi-side.left .mi-art img { left: 4%; }
+.mi-side.right .mi-art img { right: 4%; }
+.mi-side::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0, 0, 0, 0.85) 0%, transparent 35%); }
+.mi-cls { position: absolute; z-index: 2; bottom: calc(var(--u) * 15); display: flex; align-items: center; gap: calc(var(--u) * 1); font-family: "Shippori Mincho", serif; font-size: max(13px, calc(var(--u) * 2.8)); color: #fff; text-shadow: 0 2px 4px #000; }
+.mi-side.left .mi-cls { left: calc(var(--u) * 8); }
+.mi-side.right .mi-cls { right: calc(var(--u) * 8); flex-direction: row-reverse; }
+.mi-cls .cls-logo { width: calc(var(--u) * 6); height: calc(var(--u) * 6); object-fit: contain; }
+.mi-turn { margin: 0 calc(var(--u) * 1.5); padding: calc(var(--u) * 0.3) calc(var(--u) * 1.6); font-size: 1.1em; border: 1px solid #e8c56a; background: rgba(30, 20, 5, 0.75); color: #ffe39a; opacity: 0; transform: scale(1.6); transition: opacity 0.3s, transform 0.3s; }
+.mi-turn.second { color: #d9d2ff; border-color: #a99ae0; }
+.match-intro.p-labels .mi-turn { opacity: 1; transform: none; }
+.mi-bar { position: absolute; z-index: 2; bottom: calc(var(--u) * 3); display: flex; align-items: center; gap: calc(var(--u) * 1.4); padding: calc(var(--u) * 0.8) calc(var(--u) * 2.4); background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(201, 165, 76, 0.6); color: #f2ecdc; font-size: max(11px, calc(var(--u) * 1.8)); }
+.mi-side.left .mi-bar { left: calc(var(--u) * 4); }
+.mi-side.right .mi-bar { right: calc(var(--u) * 4); flex-direction: row-reverse; text-align: right; }
+.mi-emb { width: calc(var(--u) * 6); height: calc(var(--u) * 6); display: grid; place-items: center; border-radius: 50%; overflow: hidden; background: #111; border: 1px solid #c9a54c; }
+.mi-emb img, .mi-emb > * { max-width: 100%; max-height: 100%; }
+.mi-emb-def .cls-logo { width: calc(var(--u) * 4.5); }
+.mi-name { display: flex; flex-direction: column; font-size: 1.15em; }
+.mi-name small { font-size: 0.7em; color: #e8c56a; }
+.mi-rank { color: #9fd0ff; }
+.mi-beam { position: absolute; left: 50%; top: 0; bottom: 0; width: calc(var(--u) * 1.2); transform: translateX(-50%) scaleY(0); background: linear-gradient(90deg, transparent, #bfefff, #fff, #bfefff, transparent); box-shadow: 0 0 calc(var(--u) * 5) calc(var(--u) * 1.5) rgba(110, 200, 255, 0.85); transition: transform 0.4s 0.35s ease-out; }
+.match-intro.p-vs .mi-beam { transform: translateX(-50%) scaleY(1); }
+.mi-vs-text { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(2.4); opacity: 0; font-family: "Cinzel", serif; font-weight: 700; font-size: calc(var(--u) * 16); color: #fff;
+    text-shadow: 0 0 calc(var(--u) * 2) #6fd0ff, 0 0 calc(var(--u) * 6) #2a8fff; transition: transform 0.35s 0.55s cubic-bezier(.2, 1.4, .4, 1), opacity 0.2s 0.55s; }
+.match-intro.p-vs .mi-vs-text { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.match-intro.p-cards .mi-vs-text { opacity: 0.25; transition: opacity 0.3s; }
+
+/* 4. 先攻/後攻のカード */
+.mi-card { position: absolute; top: 42%; width: calc(var(--u) * 17); aspect-ratio: 3 / 4; transform: translate(-50%, -50%) scale(0.3); opacity: 0; perspective: 800px; transition: transform 0.35s cubic-bezier(.2, 1.3, .4, 1), opacity 0.25s, top 0.5s, left 0.5s; }
+.mi-card.l { left: 40%; }
+.mi-card.r { left: 60%; }
+.match-intro.p-cards .mi-card { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.mi-cback, .mi-cface { position: absolute; inset: 0; border: 2px solid #d9b45c; backface-visibility: hidden; transition: transform 0.5s ease-in-out; background-size: cover !important; background-position: center !important; box-shadow: 0 0 calc(var(--u) * 2) rgba(0, 0, 0, 0.8); }
+.mi-cface { transform: rotateY(180deg); display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #3a2a10, #120b03 80%) !important; }
+.mi-cface span { font-family: "Shippori Mincho", serif; font-weight: 800; font-size: calc(var(--u) * 6.5); line-height: 1.05; text-align: center;
+    background: linear-gradient(180deg, #fff3c4, #e6b848 55%, #9a6410); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 calc(var(--u) * 1) rgba(255, 200, 80, 0.6)); }
+.mi-cface.second { background: radial-gradient(circle at 50% 40%, #241e3a, #0a0814 80%) !important; border-color: #a99ae0; }
+.mi-cface.second span { background: linear-gradient(180deg, #f2efff, #b6a8f0 55%, #5a4aa0); -webkit-background-clip: text; background-clip: text; }
+.match-intro.p-flip .mi-cback { transform: rotateY(180deg); }
+.match-intro.p-flip .mi-cface { transform: rotateY(360deg); }
+.match-intro.p-labels .mi-card { opacity: 0; transform: translate(-50%, -50%) scale(0.4); top: 80%; }
+.match-intro.p-labels .mi-card.l { left: 22%; }
+.match-intro.p-labels .mi-card.r { left: 78%; }
+
+/* 5. 盤面へ：リーダーに光が降りる */
+.mi-flash { background: #fff; }
+.match-intro.out .mi-flash { animation: mi-flash 0.45s ease-out; }
+.leader.mi-arrive { animation: mi-arrive 0.7s ease-out; }
+
+@keyframes mi-in { from { opacity: 0; transform: scaleY(0.2); } }
+@keyframes mi-spin { to { transform: rotate(360deg); } }
+@keyframes mi-zoom { 0% { transform: scale(0.6) rotate(0); opacity: 1; } 80% { opacity: 1; } 100% { transform: scale(5) rotate(90deg); opacity: 0; } }
+@keyframes mi-drift { from { transform: translateX(0) scale(1.06); } to { transform: translateX(0) scale(1); } }
+@keyframes mi-flash { 0% { opacity: 0.85; } 100% { opacity: 0; } }
+@keyframes mi-arrive { 0% { filter: brightness(3) drop-shadow(0 0 30px #8fd8ff); opacity: 0; } 40% { opacity: 1; } 100% { filter: none; } }

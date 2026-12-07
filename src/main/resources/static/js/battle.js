@@ -225,7 +225,7 @@ function render() {
 
     // ランクマッチのマリガン
     if (UI.ctrl && UI.ctrl.needsMulligan && !UI.ended) {
-        if (UI.ctrl.needsMulligan() && !UI.mulliganOpen) {
+        if (UI.ctrl.needsMulligan() && !UI.mulliganOpen && !UI.introPlaying) {
             openMulligan((cards) => UI.ctrl.mulligan(cards));
         } else if (game.phase === "play" && UI.mulliganOpen) {
             closeMulligan();
@@ -2028,7 +2028,7 @@ function startCpuBattle(mode, presetDeck) {
     (async () => {
         ctrl.busy = true;
         render();
-        await banner(game.players[0] === me ? "先攻" : "後攻");
+        await playMatchIntro();
         // マリガン: 自分は選んで入れ替え、CPU はコスト5以上を入れ替える
         const swap = await new Promise((resolve) => openMulligan(resolve));
         closeMulligan();
@@ -2087,6 +2087,63 @@ function chooseStage() {
 // マリガン・カットイン・メニュー・制限時間
 // ===================================================================
 // onDone(入れ替えるカードの配列) を呼ぶ
+// ===================================================================
+// 対戦開始の演出（シャドバWB）
+//  マッチングしました → 魔法陣のワープ → 左右にリーダーが並ぶ VS → 2枚のカードがめくれて先攻/後攻 → 盤面へ
+//  画面のどこかをタップすると飛ばせる
+// ===================================================================
+function playMatchIntro() {
+    const me = UI.me, opp = UI.opp;
+    if (!me || !opp) return Promise.resolve();
+    UI.introPlaying = true;
+    const meFirst = UI.game.players[0] === me;
+    let user = {};
+    try { user = JSON.parse(localStorage.getItem("user") || "{}"); } catch (e) { /* なし */ }
+    const myRank = typeof getRankInfo === "function" && user.mp != null ? getRankInfo(user.mp).name : "";
+    const side = (p, mine) => {
+        const skin = p.leaderSkin || "";
+        const turn = (p === me) === meFirst ? "先攻" : "後攻";
+        const emblem = mine && typeof Cosmetics !== "undefined" && Cosmetics.emblemHtml ? Cosmetics.emblemHtml(undefined, 44) : `<span class="mi-emb-def">${typeof classLogoHtml === "function" ? classLogoHtml(p.deckClass, "✦") : "✦"}</span>`;
+        const sub = mine ? (myRank ? `${esc(myRank)}${user.mp != null ? `　MP ${Number(user.mp).toLocaleString()}` : ""}` : "") : (p.isCPU ? "CPU" : "");
+        return `<div class="mi-side ${mine ? "left" : "right"}">
+            <div class="mi-art">${skin ? `<img src="img/leaders/${skin}.webp" alt="" draggable="false" onerror="this.remove()">` : ""}</div>
+            <div class="mi-cls">${typeof classLogoHtml === "function" ? classLogoHtml(p.deckClass, "") : ""}<span>${esc(p.deckClass || "")}</span><b class="mi-turn ${turn === "先攻" ? "first" : "second"}">${turn}</b></div>
+            <div class="mi-bar"><span class="mi-emb">${emblem}</span><span class="mi-name">${esc(p.name || "")}${p.title ? `<small>${esc(p.title)}</small>` : ""}</span><span class="mi-rank">${sub}</span></div>
+        </div>`;
+    };
+    const back = (p) => `<div class="mi-card ${p === me ? "l" : "r"}"><div class="mi-cback" style="background:${sleeveBg(p)}"></div><div class="mi-cface ${(p === me) === meFirst ? "first" : "second"}"><span>${(p === me) === meFirst ? "先<br>攻" : "後<br>攻"}</span></div></div>`;
+    const el = document.createElement("div");
+    el.className = "match-intro";
+    el.innerHTML = `
+        <div class="mi-found"><div class="mi-found-ic">⚔</div><div>マッチングしました</div></div>
+        <div class="mi-warp"><div class="mi-circle"><i></i><i></i><i></i></div></div>
+        <div class="mi-vs">${side(me, true)}${side(opp, false)}<div class="mi-beam"></div><div class="mi-vs-text">VS</div>${back(me)}${back(opp)}</div>
+        <div class="mi-flash"></div>`;
+    ($("board") || document.body).appendChild(el);
+    return new Promise((resolve) => {
+        let done = false;
+        const timers = [];
+        const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+        const finish = () => {
+            if (done) return;
+            done = true;
+            timers.forEach(clearTimeout);
+            el.classList.add("out");
+            // リーダーに光が降りてくる
+            document.querySelectorAll(".leader").forEach((l) => { l.classList.remove("mi-arrive"); void l.offsetWidth; l.classList.add("mi-arrive"); });
+            setTimeout(() => { el.remove(); UI.introPlaying = false; resolve(); }, 450);
+        };
+        el.addEventListener("pointerdown", finish);
+        at(0, () => el.classList.add("p-found"));
+        at(1000, () => el.classList.add("p-warp"));
+        at(1900, () => el.classList.add("p-vs"));
+        at(3200, () => el.classList.add("p-cards"));
+        at(3700, () => el.classList.add("p-flip"));
+        at(5000, () => el.classList.add("p-labels"));
+        at(6000, finish);
+    });
+}
+
 function openMulligan(onDone) {
     UI.mulliganOpen = true;
     const root = $("mulligan");
@@ -2416,9 +2473,10 @@ function startRank(opts = {}) {
             UI.mode = mode; // 対人戦（ランクはグループ判定の対象）
             UI.timerEnabled = true;
             applyPlayerInfo(client, startMsg);
+            UI.introPlaying = true; // 演出の間はマリガンを開かない
             BattleUI.attach(client);
             addLog(`${label}が開始しました`);
-            banner(client.game.players[0] === client.me ? "先攻" : "後攻", false);
+            playMatchIntro().then(() => render());
         },
         onUpdate: () => render(),
         onGameOver: (winner, game, isWin) => showResult(isWin),
