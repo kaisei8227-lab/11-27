@@ -2399,3 +2399,7 @@ body.big-leaders .field.mine { top: 49%; }
 /* VS画面：対戦相手のリーダーは左右反転して向かい合わせる */
 .mi-side.right .mi-art img { transform: scaleX(-1); animation-name: mi-drift-flip; }
 @keyframes mi-drift-flip { from { transform: scaleX(-1) scale(1.06); } to { transform: scaleX(-1) scale(1); } }
+.mi-rank { display: flex; align-items: center; gap: calc(var(--u) * 1); }
+.mi-rank-logo { display: inline-flex; width: calc(var(--u) * 7); height: calc(var(--u) * 7); margin: calc(var(--u) * -1.5) 0; }
+.mi-rank-logo img { width: 100% !important; height: 100% !important; }
+.mi-mp { font-family: "Cinzel", serif; color: #9fd0ff; }

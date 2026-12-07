@@ -2104,7 +2104,9 @@ function playMatchIntro() {
         const skin = p.leaderSkin || "";
         const turn = (p === me) === meFirst ? "先攻" : "後攻";
         const emblem = mine && typeof Cosmetics !== "undefined" && Cosmetics.emblemHtml ? Cosmetics.emblemHtml(undefined, 44) : `<span class="mi-emb-def">${typeof classLogoHtml === "function" ? classLogoHtml(p.deckClass, "✦") : "✦"}</span>`;
-        const sub = mine ? (myRank ? `${esc(myRank)}${user.mp != null ? `　MP ${Number(user.mp).toLocaleString()}` : ""}` : "") : (p.isCPU ? "CPU" : "");
+        // ランクは紋章のロゴで（名前はマウスを乗せた時に出る）
+        const rankLogo = myRank && typeof rankIconHtml === "function" ? `<span class="mi-rank-logo" title="${esc(myRank)}">${rankIconHtml(myRank, 64)}</span>` : "";
+        const sub = mine ? `${rankLogo}${user.mp != null ? `<span class="mi-mp">MP ${Number(user.mp).toLocaleString()}</span>` : ""}` : (p.isCPU ? "CPU" : "");
         return `<div class="mi-side ${mine ? "left" : "right"}">
             <div class="mi-art">${skin ? `<img src="img/leaders/${skin}.webp" alt="" draggable="false" onerror="this.remove()">` : ""}</div>
             <div class="mi-cls">${typeof classLogoHtml === "function" ? classLogoHtml(p.deckClass, "") : ""}<span>${esc(p.deckClass || "")}</span><b class="mi-turn ${turn === "先攻" ? "first" : "second"}">${turn}</b></div>
