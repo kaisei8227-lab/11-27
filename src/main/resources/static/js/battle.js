@@ -1407,16 +1407,18 @@ function handleBattleVictory() {
     const mpGain = beforeGroup.mpBonus || 100;
     const result = updateRankGroup(user, true);
     const coinGain = 150;
-    user.mp = oldMp + mpGain;
+    const rp = typeof applyRankMp === "function" ? applyRankMp(user, mpGain, true) : (user.mp = oldMp + mpGain, { event: null, mpGain });
     user.coin = (user.coin || 0) + coinGain;
     localStorage.setItem("user", JSON.stringify(user));
     if (typeof isMasterRank === "function" && isMasterRank(user.mp) && typeof Cosmetics !== "undefined") Cosmetics.grant("title_master");
 
     const newRank = typeof getRankInfo === "function" ? getRankInfo(user.mp) : { name: "Beginner 0" };
     return {
-        mpGain,
+        mpGain: rp.mpGain,
+        promoEvent: rp.event,
+        promo: rp.promo || null,
         coinGain,
-        groupName: beforeGroup.name,
+        groupName: rp.event && rp.event !== "start" ? "" : beforeGroup.name,
         streakLabel: "グループ",
         streakText: groupText(user, result),
         winStreak: user.winStreak,
@@ -1433,11 +1435,12 @@ function handleBattleDefeat() {
     user.totalBattles = (user.totalBattles || 0) + 1;
     user.losses = (user.losses || 0) + 1;
     user.winStreak = 0;
-    user.mp = Math.max(0, (user.mp || 0) - 30);
+    const rp = typeof applyRankMp === "function" ? applyRankMp(user, -mpLoss, false) : (user.mp = Math.max(0, (user.mp || 0) - 30), { event: null, mpGain: -mpLoss });
     const result = updateRankGroup(user, false);
     localStorage.setItem("user", JSON.stringify(user));
     return {
-        mpGain: -mpLoss, coinGain: 0, groupName: result.group.name, isRankUp: false, newRankName: "",
+        mpGain: rp.mpGain, promoEvent: rp.event, promo: rp.promo || null,
+        coinGain: 0, groupName: result.group.name, isRankUp: false, newRankName: "",
         streakLabel: "グループ", streakText: groupText(user, result),
     };
 }
@@ -1480,12 +1483,12 @@ function handleStageVictory() {
     const user = JSON.parse(localStorage.getItem("user") || "{}");
     const oldRank = typeof getRankInfo === "function" ? getRankInfo(user.mp || 0) : { name: "" };
     user.coin = (user.coin || 0) + 200;
-    user.mp = (user.mp || 0) + 100;
+    const rp = typeof applyRankMp === "function" ? applyRankMp(user, 100, true, { countsForPromo: false }) : (user.mp = (user.mp || 0) + 100, { event: null, mpGain: 100 });
     user.clearedStage = Math.max(typeof user.clearedStage === "number" ? user.clearedStage : 0, UI.stageId);
     localStorage.setItem("user", JSON.stringify(user));
     const newRank = typeof getRankInfo === "function" ? getRankInfo(user.mp) : { name: "" };
     return {
-        mpGain: 100, coinGain: 200, groupName: "",
+        mpGain: rp.mpGain, promoEvent: rp.event, promo: rp.promo || null, coinGain: 200, groupName: "",
         isRankUp: oldRank.name !== newRank.name, newRankName: newRank.name,
         streakLabel: "ステージ", streakText: `${UI.stage.name} クリア`,
     };
@@ -1545,7 +1548,9 @@ function showResultModal(isWin, data) {
     // 2Pick・パズルは開始時に自分の戻り先ボタン名を入れているので、そのままにする
     if (!(window.BATTLE_CONFIG || {}).backTo) $("btn-home").textContent = "ホームへ戻る";
     const mp = $("res-mp");
-    mp.textContent = data.mpGain >= 0
+    mp.textContent = data.promoEvent === "continue" || data.promoEvent === "success"
+        ? "昇格戦中（変動なし）"
+        : data.mpGain >= 0
         ? `+${data.mpGain} MP${data.groupName ? ` (${data.groupName}${data.groupMult ? ` ×${Number(data.groupMult).toFixed(1)}` : ""})` : ""}`
         : `${data.mpGain} MP`;
     mp.classList.toggle("minus", data.mpGain < 0);
@@ -1563,13 +1568,83 @@ function showResultModal(isWin, data) {
     $("res-bp").textContent = (data.bpText || "").replace("バトルパス ", "");
     $("res-rank-row").classList.toggle("hidden", !data.isRankUp);
     $("res-rank").textContent = data.newRankName;
+    renderPromoPanel(data);
     // シャドバWBのように、まず大きな「WIN / LOSE」を出してからリザルトを開く
     const promo = () => { if (isWin && data.promotedGroup) showGroupPromotion(data.promotedGroup); };
     const note = isWin && UI.opp.leader.hp > 0 ? "対戦相手がリタイアしました。" : (!isWin && UI.me.leader.hp > 0 && UI.me.deck.length > 0 ? "リタイアしました。" : "");
-    winSplash(isWin, note).then(() => {
-        r.classList.remove("hidden");
+    const rankUp = () => {
         if (isWin && data.isRankUp && data.newRankName) showRankUp(data.newRankName, promo);
         else promo();
+    };
+    winSplash(isWin, note).then(() => {
+        r.classList.remove("hidden");
+        const ev = data.promoEvent;
+        if (ev === "start") promoCutin("start").then(rankUp);
+        else if (ev === "success") promoCutin("success").then(rankUp);
+        else if (ev === "fail") promoCutin("fail").then(promo);
+        else rankUp();
+    });
+}
+
+// リザルトの「昇格戦」欄（今のランク → ●●● → 昇格先のランク、3戦中2勝で昇格）
+function renderPromoPanel(data) {
+    let el = $("res-promo");
+    if (!el) {
+        el = document.createElement("div");
+        el.id = "res-promo";
+        el.className = "res-promo";
+        $("result").querySelector(".reward-grid").after(el);
+    }
+    const p = data.promo;
+    if (!p || !data.promoEvent) { el.classList.add("hidden"); el.innerHTML = ""; return; }
+    const results = p.results || [];
+    const dots = [];
+    for (let i = 0; i < PROMO_GAMES; i++) {
+        const r = results[i];
+        dots.push(`<i class="pr-dot ${r === true ? "win" : r === false ? "lose" : ""}${i === results.length - 1 && data.promoEvent !== "start" ? " now" : ""}">${r === true ? "WIN" : r === false ? "LOSE" : ""}</i>`);
+    }
+    const state = data.promoEvent === "success" ? `<b class="pr-state ok">昇格成功</b>`
+        : data.promoEvent === "fail" ? `<b class="pr-state ng">昇格失敗</b>`
+        : `<span class="pr-rule">${PROMO_GAMES}戦中${PROMO_WINS}勝で昇格</span>`;
+    const icon = (name, size) => typeof rankIconHtml === "function" ? rankIconHtml(name, size) : "";
+    el.innerHTML = `
+        <div class="pr-head"><b class="pr-label">昇格戦</b><span class="pr-from">${esc(p.from)}</span>${state}</div>
+        <div class="pr-track">
+            <span class="pr-emb">${icon(p.from, 46)}</span>
+            <span class="pr-arrow">›</span>${dots.join('<span class="pr-arrow">›</span>')}<span class="pr-arrow">›</span>
+            <span class="pr-emb target">${icon(p.target, 54)}<small>${esc(p.target)}</small></span>
+        </div>`;
+    el.classList.remove("hidden");
+}
+
+// 「昇格戦突入」「昇格戦突破」「昇格戦失敗」の演出（炎と金の飾り枠。タップで早送り）
+function promoCutin(kind) {
+    const text = kind === "success" ? "昇格戦突破" : kind === "fail" ? "昇格失敗" : "昇格戦突入";
+    const el = document.createElement("div");
+    el.className = `promo-cutin ${kind}`;
+    el.innerHTML = `
+        <div class="pc-fire l"></div><div class="pc-fire r"></div>
+        <div class="pc-glow"></div>
+        <div class="pc-frame">
+            <div class="pc-orn top"><i></i><b></b><i></i></div>
+            <div class="pc-text">${text.split("").map((c, i) => `<span style="--i:${i}">${c}</span>`).join("")}</div>
+            <div class="pc-orn bottom"><i></i><b></b><i></i></div>
+        </div>
+        <div class="pc-sparks">${Array.from({ length: 18 }, (_, i) => `<em style="--x:${Math.round(Math.random() * 100)}%;--d:${(Math.random() * 1.2).toFixed(2)}s;--s:${(0.6 + Math.random() * 0.9).toFixed(2)}"></em>`).join("")}</div>`;
+    ($("result") || document.body).appendChild(el);
+    if (kind !== "fail" && typeof GothicSoundManager !== "undefined" && GothicSoundManager.playGothicVictoryAnthem) {
+        try { GothicSoundManager.playGothicVictoryAnthem(); } catch (e) { /* 音が鳴らなくても続ける */ }
+    }
+    return new Promise((resolve) => {
+        let done = false;
+        const close = () => {
+            if (done) return;
+            done = true;
+            el.classList.add("out");
+            setTimeout(() => { el.remove(); resolve(); }, 450);
+        };
+        el.onclick = close;
+        setTimeout(close, kind === "fail" ? 2400 : 3000);
     });
 }
 

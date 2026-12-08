@@ -77,6 +77,14 @@
         .mp-row { width: 100%; max-width: 360px; display: flex; justify-content: space-between; font-size: 30px; font-family: 'Times New Roman', serif; color: #fff4d0; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
         .bar { width: 100%; max-width: 360px; height: 14px; border-radius: 7px; background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 230, 160, 0.4); overflow: hidden; }
         .bar div { height: 100%; background: linear-gradient(90deg, #2f6fd6, #6fb8ff); }
+        .promo-mini { width: 100%; max-width: 360px; display: flex; align-items: center; gap: 10px; margin-top: 4px; font-family: 'Times New Roman', serif; color: #fff4d0; font-size: 20px; }
+        .promo-mini b { background: linear-gradient(180deg, #fff6c8, #ffc94a 55%, #c27a12); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 6px rgba(255,170,40,.8)); letter-spacing: .08em; }
+        .pm-dots { display: flex; gap: 6px; }
+        .pm-dots i { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #2b2533, #0b0910); border: 2px solid #6b5636; }
+        .pm-dots i.w { background: radial-gradient(circle at 40% 35%, #fff2b5, #f2b33a 55%, #8a5208); border-color: #ffe08a; box-shadow: 0 0 8px rgba(255,190,60,.85); }
+        .pm-dots i.l { background: radial-gradient(circle at 40% 35%, #6c7088, #2a2c3c 70%); border-color: #8a8ea6; }
+        .pm-to { margin-left: auto; color: #ffe7a8; }
+        @media (max-height: 500px) { .promo-mini { font-size: 11px; gap: 6px; margin-top: 2px; } .pm-dots i { width: 10px; height: 10px; border-width: 1px; } }
         .next { width: 100%; max-width: 360px; text-align: right; font-size: 20px; font-family: 'Times New Roman', serif; color: #fff4d0; }
         .group { display: flex; align-items: center; gap: 14px; margin-top: 10px; width: 100%; max-width: 360px; }
         .group .gem { font-size: 46px; filter: drop-shadow(0 0 10px rgba(255,255,255,.3)); }
@@ -442,6 +450,15 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
             </svg>`;
         }
 
+        // 昇格戦の途中なら「昇格戦 ●○○ → 次のランク」を出す
+        function promoMini(user) {
+            const p = typeof getRankPromo === "function" ? getRankPromo(user) : null;
+            if (!p) return "";
+            const r = p.results || [];
+            const dots = [0, 1, 2].map((i) => `<i class="${r[i] === true ? "w" : r[i] === false ? "l" : ""}"></i>`).join("");
+            return `<div class="promo-mini" title="3戦中2勝で昇格"><b>昇格戦</b><span class="pm-dots">${dots}</span><span class="pm-to">→ ${esc(p.target)}</span></div>`;
+        }
+
         function renderSide() {
             const user = JSON.parse(localStorage.getItem("user") || "{}");
             if (mode === "rank") {
@@ -456,7 +473,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
                     <div class="rank-name">${esc(info.name)}</div>
                     <div class="mp-row"><span>MP</span><span>${mp.toLocaleString()}</span></div>
                     <div class="bar"><div style="width:${pct}%"></div></div>
-                    <div class="next">NEXT ${info.nextMp.toLocaleString()}</div>
+                    ${promoMini(user) || `<div class="next">NEXT ${info.nextMp.toLocaleString()}</div>`}
                     <div class="group" id="group-box" title="グループ一覧"><span class="gem">${groupIconHtml(group, 56)}</span><div><small>グループ　ボーナス ×${(group.mult || 1).toFixed(1)}</small><b style="color:${group.color}">${esc(group.name)}</b></div></div>`;
                 $("group-box").onclick = openGroupModal;
                 $("rank-emblem").onclick = openRankModal;

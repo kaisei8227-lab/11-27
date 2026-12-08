@@ -133,3 +133,97 @@ function recordPvpResult(user, isWin) {
     }
     return { group: getGroupInfo(user), promoted, winRate };
 }
+
+
+// ===================================================
+// 3. 昇格戦（シャドバWB）
+// ===================================================
+// ランク帯が変わるところ（Beginner 3 → D0、D3 → C0 … AA3 → Master、Master → Grand Master 1）に MP が届くと「昇格戦」になる。
+// 昇格戦は 3戦中2勝で昇格、2敗で失敗。昇格戦の間は MP が増減しない。
+// 失敗すると MP が少し戻る（次の昇格戦まで、もう一度 MP を貯め直す）。
+// 状態は localStorage の rankPromo_{ユーザー} に { from, target, results: [true,false,…] } で持つ。
+const PROMO_WINS = 2;
+const PROMO_GAMES = 3;
+const PROMO_FAIL_BACK = 500;
+
+function promoStorageKey(user) {
+    const id = user && (user.id || user.username);
+    return `rankPromo_${id || "guest"}`;
+}
+
+function getRankPromo(user) {
+    try {
+        const p = JSON.parse(localStorage.getItem(promoStorageKey(user)) || "null");
+        return p && p.target ? p : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function setRankPromo(user, promo) {
+    try {
+        if (promo) localStorage.setItem(promoStorageKey(user), JSON.stringify(promo));
+        else localStorage.removeItem(promoStorageKey(user));
+    } catch (e) { /* 保存できなくても続ける */ }
+}
+
+// 今のランクの次の「ランク帯の入り口」（同じ帯の中なら null を返さず、次の帯の最初のランク）
+function nextTierRank(rankName) {
+    const i = RANK_TABLE.findIndex(r => r.name === rankName);
+    if (i < 0) return null;
+    const tier = rankTierKey(rankName);
+    for (let j = i + 1; j < RANK_TABLE.length; j++) {
+        if (rankTierKey(RANK_TABLE[j].name) !== tier) return RANK_TABLE[j];
+    }
+    return null;
+}
+
+// 昇格戦の勝ち数・負け数
+function promoCount(promo) {
+    const r = (promo && promo.results) || [];
+    return { wins: r.filter(Boolean).length, losses: r.filter(x => !x).length };
+}
+
+// MP の増減と昇格戦をまとめて処理する（user.mp を書き換える）。
+//   gain: 獲得 MP（負けたときは負の値）
+//   countsForPromo: この試合を昇格戦として数えるか（ランクマッチ = true、ステージ = false）
+// 戻り値: { event: null|"start"|"continue"|"success"|"fail", promo, mpGain, oldRank, newRank }
+function applyRankMp(user, gain, isWin, { countsForPromo = true } = {}) {
+    const oldMp = user.mp || 0;
+    const oldRank = getRankInfo(oldMp).name;
+    let promo = getRankPromo(user);
+    let event = null;
+
+    if (promo) {
+        if (!countsForPromo) return { event: null, promo, mpGain: 0, oldRank, newRank: oldRank };
+        promo.results = (promo.results || []).concat([!!isWin]).slice(0, PROMO_GAMES);
+        const { wins, losses } = promoCount(promo);
+        const target = RANK_TABLE.find(r => r.name === promo.target);
+        if (wins >= PROMO_WINS && target) {
+            user.mp = target.minMp;
+            event = "success";
+            setRankPromo(user, null);
+        } else if (losses > PROMO_GAMES - PROMO_WINS && target) {
+            const from = RANK_TABLE.find(r => r.name === promo.from) || RANK_TABLE[0];
+            user.mp = Math.max(from.minMp, target.minMp - PROMO_FAIL_BACK);
+            event = "fail";
+            setRankPromo(user, null);
+        } else {
+            event = "continue";
+            setRankPromo(user, promo);
+        }
+        return { event, promo, mpGain: (user.mp || 0) - oldMp, oldRank, newRank: getRankInfo(user.mp || 0).name };
+    }
+
+    let newMp = Math.max(0, oldMp + gain);
+    const next = gain > 0 ? nextTierRank(oldRank) : null;
+    if (next && newMp >= next.minMp) {
+        // 帯の入り口の手前で止めて、昇格戦を始める
+        newMp = next.minMp - 1;
+        promo = { from: oldRank, target: next.name, results: [] };
+        setRankPromo(user, promo);
+        event = "start";
+    }
+    user.mp = newMp;
+    return { event, promo, mpGain: newMp - oldMp, oldRank, newRank: getRankInfo(newMp).name };
+}
