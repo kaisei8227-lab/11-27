@@ -1,5 +1,5 @@
 // js/cards.js
-// カード定義（マスターデータ） 全588枚
+// カード定義（マスターデータ） 全591枚
 // CardsJsGenerator.java でスプレッドシート（CSV）から生成。数値やテキストを直すときは CSV を直して再生成する
 // 効果を自動で読み取れなかったカードは implemented: false（未実装）になっている
 //
@@ -8581,6 +8581,57 @@ const CARD_DATABASE = [
             Fx.takeControl(Fx.randomOf(opponent.field), game, player);
             Fx.stealFromHand(player, opponent);
             Fx.stealFromGraveyard(player, opponent);
+        },
+    },
+    // ==================== 追加カード（マニ） ====================
+    {
+        id: 589,
+        name: "マニ",
+        class: CLASS.NEUTRAL,
+        type: TYPE.FOLLOWER,
+        rarity: "ゴールド",
+        cost: 2,
+        attack: 3,
+        hp: 3,
+        desc: "場に出た時、自分の手札を1枚捨て、このカードを進化させる。破壊された時、相手のリーダーに4ダメージ",
+        keywords: [],
+        onPlay: ({ game, player, self }) => {
+            Fx.discardRandom(player, 1);
+            Fx.evolveFree(self, game);
+        },
+        onDestroy: ({ opponent }) => {
+            Fx.damageLeader(opponent, 4);
+        },
+    },
+    {
+        id: 590,
+        name: "マニ大集合",
+        class: CLASS.NEUTRAL,
+        type: TYPE.SPELL,
+        rarity: "ゴールド",
+        cost: 4,
+        desc: "「マニ」を自分の場に5体出す（出たマニの「場に出た時」も発動する）",
+        keywords: [],
+        onPlay: ({ game, player }) => {
+            Fx.summonWithFanfare(game, player, 589, 5);
+        },
+    },
+    {
+        id: 591,
+        name: "福島柊也",
+        class: CLASS.NEUTRAL,
+        type: TYPE.FOLLOWER,
+        rarity: "レジェンド",
+        isAce: true,
+        cost: 7,
+        attack: 7,
+        hp: 7,
+        desc: "場に出た時、相手のカード1体を消滅させ、「マニ」を自分の場に3体出す（出たマニの「場に出た時」も発動する）",
+        keywords: [],
+        target: TARGET.ENEMY_FOLLOWER,
+        onPlay: ({ game, player, opponent, target }) => {
+            Fx.banish(target || Fx.randomOf(opponent.field), game);
+            Fx.summonWithFanfare(game, player, 589, 3);
         },
     },
 ];

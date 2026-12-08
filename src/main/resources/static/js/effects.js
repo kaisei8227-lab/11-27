@@ -382,6 +382,31 @@ const Fx = {
         return card;
     },
 
+    // 召喚して、そのカードの「場に出た時」も発動させる（マニ大集合など）
+    summonWithFanfare(game, player, cardId, count = 1) {
+        const result = [];
+        for (let i = 0; i < count; i++) {
+            const card = Fx.summon(player, cardId);
+            if (!card) break;
+            result.push(card);
+            Rules.callHook(game, card, "onPlay", { player });
+        }
+        return result;
+    },
+
+    // 進化ポイントを使わずに進化させる（攻撃力+2・体力+2、突進、進化時の効果も発動）
+    evolveFree(card, game) {
+        if (!card || card.evolved) return false;
+        const owner = game.getOwner(card);
+        if (!owner || !owner.field.includes(card)) return false;
+        card.evolved = true;
+        Fx.buff(card, 2, 2);
+        Fx.giveKeyword(card, KEYWORD.RUSH);
+        Rules.callHook(game, card, "onEvolve", { player: owner });
+        if (game.log) game.log(`${card.name} が進化した`, { kind: "evolve", player: owner, card });
+        return true;
+    },
+
     summonToken(player, name, attack, hp, opts = {}) {
         if (player.field.length >= MAX_FIELD) return null;
         const token = createToken(name, attack, hp, opts);
