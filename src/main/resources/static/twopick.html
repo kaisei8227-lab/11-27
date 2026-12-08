@@ -684,7 +684,7 @@
             if (run.state === "battle") {
                 confirmBox(`<div class="h1" style="font-size:calc(var(--u)*2.4)">リタイア</div><p class="lead">ここで終了して、今の${run.wins}勝の報酬を受け取りますか？</p>`, "リタイアする", () => { run.state = "done"; TwoPick.save(run); render(); });
             } else {
-                confirmBox(`<div class="h1" style="font-size:calc(var(--u)*2.4)">リタイア</div><p class="lead">デッキ作成を中止しますか？（報酬はありません）</p>`, "中止する", () => { TwoPick.clear(); render(); });
+                confirmBox(`<div class="h1" style="font-size:calc(var(--u)*2.4)">リタイア</div><p class="lead">デッキ作成を中止しますか？（報酬はありません）</p>`, "中止", () => { TwoPick.clear(); render(); });
             }
         };
         render();
