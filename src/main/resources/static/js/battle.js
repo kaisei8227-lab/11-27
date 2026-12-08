@@ -1617,6 +1617,9 @@ function renderPromoPanel(data) {
     el.classList.remove("hidden");
 }
 
+// 画像があるものは画像で出す（img/ui/banner_promo_*.webp）。突破は画像が無いので文字で描く
+const PROMO_BANNER = { start: "banner_promo_start", fail: "banner_promo_fail" };
+
 // 「昇格戦突入」「昇格戦突破」「昇格戦失敗」の演出（炎と金の飾り枠。タップで早送り）
 function promoCutin(kind) {
     const text = kind === "success" ? "昇格戦突破" : kind === "fail" ? "昇格失敗" : "昇格戦突入";
@@ -1625,11 +1628,12 @@ function promoCutin(kind) {
     el.innerHTML = `
         <div class="pc-fire l"></div><div class="pc-fire r"></div>
         <div class="pc-glow"></div>
+        ${PROMO_BANNER[kind] ? `<img class="pc-banner" src="img/ui/${PROMO_BANNER[kind]}.webp" alt="${text}" draggable="false">` : `
         <div class="pc-frame">
             <div class="pc-orn top"><i></i><b></b><i></i></div>
             <div class="pc-text">${text.split("").map((c, i) => `<span style="--i:${i}">${c}</span>`).join("")}</div>
             <div class="pc-orn bottom"><i></i><b></b><i></i></div>
-        </div>
+        </div>`}
         <div class="pc-sparks">${Array.from({ length: 18 }, (_, i) => `<em style="--x:${Math.round(Math.random() * 100)}%;--d:${(Math.random() * 1.2).toFixed(2)}s;--s:${(0.6 + Math.random() * 0.9).toFixed(2)}"></em>`).join("")}</div>`;
     ($("result") || document.body).appendChild(el);
     if (kind !== "fail" && typeof GothicSoundManager !== "undefined" && GothicSoundManager.playGothicVictoryAnthem) {

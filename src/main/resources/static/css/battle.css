@@ -2652,3 +2652,17 @@ button.img-x:hover img { filter: brightness(1.2) drop-shadow(0 0 6px rgba(120, 1
     .pr-dot { width: 26px; height: 26px; font-size: 7px; }
     .pr-emb img { width: 30px !important; height: 30px !important; } .pr-emb.target img { width: 36px !important; height: 36px !important; }
 }
+/* 昇格戦の画像バナー（突入は背景つきの一枚絵なので、ふちをぼかして溶け込ませる） */
+.pc-banner { position: relative; width: min(94vw, calc(var(--u) * 150)); height: auto; display: block; animation: pc-banner 0.7s cubic-bezier(.2, 1.3, .4, 1) 0.15s both; }
+.promo-cutin.start .pc-banner { -webkit-mask-image: radial-gradient(ellipse 50% 50% at center, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at center, #000 55%, transparent 100%); }
+.promo-cutin.fail .pc-banner { width: min(80vw, calc(var(--u) * 110)); filter: drop-shadow(0 0 calc(var(--u) * 2) rgba(120, 160, 255, 0.45)); }
+@keyframes pc-banner { from { opacity: 0; transform: scale(1.6); filter: blur(10px) brightness(2.5); } to { opacity: 1; transform: scale(1); filter: none; } }
+/* 突入の画像は紫なので、炎も紫に */
+.promo-cutin.start { background: radial-gradient(ellipse at center, rgba(50, 16, 70, 0.6), rgba(6, 2, 10, 0.9) 75%); }
+.promo-cutin.start .pc-fire { background:
+        radial-gradient(ellipse 60% 22% at 30% 20%, rgba(200, 120, 255, 0.85), transparent 70%),
+        radial-gradient(ellipse 70% 30% at 20% 55%, rgba(150, 50, 230, 0.95), transparent 70%),
+        radial-gradient(ellipse 55% 25% at 35% 85%, rgba(255, 120, 60, 0.6), transparent 70%),
+        radial-gradient(ellipse 90% 60% at 0% 50%, rgba(90, 20, 160, 0.95), transparent 75%); }
+.promo-cutin.start .pc-glow { background: radial-gradient(ellipse at center, rgba(210, 150, 255, 0.45), rgba(140, 60, 220, 0.18) 45%, transparent 70%); }
+.promo-cutin.start .pc-sparks em { background: #e6b8ff; box-shadow: 0 0 8px 2px rgba(190, 110, 255, 0.9); }
