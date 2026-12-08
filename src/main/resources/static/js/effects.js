@@ -463,6 +463,16 @@ const Fx = {
         });
     },
 
+    // 手札で一番コストが低いカードを1枚捨てる（同じコストが複数あればその中からランダム）
+    discardLowestCost(player) {
+        if (!player.hand.length) return null;
+        const min = Math.min(...player.hand.map(c => c.cost));
+        const c = Fx.randomOf(player.hand.filter(h => h.cost === min));
+        player.hand = player.hand.filter(h => h.uid !== c.uid);
+        player.graveyard.push(c);
+        return c;
+    },
+
     // 山札から魔法カードを手札に加える
     addSpellFromDeck(player, count = 1) {
         for (let i = 0; i < count; i++) {

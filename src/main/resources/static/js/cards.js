@@ -8593,10 +8593,10 @@ const CARD_DATABASE = [
         cost: 2,
         attack: 3,
         hp: 3,
-        desc: "場に出た時、自分の手札を1枚捨て、このカードを進化させる。破壊された時、相手のリーダーに4ダメージ",
+        desc: "場に出た時、自分の手札で一番コストが低いカードを1枚捨て、このカードを進化させる。破壊された時、相手のリーダーに4ダメージ",
         keywords: [],
         onPlay: ({ game, player, self }) => {
-            Fx.discardRandom(player, 1);
+            Fx.discardLowestCost(player);
             Fx.evolveFree(self, game);
         },
         onDestroy: ({ opponent }) => {
