@@ -159,3 +159,13 @@ if (typeof document !== "undefined" && !document.getElementById("deck-art-style"
 // レアリティ（シャドバと同じ4段階）→ カードの枠の色に使うクラス名
 const RARITY_CLASS = { "ブロンズ": "r-bronze", "シルバー": "r-silver", "ゴールド": "r-gold", "レジェンド": "r-legend" };
 function rarityClass(card) { return (card && RARITY_CLASS[card.rarity]) || ""; }
+
+
+// コスト・攻撃力・体力の丸（img/gems/{cost,atk,hp}_N.webp）。画像がある数字なら画像にする
+// 戻り値は class 属性の続きに入れる文字列（例: ` img-gem" style="--gem:url(...)`）。無い数字は空文字（CSS の丸のまま）
+const GEM_MAX = { cost: 9, atk: 15, hp: 15 };
+function gemImg(kind, v) {
+    const n = Number(v);
+    if (!Number.isInteger(n) || n < 1 || n > (GEM_MAX[kind] || 0)) return "";
+    return ` img-gem" style="--gem:url('/img/gems/${kind}_${n}.webp')`;
+}

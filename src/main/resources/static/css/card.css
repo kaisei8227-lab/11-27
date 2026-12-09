@@ -298,3 +298,9 @@
 /* 新しいクラスロゴは枠付きの紋章なので、外側の丸枠は出さずにロゴを大きく */
 .cv-emblem:has(.cls-logo) { border: none; background: none; box-shadow: none; }
 .cv-emblem .cls-logo { width: 118%; height: 118%; max-width: none; object-fit: contain; filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.8)); }
+
+/* ===== コスト（緑）・攻撃力（青）・体力（赤）の丸：画像 img/gems/*.webp ===== */
+.card .gem.img-gem.img-gem, .gem.img-gem, .cv-card .cv-gem.img-gem.img-gem, .cv-gem.img-gem { background: var(--gem) center / contain no-repeat !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+    color: transparent !important; text-shadow: none !important; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75)); }
+.gem.img-gem.buffed, .cv-gem.img-gem.up { filter: drop-shadow(0 0 4px #7dff8f) drop-shadow(0 0 2px #2bd14a) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75)); }
+.gem.img-gem.damaged { filter: drop-shadow(0 0 4px #ff5a5a) drop-shadow(0 0 2px #ff2020) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75)); }

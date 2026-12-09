@@ -2680,3 +2680,10 @@ button.img-x:hover img { filter: brightness(1.2) drop-shadow(0 0 6px rgba(120, 1
 .result-buttons { align-items: center; } .result-buttons button:not(.img-lbl) { align-self: center; }
 .dc-banner { display: block; width: min(100%, calc(var(--u) * 60)); height: auto; margin: 0 auto calc(var(--u) * 1); filter: drop-shadow(0 0 14px rgba(255, 40, 60, 0.45)); }
 .modal-box:has(.dc-banner) { width: min(92vw, calc(var(--u) * 72)); }
+
+/* ===== コスト（緑）・攻撃力（青）・体力（赤）の丸：画像 img/gems/*.webp ===== */
+.card .gem.img-gem.img-gem, .gem.img-gem, .cv-card .cv-gem.img-gem.img-gem, .cv-gem.img-gem { background: var(--gem) center / contain no-repeat !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+    color: transparent !important; text-shadow: none !important; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75)); }
+.gem.img-gem.buffed, .cv-gem.img-gem.up { filter: drop-shadow(0 0 4px #7dff8f) drop-shadow(0 0 2px #2bd14a) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75)); }
+.gem.img-gem.damaged { filter: drop-shadow(0 0 4px #ff5a5a) drop-shadow(0 0 2px #ff2020) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75)); }
+.hand .card.playable .gem.img-gem.cost { filter: drop-shadow(0 0 calc(var(--u) * 0.8) #9dff8a) drop-shadow(0 2px 3px rgba(0,0,0,.75)); }

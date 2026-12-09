@@ -51,8 +51,8 @@ const CardView = {
                 ${typeof cardArtImg === "function" ? cardArtImg(card, "cv-art-img") : ""}
             </div>
             <div class="cv-name">${CardView.esc(card.name)}</div>
-            <div class="cv-gem cv-cost">${card.cost}</div>
-            ${spell ? "" : `<div class="cv-gem cv-atk ${opts.evolved ? "up" : ""}">${atk}</div><div class="cv-gem cv-hp ${opts.evolved ? "up" : ""}">${hp}</div>`}
+            <div class="cv-gem cv-cost${(typeof gemImg === "function" ? gemImg("cost", card.cost) : "")}">${card.cost}</div>
+            ${spell ? "" : `<div class="cv-gem cv-atk ${opts.evolved ? "up" : ""}${(typeof gemImg === "function" ? gemImg("atk", atk) : "")}">${atk}</div><div class="cv-gem cv-hp ${opts.evolved ? "up" : ""}${(typeof gemImg === "function" ? gemImg("hp", hp) : "")}">${hp}</div>`}
             ${opts.badge != null ? `<div class="cv-badge">${opts.badge}</div>` : ""}
         </div>`;
     },
