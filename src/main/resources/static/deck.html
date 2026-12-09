@@ -352,6 +352,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
     <script src="js/card-art.js"></script>
     <script src="js/cards.js"></script>
     <script src="js/card-view.js"></script>
+    <script src="js/deck-viewer.js"></script>
     <script src="js/missions.js"></script>
     <script>
         const MAX_DECK = 40;
@@ -887,14 +888,9 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
 
         // デッキ確認（コスト順の一覧）
         $("btn-check").onclick = () => {
-            const rows = [...editCards.entries()].map(([id, n]) => ({ c: CARD_MAP.get(id), n })).sort((a, b) => a.c.cost - b.c.cost || a.c.id - b.c.id);
-            const { fol, sp } = counts();
-            const box = openModal("デッキ確認", rows.length ? `<p class="sv-lead">${esc($("deck-name").value)}　${total()} / ${MAX_DECK}枚（クリーチャー ${fol}・魔法 ${sp}）</p>
-                <div class="chk-list">${rows.map(({ c, n }) => `<div class="chk-row" data-id="${c.id}"><span class="g">${c.cost}</span>
-                <span class="nm ${c.isAce ? "ace" : ""}">${esc(c.name)}</span><span class="x">×${n}</span></div>`).join("")}</div>`
-                : `<p class="sv-lead">まだカードが入っていません</p>`, [["close", "閉じる"]], () => closeModal());
-            const list = box.querySelector(".chk-list");
-            if (list) list.onclick = (e) => { const r = e.target.closest(".chk-row"); if (r) openDetail(CARD_MAP.get(Number(r.dataset.id))); };
+            const ids = [];
+            editCards.forEach((n, id) => { for (let i = 0; i < n; i++) ids.push(id); });
+            DeckViewer.open({ name: $("deck-name").value || "デッキ", cls: editClass, ids, size: MAX_DECK, onCard: (c) => openDetail(c) });
         };
 
         // 絞り込み（コスト・種類・レアリティ）

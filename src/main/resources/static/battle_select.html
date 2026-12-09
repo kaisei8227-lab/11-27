@@ -7,6 +7,7 @@
     <script src="js/orientation.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gothic Duel - バトル</title>
+    <link rel="stylesheet" href="css/card.css">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -58,6 +59,9 @@
         .desc { margin: 18px 0 0 10px; font-size: 17px; line-height: 1.8; color: #fbf1d8; letter-spacing: 2px; }
         .warn { margin: 26px 0 0 10px; font-size: 22px; color: rgba(255, 245, 220, 0.85); letter-spacing: 4px; min-height: 32px; }
         .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 30px; }
+        .slot-label .dk-check { float: right; border: 0; background: none; padding: 0; margin: -0.35em 0; cursor: pointer; line-height: 0; }
+        .slot-label .dk-check img { height: 1.7em; width: auto; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+        .slot-label .dk-check:hover img { filter: brightness(1.15) drop-shadow(0 0 6px rgba(120,255,180,.6)); }
         .slot-label { font-size: 18px; letter-spacing: 4px; padding: 6px 14px; border-left: 3px solid #fff4d0; background: linear-gradient(90deg, rgba(60, 40, 10, 0.55), transparent); margin-bottom: 12px; }
         .slot {
             height: 130px; border: 2px solid #e8d5a0; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center;
@@ -384,7 +388,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
                 <div class="warn" id="warn"></div>
                 <div class="slots">
                     <div>
-                        <div class="slot-label">使用デッキ</div>
+                        <div class="slot-label">使用デッキ<button class="dk-check" id="btn-deck-check" type="button" title="デッキ確認"><img src="img/ui/btn_deck.webp" alt="デッキ確認" draggable="false"></button></div>
                         <div class="slot" id="deck-slot"></div>
                     </div>
                     <div>
@@ -425,6 +429,8 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
     <script src="js/cosmetics.js"></script>
     <script src="js/art-manifest.js"></script>
     <script src="js/card-art.js"></script>
+    <script src="js/card-view.js"></script>
+    <script src="js/deck-viewer.js"></script>
     <script>
         const $ = (id) => document.getElementById(id);
         const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -644,6 +650,12 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
             render();
         });
         $("deck-slot").onclick = openDeckModal;
+        $("btn-deck-check").onclick = (e) => {
+            e.stopPropagation();
+            const active = activeDeck();
+            if (!active) return openDeckModal();
+            DeckViewer.open({ name: active.deck.name, cls: active.deck.cls, ids: deckIds(active.deck), size: 40 });
+        };
         $("stage-slot").onclick = openStageModal;
         // ---------- ランクマッチ：この画面のまま相手を待つ（シャドバWB） ----------
         let matching = false;

@@ -389,6 +389,7 @@
     <script src="js/card-art.js"></script>
     <script src="js/cards.js"></script>
     <script src="js/card-view.js"></script>
+    <script src="js/deck-viewer.js"></script>
     <script src="js/cosmetics.js"></script>
     <script src="js/stages.js"></script>
     <script src="js/twopick.js"></script>
@@ -607,19 +608,7 @@
 
         // 「確認」：今のデッキの一覧
         function showDeck(run) {
-            const counts = new Map();
-            run.deck.forEach((id) => counts.set(id, (counts.get(id) || 0) + 1));
-            const rows = [...counts.keys()].map((id) => CARD_MAP.get(id)).sort((a, b) => a.cost - b.cost || a.id - b.id);
-            $("modal-box").innerHTML = `<div class="h1" style="font-size:calc(var(--u)*2.6)">デッキ確認 ${run.deck.length}/${TwoPick.DECK_SIZE}</div>
-                <div class="dlist" style="max-height:60vh;margin-top:calc(var(--u)*1.4);text-align:left">${rows.map((c) => `<div class="drow" data-card="${c.id}" style="--rc:${RAR_COLOR[c.rarity] || "#6a5a8a"}">
-                    <span class="g">${c.cost}</span><span class="nm">${esc(c.name)}</span><span class="x">×${counts.get(c.id)}</span></div>`).join("")}</div>
-                <div class="row"><button class="sv-btn" data-a="close">閉じる</button></div>`;
-            $("modal").classList.add("open");
-            $("modal-box").onclick = (e) => {
-                const r = e.target.closest(".drow");
-                if (r) return openDetail(CARD_MAP.get(Number(r.dataset.card)));
-                if (e.target.closest("[data-a=close]")) $("modal").classList.remove("open");
-            };
+            DeckViewer.open({ name: "2Pick デッキ", cls: run.cls, ids: run.deck, size: TwoPick.DECK_SIZE, onCard: (c) => openDetail(c) });
         }
 
         function renderRun(run) {
