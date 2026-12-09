@@ -36,6 +36,9 @@ button.img-lbl[aria-label="もう一度挑戦する"]{height:clamp(70px,15vh,130
             b.classList.add("img-lbl");
             b.setAttribute("aria-label", t);
             b.innerHTML = `<img src="img/ui/${MAP[t]}.webp" alt="${t}" draggable="false">`;
+            // 画像が読めない時（更新の途中・古いキャッシュなど）は、見えないボタンにならないよう文字に戻す
+            const img = b.querySelector("img");
+            img.onerror = () => { b.classList.remove("img-lbl"); b.textContent = t; };
         }
     }
     function start() {
