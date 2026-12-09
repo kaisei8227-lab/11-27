@@ -324,16 +324,16 @@ function cardEl(card, where) {
     let gems = "";
     if (where === "hand") {
         const cost = Rules.costOf(UI.game, UI.me, card);
-        gems += `<div class="gem cost${(typeof gemImg === "function" ? gemImg("cost", cost) : "")}">${cost}</div>`;
+        gems += `<div class="gem cost${(typeof gemImg === "function" ? gemImg("cost", cost) : "")}">${(typeof gemNum === "function" ? gemNum("cost", cost) : cost)}</div>`;
     } else if (where === "peek") {
-        gems += `<div class="gem cost${(typeof gemImg === "function" ? gemImg("cost", card.cost) : "")}">${card.cost}</div>`;
+        gems += `<div class="gem cost${(typeof gemImg === "function" ? gemImg("cost", card.cost) : "")}">${(typeof gemNum === "function" ? gemNum("cost", card.cost) : card.cost)}</div>`;
     }
     if (!isSpell) {
         const base = CARD_MAP.get(card.id);
         const atk = where === "field" ? Rules.attackOf(UI.game, card) : card.attack;
         const atkCls = base && atk > base.attack ? "buffed" : base && atk < base.attack ? "damaged" : "";
         const hpCls = card.hp < card.maxHp ? "damaged" : base && card.hp > base.hp ? "buffed" : "";
-        gems += `<div class="gem atk ${atkCls}${(typeof gemImg === "function" ? gemImg("atk", atk) : "")}">${atk}</div><div class="gem hp ${hpCls}${(typeof gemImg === "function" ? gemImg("hp", card.hp) : "")}">${card.hp}</div>`;
+        gems += `<div class="gem atk ${atkCls}${(typeof gemImg === "function" ? gemImg("atk", atk) : "")}">${(typeof gemNum === "function" ? gemNum("atk", atk) : atk)}</div><div class="gem hp ${hpCls}${(typeof gemImg === "function" ? gemImg("hp", card.hp) : "")}">${(typeof gemNum === "function" ? gemNum("hp", card.hp) : card.hp)}</div>`;
     }
 
     let badges = "";

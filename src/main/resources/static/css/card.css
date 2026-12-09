@@ -304,3 +304,11 @@
     color: transparent !important; text-shadow: none !important; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75)); }
 .gem.img-gem.buffed, .cv-gem.img-gem.up { filter: drop-shadow(0 0 4px #7dff8f) drop-shadow(0 0 2px #2bd14a) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75)); }
 .gem.img-gem.damaged { filter: drop-shadow(0 0 4px #ff5a5a) drop-shadow(0 0 2px #ff2020) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75)); }
+
+/* 画像の丸が無い数字: 色は画像の丸に合わせ、数字は基本の数字の画像 */
+.gem-dig { position: absolute !important; inset: 21% 14% !important; display: flex !important; align-items: center; justify-content: center; gap: 0; pointer-events: none; }
+.gem-dig img { position: static !important; inset: auto !important; display: block !important; height: 100% !important; width: auto !important; max-width: none !important; min-width: 0 !important; object-fit: contain !important; transform: none !important; opacity: 1 !important; margin: 0 -4%; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
+.gem:has(.gem-dig), .cv-gem:has(.gem-dig) { border: 2px solid #e2b54a !important; box-shadow: 0 2px 5px rgba(0,0,0,.75) !important; border-radius: 50% !important; }
+.gem.cost:has(.gem-dig), .cv-cost:has(.gem-dig) { background: radial-gradient(circle at 35% 28%, #b9f56a, #3f9a12 58%, #194d04) !important; }
+.gem.atk:has(.gem-dig), .cv-atk:has(.gem-dig) { background: radial-gradient(circle at 35% 28%, #8fc4ff, #1452c8 58%, #06215e) !important; }
+.gem.hp:has(.gem-dig), .cv-hp:has(.gem-dig) { background: radial-gradient(circle at 35% 28%, #ff8c8c, #b0141e 58%, #4d0408) !important; }
