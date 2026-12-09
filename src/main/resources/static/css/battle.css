@@ -2678,3 +2678,5 @@ button.img-x:hover img { filter: brightness(1.2) drop-shadow(0 0 6px rgba(120, 1
     animation: sevo-frame 2.4s ease-in-out infinite; }
 @keyframes sevo-frame { 50% { filter: drop-shadow(0 0 calc(var(--fw, 60px) * 0.11) rgba(255, 230, 160, 0.95)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6)) brightness(1.12); } }
 .result-buttons { align-items: center; } .result-buttons button:not(.img-lbl) { align-self: center; }
+.dc-banner { display: block; width: min(100%, calc(var(--u) * 60)); height: auto; margin: 0 auto calc(var(--u) * 1); filter: drop-shadow(0 0 14px rgba(255, 40, 60, 0.45)); }
+.modal-box:has(.dc-banner) { width: min(92vw, calc(var(--u) * 72)); }

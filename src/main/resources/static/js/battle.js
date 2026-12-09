@@ -2665,7 +2665,7 @@ function showDisconnected() {
     if (UI.ctrl) UI.ctrl.finished = true;
     addLog("サーバーとの接続が切れました");
     const box = $("modal-box");
-    box.innerHTML = `<h3>接続が切れました</h3>
+    box.innerHTML = `<img class="dc-banner" src="img/ui/banner_disconnected.webp" alt="接続が切れました" draggable="false">
         <p class="menu-note">サーバーとの通信が切れたため、この対戦は続けられません。<br>（サーバーの更新中や、通信が不安定な時に起こります）</p>
         <div class="choices"><button type="button" id="dc-home">ホームへ戻る</button></div>`;
     $("modal").classList.remove("hidden");
