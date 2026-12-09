@@ -25,6 +25,9 @@ const KEYWORD = {
     STORM: "疾走",      // 出たターンからリーダーとカードの両方に攻撃可能
     DRAIN: "ドレイン",   // 攻撃成功時、攻撃力分リーダーを回復
     SHIELD: "シールド",  // 1度だけ攻撃ダメージを無効化
+    BANE: "必殺",       // 攻撃でダメージを与えた相手のカードを破壊する（攻撃した時もされた時も）
+    AURA: "オーラ",     // 相手の効果の対象に選ばれない
+    INTIMIDATE: "威圧", // 相手のカードに攻撃されない
 };
 
 // 対象選択の種類（UI はこれを見てプレイヤーに対象を選ばせる）
@@ -766,6 +769,7 @@ const Rules = {
     canAttackFollower(game, card, defender) {
         if (!Rules.canAttack(card)) return false;
         const opponent = game.getOpponent(game.getOwner(card));
+        if (defender.keywords && defender.keywords.has(KEYWORD.INTIMIDATE)) return false;
         return !Rules.hasWard(opponent) || defender.keywords.has(KEYWORD.WARD);
     },
 
@@ -795,10 +799,13 @@ const Rules = {
                 killed = !Fx.onField(opponent, defender);
             } else {
                 dealt = Fx.damage(defender, power, game);
+                // 必殺: ダメージを与えたら破壊
+                if (dealt > 0 && attacker.keywords.has(KEYWORD.BANE) && Fx.onField(opponent, defender)) Fx.destroy(defender, game);
                 killed = !Fx.onField(opponent, defender);
             }
             if (!attacker.noDamageWhenAttacking && Fx.onField(player, attacker)) {
-                Fx.damage(attacker, counter, game);
+                const back = Fx.damage(attacker, counter, game);
+                if (back > 0 && defender.keywords && defender.keywords.has(KEYWORD.BANE) && Fx.onField(player, attacker)) Fx.destroy(attacker, game);
             }
         }
 

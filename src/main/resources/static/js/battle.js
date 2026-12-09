@@ -342,10 +342,18 @@ function cardEl(card, where) {
         const icons = effectIcons(card);
         if (card.statuses.some((s) => s.type === "CURSE")) icons.push(["☠", "呪い"]);
         if (card.statuses.some((s) => s.type === "SILENCE")) icons.push(["⊘", "能力を失っている"]);
-        if (icons.length) badges += `<div class="icons">${icons.map(([i, t]) => `<span class="icon" title="${t}">${i}</span>`).join("")}</div>`;
+        if (icons.length) badges += `<div class="icons">${icons.map(([i, t, k]) => k ? `<span class="icon kw-img" title="${t}"><img src="img/ui/kw_${k}.webp" alt="${t}"></span>` : `<span class="icon" title="${t}">${i}</span>`).join("")}</div>`;
     }
 
-    el.innerHTML = `
+    let kf = "";
+    if (where === "field") {
+        const k = card.keywords;
+        if (k.has(KEYWORD.STORM)) kf += `<div class="kf-layer storm"></div>`;
+        else if (k.has(KEYWORD.RUSH)) kf += `<div class="kf-layer rush"></div>`;
+        if (k.has(KEYWORD.AURA)) kf += `<div class="kf-layer aura"></div>`;
+        if (k.has(KEYWORD.INTIMIDATE)) kf += `<div class="kf-layer intim"></div>`;
+    }
+    el.innerHTML = `${kf}
         <div class="art" style="--art:${artOf(card)}">
             <div class="glyph">${esc(card.name[0])}</div>
             <div class="sigil">${typeof classLogoHtml === "function" ? classLogoHtml(card.class, st.sigil) : st.sigil}</div>
@@ -359,7 +367,7 @@ function cardEl(card, where) {
 // 場のカードの下に出す効果アイコン（シャドバのラストワード・交戦アイコンのようなもの）
 function effectIcons(card) {
     const icons = [];
-    if (card.onDestroy) icons.push(["✠", "ラストワード（破壊された時）"]);
+    if (card.onDestroy) icons.push(["✠", "ラストワード（破壊された時）", "lastword"]);
     if (card.onAttack || card.onAttackSuccess) icons.push(["⚔", "攻撃時"]);
     if (card.onKill || card.onAllyKill) icons.push(["✦", "撃破時"]);
     if (card.onTurnEnd || card.onTurnStart) icons.push(["☾", "ターン開始・終了時"]);
@@ -370,8 +378,9 @@ function effectIcons(card) {
     }
     if (card.activate) icons.push(["◈", "起動"]);
     // シャドバと同じく、ドレイン・複数回攻撃はアイコンで示す（突進・疾走・守護は出さない）
-    if (card.keywords && card.keywords.has(KEYWORD.DRAIN)) icons.push(["♥", "ドレイン"]);
-    if (card.attacksPerTurn > 1) icons.push(["»", `1ターンに${card.attacksPerTurn}回攻撃できる`]);
+    if (card.keywords && card.keywords.has(KEYWORD.DRAIN)) icons.push(["♥", "ドレイン", "drain"]);
+    if (card.keywords && card.keywords.has(KEYWORD.BANE)) icons.push(["✝", "必殺", "bane"]);
+    if (card.attacksPerTurn > 1) icons.push(["»", `1ターンに${card.attacksPerTurn}回攻撃できる`, "multi"]);
     return icons;
 }
 
@@ -390,6 +399,11 @@ function renderField(player, box, mine, prevUids) {
     for (const card of player.field) {
         const el = cardEl(card, "field");
         if (card.keywords.has(KEYWORD.WARD)) el.classList.add("ward");
+        // 突進・疾走・オーラ・威圧はカードの周りの光の枠で示す（疾走が突進より優先）
+        if (card.keywords.has(KEYWORD.STORM)) el.classList.add("kf-storm");
+        else if (card.keywords.has(KEYWORD.RUSH)) el.classList.add("kf-rush");
+        if (card.keywords.has(KEYWORD.AURA)) el.classList.add("kf-aura");
+        if (card.keywords.has(KEYWORD.INTIMIDATE)) el.classList.add("kf-intim");
         if (card.keywords.has(KEYWORD.SHIELD)) el.classList.add("shield");
         if (Fx.isStunned(card)) el.classList.add("stunned");
         if (card.evolved) el.classList.add("evolved");
@@ -633,6 +647,9 @@ function floatNumAt(x, y, diff) {
 // ===================================================================
 // キーワードの説明（詳細パネルのチップに添える）
 const KW_HELP = {
+    "必殺": "攻撃でダメージを与えた相手のカードを破壊する",
+    "オーラ": "相手の効果の対象に選ばれない",
+    "威圧": "相手のカードに攻撃されない",
     "突進": "出たターンからフォロワーを攻撃できる",
     "疾走": "出たターンからリーダーも攻撃できる",
     "守護": "相手はこれ以外のフォロワーやリーダーを攻撃できない",
@@ -766,11 +783,13 @@ function validTargets(spec, filter, self) {
     switch (spec) {
         case TARGET.ALLY_FOLLOWER: return UI.me.field.filter(f);
         case TARGET.ALLY_FOLLOWER_OTHER: return UI.me.field.filter((c) => c !== self).filter(f);
-        case TARGET.ENEMY_FOLLOWER: return UI.opp.field.filter(f);
-        case TARGET.ENEMY_ANY: return [...UI.opp.field.filter(f), UI.opp.leader];
+        case TARGET.ENEMY_FOLLOWER: return UI.opp.field.filter(noAura).filter(f);
+        case TARGET.ENEMY_ANY: return [...UI.opp.field.filter(noAura).filter(f), UI.opp.leader];
         default: return [];
     }
 }
+// オーラを持つ相手のカードは効果の対象に選べない
+const noAura = (c) => !(c.keywords && c.keywords.has(KEYWORD.AURA));
 
 function pickTarget(list, hint) {
     return new Promise((resolve) => {
@@ -1843,7 +1862,7 @@ class SoloController {
 
 // ----- CPU の思考 -----
 function cpuPickTarget(spec, filter, game, cpu, enemy, self) {
-    const f = filter || (() => true);
+    const f0 = filter || (() => true); const f = (c) => !(c.keywords && c.keywords.has(KEYWORD.AURA) && enemy.field.includes(c)) && f0(c);
     const byThreat = (a, b) => Rules.attackOf(game, b) - Rules.attackOf(game, a);
     switch (spec) {
         case TARGET.ENEMY_FOLLOWER: return enemy.field.filter(f).sort(byThreat)[0];

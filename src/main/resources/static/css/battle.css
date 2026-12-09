@@ -2738,3 +2738,21 @@ body.big-leaders .leader.opp .lo-ep.ready:not(.locked)::before { filter: drop-sh
 .ep-ghost.super { filter: drop-shadow(0 0 8px rgba(225, 190, 255, 0.95)) drop-shadow(0 0 18px rgba(170, 100, 255, 0.75)); }
 @keyframes ep-ghost-in { from { transform: translate(-50%, -50%) scale(0.4); } }
 .lo-slot .ep-gems i.lifted { opacity: 0.25; }
+
+/* ===== キーワードのアイコン（画像）: ドレイン・必殺・ラストワード・複数回攻撃 ===== */
+.card .icons .icon.kw-img { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; width: calc(var(--fw) * 0.3); height: calc(var(--fw) * 0.3); display: inline-grid; place-items: center; }
+.card .icons .icon.kw-img img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0,0,0,.85)); }
+
+/* ===== キーワードの光の枠: 突進（金の獅子）・疾走（青い風）・オーラ（緑）・威圧（紫） ===== */
+.field .card.kf-rush > .kf, .field .card.kf-storm > .kf { display: none; }
+.field .card.kf-rush .art::after, .field .card.kf-storm .art::after { content: none; }
+.field .card.kf-rush, .field .card.kf-storm, .field .card.kf-aura, .field .card.kf-intim { overflow: visible; }
+.field .card.kf-rush .name::before, .field .card.kf-storm .name::before { content: none; }
+.field .card .kf-layer { position: absolute; pointer-events: none; z-index: 3; left: -26%; top: -20%; width: 152%; height: 140%; background: center / 100% 100% no-repeat; }
+.field .card .kf-layer.rush { background-image: url("../img/ui/frame_rush.webp"); animation: kf-pulse 1.8s ease-in-out infinite; }
+.field .card .kf-layer.storm { background-image: url("../img/ui/frame_storm.webp"); left: -24%; top: -16%; width: 148%; height: 132%; animation: kf-pulse 1.4s ease-in-out infinite; }
+.field .card .kf-layer.aura { background-image: url("../img/ui/frame_aura.webp"); z-index: 0; left: -22%; top: -16%; width: 144%; height: 132%; mix-blend-mode: screen; animation: kf-pulse 2.4s ease-in-out infinite; }
+.field .card .kf-layer.intim { background-image: url("../img/ui/frame_intim.webp"); z-index: 0; left: -22%; top: -16%; width: 144%; height: 132%; mix-blend-mode: screen; animation: kf-pulse 2.2s ease-in-out infinite; }
+@keyframes kf-pulse { 50% { opacity: 0.72; filter: brightness(1.25); } }
+.field .card .kf-layer.rush, .field .card .kf-layer.storm { z-index: 1; }
+.card .icons .icon.kw-img { width: calc(var(--fw) * 0.36); height: calc(var(--fw) * 0.36); }
