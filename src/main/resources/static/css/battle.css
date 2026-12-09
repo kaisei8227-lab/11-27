@@ -2756,3 +2756,6 @@ body.big-leaders .leader.opp .lo-ep.ready:not(.locked)::before { filter: drop-sh
 @keyframes kf-pulse { 50% { opacity: 0.72; filter: brightness(1.25); } }
 .field .card .kf-layer.rush, .field .card .kf-layer.storm { z-index: 1; }
 .card .icons .icon.kw-img { width: calc(var(--fw) * 0.36); height: calc(var(--fw) * 0.36); }
+
+/* 新しいオーラ・威圧の枠は透明な画像なので、そのまま重ねる */
+.field .card .kf-layer.aura, .field .card .kf-layer.intim { mix-blend-mode: normal; }
