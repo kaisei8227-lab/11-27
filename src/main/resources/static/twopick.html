@@ -8,6 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gothic Duel - 2Pick</title>
     <link rel="stylesheet" href="css/card.css">
+    <link rel="stylesheet" href="css/bsl-scoped.css">
     <style>
         /* シャドバ ワールズビヨンドの 2Pick の流れ：クラス選択 → 14回選ぶ → 7勝か2敗まで対戦 */
         :root { --u: min(1vw, 1.78vh); --gold: #c9a050; --gold-hi: #f3d98a; }
@@ -332,6 +333,45 @@
         .intro #btn-start.img-btn { height: calc(var(--u) * 8); }
         @media (max-height: 500px) { .intro #btn-start.img-btn { height: calc(var(--u) * 6.4); } }
         @media (max-height: 500px) { .intro .rules { font-size: max(11px, calc(var(--u) * 1.5)); } .intro .rw { font-size: max(11px, calc(var(--u) * 1.5)); } }
+        /* ===== デッキ完成後の画面：ランダムマッチ（battle_select.html）と同じ形（css/bsl-scoped.css） ===== */
+        .bsl { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0 calc(var(--u) * -4) calc(var(--u) * -2); font-family: 'Shippori Mincho', 'Yu Mincho', serif; color: #f1e6cf; }
+        .bsl .bs-panel { flex: 0 1 auto; }
+        .bsl .title .img-btn { height: 1.1em; margin-left: 6px; }
+        .bsl .slot-label { display: flex; align-items: center; justify-content: space-between; }
+        .bsl .slot-label .img-btn.dk { height: 1.7em; margin: -0.4em 0; }
+        .bsl .slot .deck-art-bg, .bsl .slot .deck-art-leader { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .bsl .tp-side { gap: 12px; }
+        .tp-wins { text-align: center; font-family: 'Times New Roman', serif; font-weight: 900; line-height: 0.9; color: #fff0b8; text-shadow: 0 3px 0 #6b4a10, 0 0 18px rgba(255, 220, 120, 0.6); }
+        .tp-wins b { display: block; font-size: 96px; } .tp-wins small { font-size: 26px; letter-spacing: 0.1em; }
+        .tp-row { width: 100%; max-width: 360px; display: flex; align-items: center; gap: 10px; padding: 6px 12px; background: rgba(0, 0, 0, 0.35); }
+        .tp-row span { width: 64px; font-family: 'Times New Roman', serif; font-weight: 900; font-size: 22px; color: #fff0b8; }
+        .tp-row.lose span { font-size: 17px; color: #e6dccb; }
+        .tp-row div { display: flex; gap: 6px; flex-wrap: nowrap; }
+        .bsl .slot-label { white-space: nowrap; }
+        .bsl .title .img-btn img { height: 100%; width: auto; }
+        .tp-row i { border: 1px solid rgba(255, 230, 160, 0.35); }
+        .tp-row i { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #2b2533, #0b0910); box-shadow: inset 0 2px 6px rgba(0,0,0,.85), 0 0 0 2px rgba(0,0,0,.35); }
+        .tp-row i.w { background: radial-gradient(circle at 40% 35%, #fff2b5, #f2b33a 55%, #8a5208); box-shadow: 0 0 10px rgba(255,190,60,.9); }
+        .tp-row i.l { background: radial-gradient(circle at 40% 35%, #6c7088, #2a2c3c 70%); }
+        .tp-reward { width: 100%; max-width: 360px; text-align: center; padding: 8px; background: linear-gradient(90deg, transparent, rgba(255, 220, 140, 0.16) 20%, rgba(255, 220, 140, 0.16) 80%, transparent); }
+        .tp-reward small { display: block; font-size: 15px; color: #fff4d0; letter-spacing: 3px; }
+        .tp-reward b { font-family: 'Times New Roman', serif; font-size: 34px; color: #ffe08a; }
+        .tp-reward .title-plate-img { height: 54px; margin-top: 4px; }
+        .bsl .battle-btn.tp-wide { width: auto !important; height: auto !important; border-radius: 0; }
+        .bsl .battle-btn.tp-wide .bb-img { width: clamp(150px, 16vw, 260px); height: auto; margin: 0; }
+        .bsl .battle-btn.tp-again b { font-size: 34px; letter-spacing: 4px; color: #fff4d0; }
+        .bsl .battle-btn.tp-again { background: radial-gradient(circle at 50% 40%, #e8c25a, #9a6e16 60%, #3a2606) !important; border-radius: 50%; box-shadow: 0 0 30px rgba(255, 200, 80, 0.6) !important; }
+        @media (min-height: 501px) and (max-width: 1500px) { .tp-wins b { font-size: 76px; } .tp-row i { width: 21px; height: 21px; } .tp-row div { gap: 5px; } .tp-row span { width: 54px; } }
+        @media (max-height: 500px) {
+            .bsl .tp-side { gap: 3px; }
+            .tp-wins b { font-size: 40px; } .tp-wins small { font-size: 12px; }
+            .tp-row { padding: 2px 6px; gap: 5px; } .tp-row span { width: 34px; font-size: 11px; } .tp-row.lose span { font-size: 9px; }
+            .tp-row div { gap: 3px; } .tp-row i { width: 13px; height: 13px; }
+            .bsl .desc small { display: none; }
+            .bsl .slot-label .img-btn.dk { height: 1.6em; }
+            .tp-reward { padding: 2px; } .tp-reward small { font-size: 9px; letter-spacing: 1px; } .tp-reward b { font-size: 16px; } .tp-reward .title-plate-img { height: 24px; }
+            .bsl .battle-btn.tp-again b { font-size: 16px; }
+        }
     </style>
 </head>
 <body>
@@ -383,7 +423,7 @@
                     document.body.classList.add("matched");
                     setTimeout(() => { location.href = "twopick_battle.html"; }, 1300);
                 },
-                onError: (m) => { setMatching(false); document.body.classList.add("offline"); const st = document.querySelector(".go-state"); if (st) st.textContent = "接続できません"; },
+                onError: (m) => { setMatching(false); document.body.classList.add("offline"); const st = document.querySelector(".bb-state, .go-state"); if (st) st.textContent = "接続できません"; },
             });
             window.__cancelMatch = () => RankMatch.cancel(me);
         }
@@ -587,35 +627,51 @@
             const r = TwoPick.reward(run);
             const id = Cosmetics.leaderFor(run.cls), lv = id && ART_MANIFEST.leaders && ART_MANIFEST.leaders[id];
             const sel = Stages.selected(), st = Stages.get(sel);
-            $("main").innerHTML = `<div class="rn">
-                ${lv ? `<img class="rn-art" src="img/leaders/${id}${lv}" alt="">` : ""}
-                <div class="rn-left">
-                    <div class="rn-head">
-                        <div class="rn-title">2Pick</div>
-                        <button class="img-btn" id="btn-rule" style="height:calc(var(--u)*3)" title="詳細"><img src="img/ui/btn_info.webp" alt="詳細" draggable="false"></button>
-                    </div>
-                    <div class="rn-cls">${classLogoHtml(run.cls)}${esc(run.cls)}</div>
-                    <div class="rn-rule">7回勝利または2回敗北するまで挑戦可能</div>
-                    <div class="slots2">
-                        <div><div class="slot-h">使用デッキ<button class="img-btn dk" id="btn-check" style="height:calc(var(--u)*3.2)"><img src="img/ui/btn_deck.webp" alt="デッキ確認" draggable="false"></button></div>
-                            <div class="slot2" id="deck-slot">${deckArtHtml(run.cls)}<div class="lock">挑戦中にデッキの変更はできません</div></div></div>
-                        <div><div class="slot-h">ステージ</div>
-                            <div class="slot2" id="stage-slot" style="background:${st ? Stages.background(st) : "url('img/stages/random.webp') center / cover no-repeat, #121216"}"><span class="stage-name">${st ? esc(st.name) : "ランダム"}</span></div></div>
-                    </div>
-                </div>
-                <div class="rn-right">
-                    <div class="wl">
-                        <div class="wl-badge"><b>${run.wins}</b><small>WIN</small></div>
-                        <div class="wl-rows">
-                            <div class="wl-row"><span>WIN</span>${Array.from({ length: TwoPick.MAX_WINS }, (_, i) => `<i class="dot ${i < run.wins ? "w" : ""}"></i>`).join("")}</div>
-                            <div class="wl-row lose"><span>LOSE</span>${Array.from({ length: TwoPick.MAX_LOSSES }, (_, i) => `<i class="dot ${i < run.losses ? "l" : ""}"></i>`).join("")}</div>
+            const nDone = done && run.rewarded;
+            $("main").innerHTML = `<div class="bsl">
+                <section class="bs-panel">
+                    <div class="modes"><div class="mode active"><div class="ic">🏛️</div>2Pick</div></div>
+                    <div class="content">
+                        <div class="leader-bg ${lv ? "show" : ""}">${lv ? `<img src="img/leaders/${id}${lv}" alt="">` : ""}</div>
+                        <div>
+                            <div class="title"><span>🏛️</span><span>2Pick</span>
+                                <button class="img-btn" id="btn-rule" title="報酬一覧"><img src="img/ui/btn_info.webp" alt="詳細" draggable="false"></button></div>
+                            <p class="desc">7回勝利または2回敗北するまで挑戦できます<br><small>勝利数に応じて報酬がもらえます（7勝で称号「2Pick王者」）</small></p>
+                            <div class="warn">${done ? "挑戦は終了しました" : ""}</div>
+                            <div class="slots">
+                                <div>
+                                    <div class="slot-label">使用デッキ<button class="img-btn dk" id="btn-check"><img src="img/ui/btn_deck.webp" alt="デッキ確認" draggable="false"></button></div>
+                                    <div class="slot" id="deck-slot"><span class="sigil">${classLogoHtml(run.cls)}</span>${deckArtHtml(run.cls)}
+                                        <div class="deck-cap"><div class="deck-name">2Pick デッキ</div><div class="deck-sub">${esc(run.cls)}・${run.deck.length}枚</div></div></div>
+                                </div>
+                                <div>
+                                    <div class="slot-label">ステージ</div>
+                                    <div class="slot" id="stage-slot" style="background:${st ? Stages.background(st) : "url('img/stages/random.webp') center / cover no-repeat, #121216"}"><span class="stage-name">${st ? esc(st.name) : "ランダム"}</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="side tp-side">
+                            <div class="tp-wins"><b>${run.wins}</b><small>WIN</small></div>
+                            <div class="tp-row"><span>WIN</span><div>${Array.from({ length: TwoPick.MAX_WINS }, (_, i) => `<i class="${i < run.wins ? "w" : ""}"></i>`).join("")}</div></div>
+                            <div class="tp-row lose"><span>LOSE</span><div>${Array.from({ length: TwoPick.MAX_LOSSES }, (_, i) => `<i class="${i < run.losses ? "l" : ""}"></i>`).join("")}</div></div>
+                            <div class="tp-reward"><small>${done ? "獲得報酬" : "現在の獲得報酬"}</small><b>🪙 ${r.coin}</b>${r.title ? `<img class="title-plate-img" src="img/ui/title_2pick.webp" alt="2Pick王者">` : ""}</div>
+                        </div>
+                        <div class="bb-wrap">
+                            ${nDone ? `<button class="battle-btn tp-again" id="btn-big"><span class="fmt">2Pick</span><b>もう一度</b></button>`
+                                : done ? `<button class="battle-btn tp-wide" id="btn-big"><img class="bb-img" src="img/ui/btn_reward.webp" alt="報酬回収" draggable="false"></button>`
+                                : `<button class="battle-btn" id="btn-big"><span class="fmt">2Pick</span><span class="bb-state">マッチング中</span><img class="bb-img" id="go-img" src="img/ui/btn_battle_2pick.webp" alt="対戦" draggable="false"></button>
+                                   <button class="bb-cpu" id="go-cpu" type="button">CPU と対戦する</button>`}
                         </div>
                     </div>
-                    <div class="rw-now"><small>${done ? "獲得報酬" : "現在の獲得報酬"}</small><b>🪙 ${r.coin}</b>${r.title ? `<img class="title-plate-img" src="img/ui/title_2pick.webp" alt="2Pick王者">` : ""}</div>
-                    ${done && run.rewarded ? `<button class="big-btn gold" id="btn-big">もう一度</button>`
-                        : done ? `<button class="img-btn go" id="btn-big"><img src="img/ui/btn_reward.webp" alt="報酬回収" draggable="false"></button>`
-                        : `<div class="go-wrap"><span class="go-state">マッチング中</span><button class="img-btn go round" id="btn-big"><img id="go-img" src="img/ui/btn_battle_2pick.webp" alt="対戦" draggable="false"></button><button class="go-cpu" id="go-cpu" type="button">CPU と対戦する</button></div>`}
-                </div>
+                </section>
+                <nav class="bottom">
+                    <a href="solo.html"><span class="i">🗺️</span>ソロ</a>
+                    <a href="battle_select.html"><span class="i">⚔️</span>バトル</a>
+                    <a href="twopick.html" class="active"><span class="i">🏛️</span>2Pick</a>
+                    <a href="home.html"><span class="i">🏠</span>ホーム</a>
+                    <a href="deck.html"><span class="i">🃏</span>カード</a>
+                    <a href="park.html"><span class="i">🏰</span>パーク</a>
+                </nav>
             </div>`;
             $("btn-check").onclick = () => showDeck(run);
             $("deck-slot").onclick = () => showDeck(run);

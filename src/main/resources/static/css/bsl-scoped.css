@@ -1,0 +1,235 @@
+/* battle_select.html の見た目を 2Pick の待機画面で使うために、.bsl の中だけに効くようにしたもの（scripts で自動生成） */
+.bsl * {box-sizing: border-box; margin: 0; padding: 0;}
+.bsl .bs-panel {margin: 30px 0 0 3%; display: grid; grid-template-columns: 200px 1fr; min-height: 520px;
+            border-top: 2px solid #c9a050; border-bottom: 2px solid #c9a050;
+            background: linear-gradient(100deg, rgba(120, 90, 30, 0.72), rgba(150, 115, 40, 0.62) 40%, rgba(110, 82, 28, 0.7)); backdrop-filter: blur(2px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);}
+.bsl .modes {display: flex; flex-direction: column; background: rgba(0, 0, 0, 0.25); position: relative; z-index: 2;}
+.bsl .mode {flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; cursor: pointer;
+            border: 2px solid rgba(0, 0, 0, 0.3); color: #e8dcc0; font-size: 20px; letter-spacing: 4px; position: relative;
+            background: linear-gradient(160deg, rgba(40, 32, 20, 0.85), rgba(20, 16, 10, 0.9));
+            transition: background .2s;}
+.bsl .mode .ic {font-size: 64px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.6)); opacity: .55;}
+.bsl .mode.active {background: linear-gradient(160deg, #e8c25a, #a77a1a); color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.6);}
+.bsl .mode.active .ic {opacity: 1;}
+.bsl .mode.active::after {content: "▶"; position: absolute; right: -14px; top: 50%; transform: translateY(-50%); color: #e8c25a; font-size: 18px;}
+.bsl .content {display: grid; grid-template-columns: 1.25fr 1fr 230px; gap: 20px; padding: 26px 30px; position: relative; align-items: center;}
+.bsl .content::before {content: ""; position: absolute; right: 230px; top: 50%; transform: translateY(-50%); width: 420px; height: 420px; border-radius: 50%;
+            border: 1px solid rgba(255, 230, 160, 0.18); box-shadow: inset 0 0 0 40px rgba(255, 230, 160, 0.04); pointer-events: none;}
+.bsl .title {display: flex; align-items: center; gap: 12px; font-size: 30px; letter-spacing: 6px; color: #fff4d0; text-shadow: 0 2px 8px rgba(0,0,0,.5);
+            padding: 4px 40px 4px 10px; background: linear-gradient(90deg, rgba(60, 40, 10, 0.6), transparent); width: fit-content;}
+.bsl .desc {margin: 18px 0 0 10px; font-size: 17px; line-height: 1.8; color: #fbf1d8; letter-spacing: 2px;}
+.bsl .warn {margin: 26px 0 0 10px; font-size: 22px; color: rgba(255, 245, 220, 0.85); letter-spacing: 4px; min-height: 32px;}
+.bsl .slots {display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 30px;}
+.bsl .slot-label {font-size: 18px; letter-spacing: 4px; padding: 6px 14px; border-left: 3px solid #fff4d0; background: linear-gradient(90deg, rgba(60, 40, 10, 0.55), transparent); margin-bottom: 12px;}
+.bsl .slot {height: 130px; border: 2px solid #e8d5a0; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+            background: rgba(30, 28, 30, 0.85); color: #e8dcc0; font-size: 17px; letter-spacing: 3px; position: relative; overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0,0,0,.6); transition: transform .15s, box-shadow .15s; text-align: center; padding: 10px;}
+.bsl .slot:hover {transform: translateY(-2px); box-shadow: inset 0 0 20px rgba(0,0,0,.6), 0 0 18px rgba(255, 230, 160, 0.5);}
+.bsl .slot .deck-name {font-size: 20px; color: #fff4d0;}
+.bsl .slot .deck-sub {font-size: 13px; color: #d8ccb0; margin-top: 6px; letter-spacing: 1px;}
+.bsl .slot .sigil {position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 54px; opacity: .35;}
+.bsl .slot .stage-name {position: absolute; left: 0; right: 0; bottom: 0; padding: 4px; background: rgba(0,0,0,.55); font-size: 14px; letter-spacing: 2px;}
+.bsl .slot .shuffle {position: absolute; left: 10px; top: 8px; font-size: 20px;}
+.bsl .side {display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; position: relative; z-index: 1;}
+.bsl .rank-name {font-size: 54px; font-weight: 900; color: #fff0b8; text-shadow: 0 3px 0 #6b4a10, 0 0 18px rgba(255, 220, 120, 0.6); font-family: 'Times New Roman', serif;}
+.bsl .mp-row {width: 100%; max-width: 360px; display: flex; justify-content: space-between; font-size: 30px; font-family: 'Times New Roman', serif; color: #fff4d0; text-shadow: 0 2px 4px rgba(0,0,0,.6);}
+.bsl .bar {width: 100%; max-width: 360px; height: 14px; border-radius: 7px; background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 230, 160, 0.4); overflow: hidden;}
+.bsl .bar div {height: 100%; background: linear-gradient(90deg, #2f6fd6, #6fb8ff);}
+.bsl .promo-mini {width: 100%; max-width: 380px; margin-top: 10px; padding: 8px 0 4px; font-family: 'Times New Roman', serif; color: #fff4d0;
+            background: linear-gradient(90deg, transparent, rgba(255, 220, 140, 0.16) 20%, rgba(255, 220, 140, 0.16) 80%, transparent);}
+.bsl .pm-head {display: flex; align-items: baseline; justify-content: center; gap: 14px;}
+.bsl .pm-head b {font-size: 30px; letter-spacing: .06em; background: linear-gradient(180deg, #fff6c8, #ffc94a 55%, #c27a12); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 6px rgba(255,170,40,.8));}
+.bsl .pm-head span {font-size: 20px; color: #fff0c8; text-shadow: 0 1px 3px rgba(0,0,0,.8);}
+.bsl .pm-games {display: flex; justify-content: center; gap: 34px; margin-top: 4px;}
+.bsl .pm-game {position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 16px;}
+.bsl .pm-game.now::before {content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%); border: 7px solid transparent; border-top: 10px solid #ffe08a;
+            filter: drop-shadow(0 0 4px rgba(255, 200, 80, .9)); animation: pm-bob 1s ease-in-out infinite;}
+@keyframes pm-bob { 50% { transform: translate(-50%, 4px); } }
+.bsl .pm-game i {width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 900; font-size: 9px;
+            background: radial-gradient(circle at 40% 35%, #2b2533, #0b0910); box-shadow: inset 0 2px 6px rgba(0,0,0,.85), 0 0 0 2px rgba(0,0,0,.35); color: transparent;}
+.bsl .pm-game i.w {background: radial-gradient(circle at 40% 35%, #fff2b5, #f2b33a 55%, #8a5208); color: #4a2a00; box-shadow: 0 0 10px rgba(255,190,60,.9);}
+.bsl .pm-game i.l {background: radial-gradient(circle at 40% 35%, #6c7088, #2a2c3c 70%); color: #d8dbea;}
+.bsl .pm-game span {font-size: 19px; color: #fff0c8; text-shadow: 0 1px 3px rgba(0,0,0,.8);}
+@media (max-height: 500px) {
+.bsl .promo-mini {margin-top: 4px; padding: 3px 0 1px;}
+.bsl .pm-head b {font-size: 15px;}
+.bsl .pm-head span {font-size: 10px;}
+.bsl .pm-games {gap: 18px; margin-top: 0;}
+.bsl .pm-game {padding-top: 9px; gap: 1px;}
+.bsl .pm-game.now::before {border-width: 4px; border-top-width: 6px;}
+.bsl .pm-game i {width: 16px; height: 16px; font-size: 0;}
+.bsl .pm-game span {font-size: 10px;}
+}
+.bsl .next {width: 100%; max-width: 360px; text-align: right; font-size: 20px; font-family: 'Times New Roman', serif; color: #fff4d0;}
+.bsl .group {display: flex; align-items: center; gap: 14px; margin-top: 10px; width: 100%; max-width: 360px;}
+.bsl .group .gem {font-size: 46px; filter: drop-shadow(0 0 10px rgba(255,255,255,.3));}
+.bsl .group small {display: block; font-size: 15px; color: #fff4d0; opacity: .85; letter-spacing: 3px;}
+.bsl .group b {font-size: 26px; letter-spacing: 4px;}
+.bsl .battle-btn {position: relative; justify-self: center; align-self: end; margin-bottom: 30px; width: 210px; height: 210px; border-radius: 50%; cursor: pointer; z-index: 2;
+            border: 6px solid #2a2a2a; outline: 3px solid rgba(201, 160, 80, 0.8);
+            background: radial-gradient(circle at 50% 40%, #3d7fff, #0b2a8a 60%, #04103a);
+            box-shadow: 0 0 40px rgba(60, 120, 255, 0.6), inset 0 0 30px rgba(150, 200, 255, 0.4);
+            color: rgba(200, 225, 255, 0.95); font-size: 44px; letter-spacing: 6px; font-family: inherit; text-shadow: 0 0 12px rgba(120, 180, 255, 0.9);
+            transition: transform .15s, filter .15s;}
+.bsl .battle-btn:hover:not(:disabled) {transform: scale(1.05); filter: brightness(1.15);}
+.bsl .battle-btn:disabled {filter: grayscale(.8) brightness(.6); cursor: not-allowed;}
+.bsl .battle-btn .fmt {position: absolute; top: -26px; left: 50%; transform: translateX(-50%); font-size: 15px; letter-spacing: 2px; padding: 4px 18px; white-space: nowrap;
+            background: linear-gradient(90deg, #1a2e5a, #2f4f8f, #1a2e5a); border: 1px solid #9fb8e8; clip-path: polygon(8% 0, 92% 0, 100% 50%, 92% 100%, 8% 100%, 0 50%); color: #e8f0ff; text-shadow: none;}
+.bsl .slot .deck-cap {z-index: 1;}
+.bsl nav.bottom {position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); display: flex; gap: 6px; padding: 10px 24px 14px; z-index: 50;
+            background: linear-gradient(0deg, rgba(0,0,0,.85), rgba(0,0,0,.4)); border-radius: 18px 18px 0 0;}
+.bsl nav.bottom a {display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 14px; color: #d8ccb0; text-decoration: none; font-size: 14px; letter-spacing: 3px;}
+.bsl nav.bottom a .i {font-size: 28px;}
+.bsl nav.bottom a.active {color: #8fd0ff; text-shadow: 0 0 10px rgba(110, 190, 255, .8);}
+@media (max-width: 1000px) and (min-height: 501px) {
+.bsl .bs-panel {grid-template-columns: 1fr; margin: 20px 10px 0;}
+.bsl .modes {flex-direction: row; min-height: 110px;}
+.bsl .mode .ic {font-size: 36px;}
+.bsl .mode.active::after {display: none;}
+.bsl .content {grid-template-columns: 1fr;}
+.bsl .content::before {display: none;}
+.bsl .battle-btn {margin: 30px auto 0; width: 170px; height: 170px; font-size: 34px; justify-self: center;}
+}
+.bsl .bs-panel {position: relative; overflow: hidden;}
+.bsl .content > * {position: relative; z-index: 1;}
+.bsl .leader-bg {position: absolute; left: 14%; bottom: 0; height: 118%; aspect-ratio: 3 / 4; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .4s;}
+.bsl .leader-bg.show {opacity: 1;}
+.bsl .leader-bg img {width: 100%; height: 100%; object-fit: cover; object-position: center top;
+            
+            -webkit-mask-image: linear-gradient(to bottom, #000 75%, transparent), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+            -webkit-mask-composite: source-in;
+            mask-image: linear-gradient(to bottom, #000 75%, transparent), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+            mask-composite: intersect;
+            filter: drop-shadow(0 0 30px rgba(0, 0, 0, .5));}
+.bsl .desc, .bsl .warn, .bsl .slot-label {text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 8px rgba(0,0,0,.6);}
+.bsl .slot .leader-thumb {position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 18%;}
+.bsl .slot .deck-cap {position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 8px; background: linear-gradient(0deg, rgba(0,0,0,.8), rgba(0,0,0,.2)); text-align: center;}
+.bsl .slot .deck-cap .deck-name {font-size: 15px;}
+.bsl .slot .deck-cap .deck-sub {margin-top: 1px; font-size: 11px;}
+.bsl .group {cursor: pointer;}
+.bsl .group:hover b {text-decoration: underline;}
+@media (max-height: 500px) {
+.bsl .bs-panel {margin: 4px 0 0 2%; grid-template-columns: 110px 1fr; min-height: calc(100vh - 110px);}
+.bsl .mode {font-size: 13px; letter-spacing: 2px; gap: 4px;}
+.bsl .mode .ic {font-size: 30px;}
+.bsl .mode.active::after {right: -10px; font-size: 12px;}
+.bsl .content {grid-template-columns: 1.2fr 1fr 120px; gap: 10px; padding: 8px 14px;}
+.bsl .content::before {width: 220px; height: 220px; right: 120px;}
+.bsl .title {font-size: 17px; letter-spacing: 3px; padding: 2px 20px 2px 6px;}
+.bsl .desc {font-size: 11px; margin: 6px 0 0 6px; line-height: 1.6; letter-spacing: 1px;}
+.bsl .desc small {font-size: 10px !important;}
+.bsl .warn {font-size: 13px; margin: 6px 0 0 6px; min-height: 18px; letter-spacing: 2px;}
+.bsl .slots {gap: 10px; margin-top: 8px;}
+.bsl .slot-label {font-size: 11px; letter-spacing: 2px; padding: 3px 8px; margin-bottom: 5px;}
+.bsl .slot {height: 62px; font-size: 12px; letter-spacing: 1px; padding: 4px;}
+.bsl .slot .deck-cap .deck-name {font-size: 12px;}
+.bsl .slot .deck-cap .deck-sub {font-size: 9px;}
+.bsl .slot .stage-name {font-size: 10px; padding: 2px;}
+.bsl .slot .shuffle {font-size: 14px; left: 6px; top: 4px;}
+.bsl .side {gap: 3px;}
+.bsl .rank-name {font-size: 24px;}
+.bsl .mp-row {font-size: 15px;}
+.bsl .bar {height: 8px;}
+.bsl .next {font-size: 11px;}
+.bsl .group {margin-top: 2px; gap: 8px;}
+.bsl .group small {font-size: 10px; letter-spacing: 1px;}
+.bsl .group b {font-size: 14px; letter-spacing: 2px;}
+.bsl .battle-btn {width: 104px; height: 104px; font-size: 22px; letter-spacing: 3px; margin-bottom: 8px; border-width: 4px;}
+.bsl .battle-btn .fmt {font-size: 9px; top: -16px; padding: 2px 10px;}
+.bsl nav.bottom {padding: 3px 12px 4px; gap: 0;}
+.bsl nav.bottom a {font-size: 10px; letter-spacing: 1px; padding: 2px 10px; gap: 1px;}
+.bsl nav.bottom a .i {font-size: 19px;}
+.bsl .content .leader-bg {left: 8%; height: 110%;}
+}
+@media (max-height: 500px) and (max-width: 760px) {
+.bsl .bs-panel {grid-template-columns: 84px 1fr; margin-left: 0;}
+.bsl .mode {font-size: 11px; letter-spacing: 1px;}
+.bsl .mode .ic {font-size: 24px;}
+.bsl .content {grid-template-columns: 1.3fr 1fr 96px; gap: 6px; padding: 6px 8px;}
+.bsl .content::before {display: none;}
+.bsl .title {font-size: 14px; letter-spacing: 2px;}
+.bsl .desc {font-size: 10px; letter-spacing: 0;}
+.bsl .desc small {display: none;}
+.bsl .slots {gap: 6px;}
+.bsl .slot {height: 52px;}
+.bsl .side .rank-icon img {width: 56px !important; height: 56px !important;}
+.bsl .rank-name {font-size: 18px;}
+.bsl .mp-row {font-size: 12px;}
+.bsl .group b {font-size: 12px;}
+.bsl .group small {font-size: 9px;}
+.bsl .group .gem img {width: 36px !important; height: 36px !important;}
+.bsl .battle-btn {width: 84px; height: 84px; font-size: 18px;}
+}
+@media (min-height: 501px) and (min-width: 1001px) {
+.bsl .bs-panel {margin: 3vh 3% 0 3%; min-height: min(calc(100vh - 230px), 640px);
+                background: linear-gradient(100deg, rgba(14, 10, 6, 0.82), rgba(34, 24, 10, 0.62) 45%, rgba(14, 10, 6, 0.8));
+                border-top: 2px solid #d8b25a; border-bottom: 2px solid #d8b25a;
+                box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 40px rgba(201, 160, 80, 0.18) inset, 0 20px 60px rgba(0, 0, 0, 0.7);}
+.bsl .bs-panel::before {content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+                background: radial-gradient(ellipse at 72% 45%, rgba(232, 194, 90, 0.16), transparent 55%);}
+.bsl .modes {background: rgba(0, 0, 0, 0.45);}
+.bsl .mode {background: linear-gradient(160deg, rgba(30, 24, 16, 0.9), rgba(12, 10, 6, 0.95));}
+.bsl .mode.active {background: linear-gradient(160deg, #e8c25a, #9a6e16);}
+.bsl .bs-panel {--side-w: clamp(260px, 21vw, 400px); --btn-w: clamp(170px, 12vw, 230px);}
+.bsl .leader-bg {left: auto; right: calc(var(--btn-w) + var(--side-w) + 40px); height: 104%;}
+.bsl .leader-bg img {filter: drop-shadow(0 0 30px rgba(0, 0, 0, 0.6));}
+.bsl .content {grid-template-columns: minmax(0, 1fr) var(--side-w) var(--btn-w); padding: 30px 34px;}
+.bsl .content::before {right: calc(var(--btn-w) + 15px); width: var(--side-w); height: var(--side-w);}
+.bsl .slots {max-width: 560px;}
+.bsl .title {background: linear-gradient(90deg, rgba(10, 6, 2, 0.85), rgba(10, 6, 2, 0.4) 80%, transparent);}
+.bsl .desc {display: inline-block; padding: 10px 26px 10px 12px; margin-left: 0;
+                background: linear-gradient(90deg, rgba(8, 5, 2, 0.75), rgba(8, 5, 2, 0.35) 85%, transparent); text-shadow: 0 1px 3px #000;}
+.bsl .slot-label {background: linear-gradient(90deg, rgba(10, 6, 2, 0.8), transparent);}
+.bsl .slots {margin-top: 36px; max-width: 760px;}
+.bsl .slot {border-color: #d8b25a; box-shadow: inset 0 0 20px rgba(0,0,0,.6), 0 6px 16px rgba(0,0,0,.55);}
+.bsl .side {text-shadow: 0 2px 6px rgba(0,0,0,.8);}
+}
+@media (min-height: 501px) and (min-width: 1001px) and (max-width: 1500px) {
+.bsl .bs-panel {grid-template-columns: 150px 1fr; min-height: min(calc(100vh - 220px), 600px);}
+.bsl .mode {font-size: 16px; letter-spacing: 2px;}
+.bsl .mode .ic {font-size: 46px;}
+.bsl .content {padding: 22px 24px; gap: 14px;}
+.bsl .title {font-size: 22px; letter-spacing: 4px; padding-right: 24px;}
+.bsl .desc {font-size: 14px; letter-spacing: 1px;}
+.bsl .slot-label {font-size: 15px; letter-spacing: 2px;}
+.bsl .slots {gap: 14px; margin-top: 24px;}
+.bsl .slot {min-height: 0; height: 104px; font-size: 14px;}
+.bsl .rank-name {font-size: 38px;}
+.bsl .mp-row {font-size: 22px;}
+.bsl .battle-btn {width: 150px; height: 150px; font-size: 32px;}
+}
+@media (max-height: 500px) {
+.bsl .bs-panel {background: linear-gradient(100deg, rgba(14, 10, 6, 0.85), rgba(34, 24, 10, 0.65) 45%, rgba(14, 10, 6, 0.82));}
+.bsl .content .leader-bg {left: 22%; height: 108%;}
+.bsl .title, .bsl .desc {background: linear-gradient(90deg, rgba(8, 5, 2, 0.8), transparent); text-shadow: 0 1px 3px #000;}
+}
+.bsl .stage-list4 .stage-item {height: 96px;}
+@media (max-height: 500px) {
+.bsl .stage-list4 .stage-item {height: 58px;}
+.bsl .stage-list4 .stage-item span {font-size: 10px; padding: 2px;}
+}
+.bsl .bb-wrap {position: relative; justify-self: center; align-self: end; display: grid; place-items: center;}
+.bsl .bb-wrap .battle-btn {justify-self: auto; align-self: auto; overflow: visible;}
+.bsl .bb-ring {display: none;}
+.bsl .battle-btn::before, .bsl .battle-btn::after {content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255, 230, 160, 0.8); opacity: 0; pointer-events: none;}
+body.matching .bsl .battle-btn::before {animation: bb-ring 2s ease-out infinite;}
+body.matching .bsl .battle-btn::after {animation: bb-ring 2s 1s ease-out infinite;}
+body.matching .bsl .battle-btn:hover {transform: none;}
+@keyframes bb-ring { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(1.8); opacity: 0; } }
+.bsl .bb-state {position: absolute; top: 4%; left: 50%; transform: translateX(-50%); z-index: 3; display: none; white-space: nowrap; font-size: 13px; letter-spacing: 3px; padding: 2px 16px; color: #e8f0ff;
+            background: rgba(10, 20, 40, 0.85); border: 1px solid #9fb8e8; animation: bb-blink 1.4s ease-in-out infinite;}
+body.matching .bsl .bb-state {display: block;}
+@keyframes bb-blink { 50% { filter: brightness(1.5); } }
+.bsl .bb-cpu {position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); white-space: nowrap; display: none; font-family: inherit; font-size: 12px; padding: 3px 12px; color: #f3ead2; background: rgba(10, 8, 4, 0.75); border: 1px solid rgba(201, 165, 76, 0.7); cursor: pointer;}
+body.matching .bsl .bb-cpu, body.offline .bsl .bb-cpu {display: block;}
+@keyframes mf-in { from { opacity: 0; } }
+@keyframes mf-banner { from { transform: scaleX(0.2); opacity: 0; } }
+@keyframes mf-glow { 0% { transform: scale(0.3); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1.8); opacity: 0.4; } }
+@media (max-height: 500px) {
+.bsl .bb-state {font-size: 9px; letter-spacing: 1px; padding: 1px 8px; top: 2%;}
+.bsl .bb-cpu {font-size: 9px; padding: 1px 8px; bottom: -6px;}
+}
+.bsl .battle-btn {border: none !important; outline: none !important; background: none !important; box-shadow: none !important; font-size: 0 !important; padding: 0;}
+.bsl .battle-btn .bb-img {width: 112%; height: 112%; margin: -6%; object-fit: contain; display: block; filter: drop-shadow(0 0 18px rgba(60, 140, 255, 0.55));}
+.bsl .battle-btn .fmt {z-index: 2;}
