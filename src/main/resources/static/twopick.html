@@ -81,7 +81,7 @@
         .ccard h3 { margin: calc(var(--u) * 0.6) 0 0; padding: calc(var(--u) * 0.3) calc(var(--u) * 5); font-family: "Shippori Mincho", serif; font-size: calc(var(--u) * 2.4);
             letter-spacing: 0.2em; color: #fff; display: flex; align-items: center; gap: calc(var(--u) * 0.8);
             background: linear-gradient(90deg, transparent, rgba(8, 5, 14, 0.7), transparent); }
-        .ccard .cards { flex: 1; display: flex; gap: calc(var(--u) * 3); align-items: center; justify-content: center; --cw: min(calc(var(--u) * 15), 15vw); padding-top: calc(var(--u) * 1); }
+        .ccard .cards { flex: 1; min-height: 0; display: flex; gap: calc(var(--cw) * 0.3); align-items: center; justify-content: center; --cw: min(calc(var(--u) * 15), 15vw, 27vh); padding-top: calc(var(--u) * 1); }
         .ccard .sv-btn { margin-bottom: calc(var(--u) * 2.2); font-size: calc(var(--u) * 2); padding: calc(var(--u) * 0.8) calc(var(--u) * 7); }
         .ccard:not(.c0) .sv-btn, .ccard:not(.c0) .img-btn { visibility: hidden; }
         .ccard .img-btn.sel { margin-bottom: calc(var(--u) * 2); }
@@ -99,7 +99,7 @@
         .pk-side.r { background: linear-gradient(270deg, rgba(220, 130, 40, 0.28), rgba(220, 130, 40, 0.06)); }
         .pk-side.l:hover { background: linear-gradient(90deg, rgba(60, 120, 255, 0.42), rgba(60, 120, 255, 0.1)); }
         .pk-side.r:hover { background: linear-gradient(270deg, rgba(255, 160, 60, 0.42), rgba(255, 160, 60, 0.1)); }
-        .pk-side .two { display: flex; gap: calc(var(--u) * 2.4); --cw: min(calc(var(--u) * 15.5), 11.5vw); }
+        .pk-side .two { display: flex; gap: calc(var(--cw) * 0.3); --cw: min(calc(var(--u) * 15.5), 11vw); }
         .pk-side .sv-btn { font-size: calc(var(--u) * 2.2); padding: calc(var(--u) * 1) calc(var(--u) * 8); }
         .pk-mid { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.2); padding: calc(var(--u) * 1.6) calc(var(--u) * 2.4);
             background: linear-gradient(180deg, rgba(110, 20, 50, 0.88), rgba(60, 10, 30, 0.92)); box-shadow: 0 0 40px rgba(0, 0, 0, 0.6); }
@@ -306,7 +306,14 @@
             .cls .cards { --cw: min(calc(var(--u) * 8), 10vw); gap: calc(var(--u) * 1.2); }
         }
         /* バトル選択（ランクマッチ前）と同じ形：左に見出し・説明・使用デッキとステージ、右に戦績・報酬・対戦ボタン */
-        .rn { grid-template-columns: 1.15fr 1fr; }
+        .rn { grid-template-columns: 1.15fr 1fr; grid-template-rows: minmax(0, 1fr); --u: min(1vw, 1.45vh); }
+        .rn-left, .rn-right { min-height: 0; }
+        @media (max-height: 500px) { .rn { --u: min(1vw, 1.8vh); } }
+        /* 選ぶ画面：真ん中の欄が画面からはみ出さないように（高さに合わせて小さく） */
+        .pk { grid-template-rows: minmax(0, 1fr); }
+        .pk-mid { min-height: 0; overflow: hidden; --u: min(1vw, 1.42vh); }
+        .pk-keys { z-index: 3; }
+        @media (max-height: 500px) { .pk-mid { --u: min(1vw, 1.75vh); padding-bottom: calc(var(--u) * 1.6) !important; } }
         .rn-left { align-items: flex-start !important; justify-content: flex-start !important; gap: calc(var(--u) * 1.2) !important; padding: calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 2.4) calc(var(--u) * 4) !important; }
         .rn-head { display: flex; align-items: center; gap: calc(var(--u) * 1.6); }
         .rn-cls { padding-left: 0 !important; background: none !important; }
