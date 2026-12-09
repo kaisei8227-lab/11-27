@@ -2643,6 +2643,7 @@ function startRank(opts = {}) {
         onUpdate: () => render(),
         onGameOver: (winner, game, isWin) => showResult(isWin),
         onDesync: () => addLog("通信エラー：盤面がずれました"),
+        onDisconnect: () => showDisconnected(),
         onError: (msg) => {
             if (UI.mode === "rank-cpu" || UI.mode === "2pick-cpu") return; // CPU 戦に切り替え済み
             // 待ち画面のまま、メッセージだけ差し替える（CPU 戦ボタンはそのまま使える）
@@ -2654,6 +2655,21 @@ function startRank(opts = {}) {
         },
         reveal: (viewer, cards) => reveal(viewer, cards),
     });
+}
+
+// 対戦中にサーバーとの接続が切れた時の案内（固まったままにしない）
+function showDisconnected() {
+    if (UI.ended) return;
+    UI.ended = true;
+    clearInterval(UI.timerId);
+    if (UI.ctrl) UI.ctrl.finished = true;
+    addLog("サーバーとの接続が切れました");
+    const box = $("modal-box");
+    box.innerHTML = `<h3>接続が切れました</h3>
+        <p class="menu-note">サーバーとの通信が切れたため、この対戦は続けられません。<br>（サーバーの更新中や、通信が不安定な時に起こります）</p>
+        <div class="choices"><button type="button" id="dc-home">ホームへ戻る</button></div>`;
+    $("modal").classList.remove("hidden");
+    $("dc-home").onclick = () => { location.href = "home.html"; };
 }
 
 // ===================================================================

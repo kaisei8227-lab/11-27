@@ -29,6 +29,7 @@ const RankMatch = {
         this.stomp = new StompJs.Client(options);
         this.stomp.onStompError = (frame) => console.error("STOMP エラー", frame.headers.message);
         this.stomp.onWebSocketError = () => ui.onError && ui.onError("サーバーに接続できませんでした");
+        this.stomp.onWebSocketClose = () => this._onClosed(ui);
 
         this.stomp.onConnect = () => {
             // マッチ成立の通知を待つ
@@ -61,11 +62,19 @@ const RankMatch = {
         else options.brokerURL = `${protocol}://${location.host}${this.endpoint}`;
         this.stomp = new StompJs.Client(options);
         this.stomp.onWebSocketError = () => ui.onError && ui.onError("サーバーに接続できませんでした");
+        this.stomp.onWebSocketClose = () => this._onClosed(ui);
         this.stomp.onConnect = () => {
             this._onStart(me, msg, ui);
             this.stomp.publish({ destination: `/app/room/${msg.roomId}/sync`, body: JSON.stringify({ by: me.id }) });
         };
         this.stomp.activate();
+    },
+
+    // 対戦中に接続が切れた（サーバーの再起動・通信の切断など）。部屋はサーバーの中にしか無いので続けられない
+    _onClosed(ui) {
+        if (!this.client || this.client.finished || this._closedShown) return;
+        this._closedShown = true;
+        ui.onDisconnect && ui.onDisconnect();
     },
 
     cancel(me) {
@@ -81,10 +90,14 @@ const RankMatch = {
             seed: msg.seed,
             players: msg.players,
             myId: me.id,
-            send: action => this.stomp.publish({
-                destination: `/app/room/${roomId}/action`,
-                body: JSON.stringify(action),
-            }),
+            send: action => {
+                this.stomp.publish({ destination: `/app/room/${roomId}/action`, body: JSON.stringify(action) });
+                // 送った操作が戻ってこない＝サーバーとつながっていない
+                clearTimeout(this._echoTimer);
+                if (action.type !== "SURRENDER") this._echoTimer = setTimeout(() => {
+                    if (this.client && this.client.waiting && !this.client.finished) this._onClosed(ui);
+                }, 10000);
+            },
             onUpdate: game => ui.onUpdate && ui.onUpdate(game),
             onGameOver: (winner, game) => {
                 // 両者が勝敗を報告し、一致したらサーバーが記録する
