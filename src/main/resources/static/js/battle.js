@@ -503,14 +503,14 @@ function renderInfo(player, side) {
     const evoReady = player.evolvePoints > 0 && player.turnCount >= evoTurn;
     const supReady = player.superEvolvePoints > 0 && player.turnCount >= supTurn;
     if (loPp) {
-        loPp.innerHTML = `<b>${player.evolvePoints}</b><small>EP</small>`;
+        loPp.innerHTML = epGems(player.evolvePoints, EVOLVE_POINTS, "EP");
         loPp.classList.toggle("ready", evoReady);
         loPp.classList.toggle("locked", !evoReady);
         loPp.classList.toggle("active", mine && evolveOpen(player));
         loPp.title = evoReady ? "進化できます" : `進化は${evoTurn}ターン目から`;
     }
     if (loEp) {
-        loEp.innerHTML = `<b>${player.superEvolvePoints}</b><small>SEP</small>`;
+        loEp.innerHTML = epGems(player.superEvolvePoints, SUPER_EVOLVE_POINTS, "SEP");
         loEp.classList.toggle("ready", supReady);
         loEp.classList.toggle("locked", !supReady);
         loEp.classList.toggle("active", mine && superEvolveOpen(player));
@@ -524,6 +524,12 @@ function renderInfo(player, side) {
 }
 
 // クレスト（リーダーに付いている効果）をリーダーの横に並べる
+// 紋章の中の宝石：残っているポイントは白い宝石、使った分は黒い宝石
+function epGems(left, max, label) {
+    const total = Math.max(max, left);
+    return `<span class="ep-gems" title="${label} 残り${left}">${Array.from({ length: total }, (_, i) => `<i class="${i < left ? "on" : ""}"></i>`).join("")}</span>`;
+}
+
 function renderCrests(player, side) {
     const box = $(`${side}-crests`);
     if (!box) return;

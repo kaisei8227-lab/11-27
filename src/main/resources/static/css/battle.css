@@ -2715,3 +2715,20 @@ body.big-leaders .leader.opp .lo-slot.ready:not(.locked)::before, body.big-leade
 .leader .lo-slot.ready:not(.locked)::before { transform: translate(-50%, -54%); }
 .pp-orb { width: calc(var(--u) * 2.1) !important; height: calc(var(--u) * 2.1) !important; }
 body.big-leaders .leader.opp .lo-slot.ready:not(.locked)::before { top: 50%; bottom: auto; }
+
+/* ===== EP/SEP: 紋章はいつも出す。中の宝石で残りポイント（白＝残り、黒＝使用済み）。使えないターンは暗く ===== */
+.leader .lo-slot::before, .leader .lo-slot.locked::before, body.big-leaders .leader.opp .lo-slot::before {
+    content: ""; position: absolute; left: 50%; top: 50%; right: auto; bottom: auto; width: 230%; height: 230%; transform: translate(-50%, -54%) !important;
+    clip-path: none; background: url("../img/ui/emblem_ep.webp") center / contain no-repeat !important; z-index: -1; pointer-events: none; display: block;
+    filter: grayscale(0.75) brightness(0.5) !important; animation: none; }
+.leader .lo-ep::before, .leader .lo-ep.locked::before, body.big-leaders .leader.opp .lo-ep::before { background-image: url("../img/ui/emblem_sep.webp") !important; }
+.leader .lo-slot.ready:not(.locked)::before { filter: drop-shadow(0 0 6px rgba(255, 215, 107, 0.7)) !important; animation: emb-in 0.45s cubic-bezier(.2, 1.4, .4, 1) both; }
+.leader .lo-ep.ready:not(.locked)::before { filter: drop-shadow(0 0 6px rgba(183, 125, 255, 0.75)) !important; }
+.leader .lo-slot::after, .leader .lo-slot.locked::after { display: none !important; }
+.lo-slot .ep-gems { position: absolute; left: 50%; top: 66%; transform: translate(-50%, -50%); display: flex; gap: 6%; width: 120%; justify-content: center; }
+.lo-slot .ep-gems i { width: 48%; aspect-ratio: 1; flex: none; background: url("../img/ui/pp_off.webp") center / contain no-repeat; filter: drop-shadow(0 1px 2px rgba(0,0,0,.8)); }
+.lo-slot .ep-gems i.on { background-image: url("../img/ui/pp_on.webp"); filter: drop-shadow(0 0 3px rgba(220, 230, 255, 0.95)) drop-shadow(0 1px 2px rgba(0,0,0,.8)); }
+body.big-leaders .leader.opp .lo-slot.ready:not(.locked)::before { filter: drop-shadow(0 0 6px rgba(255, 215, 107, 0.7)) !important; }
+body.big-leaders .leader.opp .lo-ep.ready:not(.locked)::before { filter: drop-shadow(0 0 6px rgba(183, 125, 255, 0.75)) !important; }
+.lo-slot .ep-gems i { width: 56%; }
+.lo-slot .ep-gems { gap: 2%; top: 64%; }
