@@ -163,7 +163,7 @@ function rarityClass(card) { return (card && RARITY_CLASS[card.rarity]) || ""; }
 
 // コスト・攻撃力・体力の丸（img/gems/{cost,atk,hp}_N.webp）。画像がある数字なら画像にする
 // 戻り値は class 属性の続きに入れる文字列（例: ` img-gem" style="--gem:url(...)`）。無い数字は空文字（CSS の丸のまま）
-const GEM_RANGE = { cost: [1, 10], atk: [0, 15], hp: [1, 15] };
+const GEM_RANGE = { cost: [1, 10], atk: [0, 17], hp: [1, 15] };
 function gemImg(kind, v) {
     const n = Number(v), r = GEM_RANGE[kind];
     if (!r || !Number.isInteger(n) || n < r[0] || n > r[1]) return "";
