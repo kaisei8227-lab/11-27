@@ -8591,16 +8591,17 @@ const CARD_DATABASE = [
         type: TYPE.FOLLOWER,
         rarity: "ブロンズ",
         cost: 2,
-        attack: 3,
-        hp: 3,
-        desc: "場に出た時、自分の手札で一番コストが低いカードを1枚捨て、このカードを進化させる。破壊された時、相手のリーダーに4ダメージ",
+        attack: 1,
+        hp: 1,
+        desc: "場に出た時、自分の手札で一番コストが低いカードを1枚捨て、このカードを進化させる。破壊された時、相手のリーダーに4ダメージ。自分は1枚ドロー",
         keywords: [],
         onPlay: ({ game, player, self }) => {
             Fx.discardLowestCost(player);
             Fx.evolveFree(self, game);
         },
-        onDestroy: ({ opponent }) => {
+        onDestroy: ({ player, opponent }) => {
             Fx.damageLeader(opponent, 4);
+            Fx.draw(player, 1);
         },
     },
     {
