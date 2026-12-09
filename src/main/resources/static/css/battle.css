@@ -2695,3 +2695,23 @@ button.img-x:hover img { filter: brightness(1.2) drop-shadow(0 0 6px rgba(120, 1
 .gem.cost:has(.gem-dig), .cv-cost:has(.gem-dig) { background: radial-gradient(circle at 35% 28%, #b9f56a, #3f9a12 58%, #194d04) !important; }
 .gem.atk:has(.gem-dig), .cv-atk:has(.gem-dig) { background: radial-gradient(circle at 35% 28%, #8fc4ff, #1452c8 58%, #06215e) !important; }
 .gem.hp:has(.gem-dig), .cv-hp:has(.gem-dig) { background: radial-gradient(circle at 35% 28%, #ff8c8c, #b0141e 58%, #4d0408) !important; }
+
+/* ===== EP（金）・SEP（紫）の紋章：使えるターンは翼つきの紋章画像（img/ui/emblem_ep/sep.webp） ===== */
+.lo-slot.ready:not(.locked)::before { content: ""; position: absolute; left: 50%; top: 50%; right: auto; width: 230%; height: 230%; transform: translate(-50%, -54%);
+    clip-path: none; background: url("../img/ui/emblem_ep.webp") center / contain no-repeat !important; filter: drop-shadow(0 0 6px rgba(255, 215, 107, 0.7)) !important;
+    z-index: -1; animation: emb-in 0.45s cubic-bezier(.2, 1.4, .4, 1) both; }
+.lo-ep.ready:not(.locked)::before { background-image: url("../img/ui/emblem_sep.webp") !important; filter: drop-shadow(0 0 6px rgba(183, 125, 255, 0.75)) !important; }
+.lo-slot.ready:not(.locked)::after { display: none; }
+@keyframes emb-in { from { opacity: 0; transform: translate(-50%, -54%) scale(0.5); } to { opacity: 1; transform: translate(-50%, -54%) scale(1); } }
+.lo-slot.ready:not(.locked) b { font-size: calc(var(--u) * 2.6); text-shadow: 0 0 4px #000, 0 0 8px #000, 0 0 2px #000; }
+.lo-slot.ready:not(.locked) small { display: none; }
+
+/* ===== PP の玉：ひし形の宝石（img/ui/pp_on / pp_off.webp） ===== */
+.pp-orb { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: url("../img/ui/pp_off.webp") center / contain no-repeat !important; opacity: 0.28; }
+.pp-orb.max { opacity: 1; }
+.pp-orb.on { background-image: url("../img/ui/pp_on.webp") !important; filter: drop-shadow(0 0 4px rgba(170, 200, 255, 0.9)); }
+.pp-orbs { gap: calc(var(--u) * 0.2) !important; }
+body.big-leaders .leader.opp .lo-slot.ready:not(.locked)::before, body.big-leaders .leader.opp .lo-slot.ready:not(.locked)::after,
+.leader .lo-slot.ready:not(.locked)::before { transform: translate(-50%, -54%); }
+.pp-orb { width: calc(var(--u) * 2.1) !important; height: calc(var(--u) * 2.1) !important; }
+body.big-leaders .leader.opp .lo-slot.ready:not(.locked)::before { top: 50%; bottom: auto; }
