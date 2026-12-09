@@ -2677,3 +2677,4 @@ button.img-x:hover img { filter: brightness(1.2) drop-shadow(0 0 6px rgba(120, 1
     filter: drop-shadow(0 0 calc(var(--fw, 60px) * 0.06) rgba(220, 190, 255, 0.85)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
     animation: sevo-frame 2.4s ease-in-out infinite; }
 @keyframes sevo-frame { 50% { filter: drop-shadow(0 0 calc(var(--fw, 60px) * 0.11) rgba(255, 230, 160, 0.95)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6)) brightness(1.12); } }
+.result-buttons { align-items: center; } .result-buttons button:not(.img-lbl) { align-self: center; }

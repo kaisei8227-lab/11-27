@@ -360,7 +360,7 @@
         .bsl .battle-btn.tp-wide { width: auto !important; height: auto !important; border-radius: 0; }
         .bsl .battle-btn.tp-wide .bb-img { width: clamp(150px, 16vw, 260px); height: auto; margin: 0; }
         .bsl .battle-btn.tp-again b { font-size: 34px; letter-spacing: 4px; color: #fff4d0; }
-        .bsl .battle-btn.tp-again { background: radial-gradient(circle at 50% 40%, #e8c25a, #9a6e16 60%, #3a2606) !important; border-radius: 50%; box-shadow: 0 0 30px rgba(255, 200, 80, 0.6) !important; }
+        .bsl .battle-btn.tp-again .bb-img { filter: drop-shadow(0 0 18px rgba(255, 60, 60, 0.5)); }
         @media (min-height: 501px) and (max-width: 1500px) { .tp-wins b { font-size: 76px; } .tp-row i { width: 21px; height: 21px; } .tp-row div { gap: 5px; } .tp-row span { width: 54px; } }
         @media (max-height: 500px) {
             .bsl .tp-side { gap: 3px; }
@@ -657,7 +657,7 @@
                             <div class="tp-reward"><small>${done ? "獲得報酬" : "現在の獲得報酬"}</small><b>🪙 ${r.coin}</b>${r.title ? `<img class="title-plate-img" src="img/ui/title_2pick.webp" alt="2Pick王者">` : ""}</div>
                         </div>
                         <div class="bb-wrap">
-                            ${nDone ? `<button class="battle-btn tp-again" id="btn-big"><span class="fmt">2Pick</span><b>もう一度</b></button>`
+                            ${nDone ? `<button class="battle-btn tp-again" id="btn-big"><span class="fmt">2Pick</span><img class="bb-img" src="img/ui/btn_again_round.webp" alt="もう一度" draggable="false"></button>`
                                 : done ? `<button class="battle-btn tp-wide" id="btn-big"><img class="bb-img" src="img/ui/btn_reward.webp" alt="報酬回収" draggable="false"></button>`
                                 : `<button class="battle-btn" id="btn-big"><span class="fmt">2Pick</span><span class="bb-state">マッチング中</span><img class="bb-img" id="go-img" src="img/ui/btn_battle_2pick.webp" alt="対戦" draggable="false"></button>
                                    <button class="bb-cpu" id="go-cpu" type="button">CPU と対戦する</button>`}

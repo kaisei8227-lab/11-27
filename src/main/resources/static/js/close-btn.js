@@ -4,7 +4,7 @@
     const MAP = {
         "閉じる": "btn_close", "キャンセル": "btn_cancel", "決定": "btn_decide", "保存": "btn_save", "保存する": "btn_save",
         "自動編成": "btn_auto", "クリア": "btn_clear", "デッキ確認": "btn_deck_check", "絞り込み": "btn_filter",
-        "編集を続ける": "btn_continue_edit", "保存せずに戻る": "btn_discard_back", "中止": "btn_stop", "中止する": "btn_stop",
+        "編集を続ける": "btn_continue_edit", "保存せずに戻る": "btn_discard_back", "中止": "btn_stop", "中止する": "btn_stop", "リタイアする": "btn_retire_confirm", "もう一度": "btn_again_round",
     };
     const css = `
 button.img-lbl{padding:0!important;background:none!important;border:none!important;box-shadow:none!important;clip-path:none!important;
@@ -16,6 +16,7 @@ button.img-lbl:active img{transform:scale(.97)}
 button.img-lbl.on img{filter:brightness(1.2) drop-shadow(0 0 10px rgba(200,140,255,.9))}
 button.img-lbl:disabled img{filter:grayscale(.8) brightness(.5)}
 button.img-lbl.hidden{display:none}
+#btn-retry.img-lbl{height:clamp(64px,13vh,120px)!important}
 #target-cancel.img-lbl{height:clamp(32px,6vh,44px)!important;margin:0 0 0 10px}`;
     function addStyle() {
         if (document.getElementById("img-lbl-css")) return;

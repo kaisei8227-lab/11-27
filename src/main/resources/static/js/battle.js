@@ -2501,7 +2501,7 @@ function openMenu() {
         }
         if (m === "surrender") {
             box.innerHTML = `<h3>リタイアしますか？</h3><p class="menu-note">リタイアすると負けになります</p><div class="choices">
-                <button type="button" data-m="yes" class="img-mbtn"><img src="img/ui/btn_retire.webp" alt="リタイア" draggable="false"></button>
+                <button type="button" data-m="yes" class="img-mbtn"><img src="img/ui/btn_retire_confirm.webp" alt="リタイアする" draggable="false"></button>
                 <button type="button" data-m="close" class="img-mbtn"><img src="img/ui/btn_back_battle.webp" alt="バトルに戻る" draggable="false"></button></div>`;
         }
         if (m === "yes") {
