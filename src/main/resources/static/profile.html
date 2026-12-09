@@ -175,8 +175,9 @@
         .rank-list .t div { font-size: calc(var(--u) * 1.4); margin-top: calc(var(--u) * 0.4); }
         .rank-list .t small { display: block; font-size: calc(var(--u) * 1.1); color: #a99cbd; }
         .recent { display: flex; gap: calc(var(--u) * 0.8); justify-content: center; margin: calc(var(--u) * 1.6) 0; }
-        .recent span { width: calc(var(--u) * 4.4); height: calc(var(--u) * 4.4); display: grid; place-items: center; font-family: var(--title); font-size: calc(var(--u) * 1.6); border: 1px solid rgba(201, 160, 80, 0.4); }
-        .recent .w { background: rgba(60, 140, 255, 0.35); } .recent .l { background: rgba(255, 70, 100, 0.25); } .recent .e { opacity: 0.3; }
+        .recent span { width: max(34px, calc(var(--u) * 5.2)); height: max(34px, calc(var(--u) * 5.2)); display: grid; place-items: center; font-family: var(--title); font-size: calc(var(--u) * 1.6); border: 1px solid rgba(201, 160, 80, 0.4); }
+        .recent .w { background: radial-gradient(circle, rgba(170, 140, 255, 0.35), rgba(40, 30, 70, 0.5)); } .recent .l { background: radial-gradient(circle, rgba(120, 50, 160, 0.3), rgba(20, 12, 28, 0.6)); } .recent .e { opacity: 0.3; }
+        .recent span img { width: 88%; height: 88%; object-fit: contain; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7)); }
         .toast { position: fixed; left: 50%; bottom: calc(var(--u) * 4); transform: translateX(-50%); padding: calc(var(--u) * 1) calc(var(--u) * 2.4);
             background: rgba(10, 8, 20, 0.95); border: 1px solid var(--gold); color: #ffe6a8; z-index: 300; display: none; font-size: calc(var(--u) * 1.6); }
 
@@ -596,7 +597,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
         function groupModal() {
             const u = user(), g = getGroupInfo(u);
             const recent = (u.recentPvp || []).slice(-10);
-            const cells = Array.from({ length: 10 }, (_, i) => { const r = recent[i]; return r === undefined ? `<span class="e">-</span>` : r ? `<span class="w">W</span>` : `<span class="l">L</span>`; }).join("");
+            const cells = Array.from({ length: 10 }, (_, i) => { const r = recent[i]; return r === undefined ? `<span class="e">-</span>` : r ? `<span class="w"><img src="img/ui/grp_w.webp" alt="W"></span>` : `<span class="l"><img src="img/ui/grp_l.webp" alt="L"></span>`; }).join("");
             const next = GROUP_TABLE[GROUP_TABLE.indexOf(g) + 1];
             openModal("グループ", `<p class="sv-lead">${groupIconHtml(g, 60)}<br><b style="color:${g.color}">${esc(g.name)}</b>　グループボーナス ×${(g.mult || 1).toFixed(1)}</p>
                 <p class="sv-lead">直近10戦（対人戦）</p><div class="recent">${cells}</div>
