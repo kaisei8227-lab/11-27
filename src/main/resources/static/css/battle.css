@@ -2732,3 +2732,9 @@ body.big-leaders .leader.opp .lo-slot.ready:not(.locked)::before { filter: drop-
 body.big-leaders .leader.opp .lo-ep.ready:not(.locked)::before { filter: drop-shadow(0 0 6px rgba(183, 125, 255, 0.75)) !important; }
 .lo-slot .ep-gems i { width: 56%; }
 .lo-slot .ep-gems { gap: 2%; top: 64%; }
+/* 進化の宝石をドラッグ中 */
+.ep-ghost { position: absolute; z-index: 60; width: max(34px, calc(var(--u) * 6)); height: auto; transform: translate(-50%, -50%) rotate(0deg); pointer-events: none;
+    filter: drop-shadow(0 0 8px rgba(255, 230, 140, 0.95)) drop-shadow(0 0 18px rgba(255, 210, 90, 0.7)); animation: ep-ghost-in 0.18s ease-out; }
+.ep-ghost.super { filter: drop-shadow(0 0 8px rgba(225, 190, 255, 0.95)) drop-shadow(0 0 18px rgba(170, 100, 255, 0.75)); }
+@keyframes ep-ghost-in { from { transform: translate(-50%, -50%) scale(0.4); } }
+.lo-slot .ep-gems i.lifted { opacity: 0.25; }

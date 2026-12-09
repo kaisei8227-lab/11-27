@@ -1052,6 +1052,18 @@ function onPointerMove(e) {
             drag.el.classList.add("dragging");
             unpinDetail();
         }
+        if (drag.kind === "evo" || drag.kind === "super") {
+            // 紋章の中の白い宝石を1つ持ち上げて、指（マウス）について動かす
+            const gems = [...drag.el.querySelectorAll(".ep-gems i.on")];
+            drag.gem = gems[gems.length - 1] || null;
+            if (drag.gem) drag.gem.classList.add("lifted");
+            drag.ghost = document.createElement("img");
+            drag.ghost.className = `ep-ghost ${drag.kind}`;
+            drag.ghost.src = "img/ui/pp_on.webp";
+            drag.ghost.draggable = false;
+            $("drag-layer").appendChild(drag.ghost);
+            unpinDetail();
+        }
     }
     if (!drag.moved) return;
 
@@ -1060,7 +1072,7 @@ function onPointerMove(e) {
         drag.ghost.style.top = p.y + "px";
         $("my-field").classList.toggle("drop-ok", p.y < window.innerHeight * 0.78);
     } else if (drag.kind === "evo" || drag.kind === "super") {
-        drawArrow(centerOf(drag.el), p);
+        if (drag.ghost) { drag.ghost.style.left = p.x + "px"; drag.ghost.style.top = p.y + "px"; }
         document.querySelectorAll(".target-hover").forEach((x) => x.classList.remove("target-hover"));
         const t = evolveTargetAt(p, drag.kind === "super");
         if (t) t.el.classList.add("target-hover");
@@ -1115,6 +1127,7 @@ function cancelDrag() {
     $("my-field").classList.remove("drop-ok");
     document.querySelectorAll(".target-hover").forEach((x) => x.classList.remove("target-hover"));
     if (drag.ghost) drag.ghost.remove();
+    if (drag.gem) drag.gem.classList.remove("lifted");
     drag.el.classList.remove("dragging");
     render();
 }
@@ -1137,6 +1150,7 @@ function onPointerUp(e) {
     $("my-field").classList.remove("drop-ok");
     document.querySelectorAll(".target-hover").forEach((x) => x.classList.remove("target-hover"));
     if (drag.ghost) drag.ghost.remove();
+    if (drag.gem) drag.gem.classList.remove("lifted");
     drag.el.classList.remove("dragging");
 
     if (drag.kind === "play") {
