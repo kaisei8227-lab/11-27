@@ -2785,3 +2785,8 @@ body.big-leaders .leader.opp .lo-ep.ready:not(.locked)::before { filter: drop-sh
 .mp-cancel { position: absolute; bottom: 4%; font-size: max(11px, calc(var(--u) * 1.6)); color: rgba(230, 236, 255, 0.6); letter-spacing: 0.1em; }
 .mode-pick:has(.mp-opt:nth-child(4)) .mp-list { gap: calc(var(--u) * 1.6); }
 .mode-pick:has(.mp-opt:nth-child(4)) .mp-opt { min-height: 0; padding: calc(var(--u) * 1.2) calc(var(--u) * 2); font-size: max(12px, calc(var(--u) * 2)); }
+/* シールド：カードを包む青い光の輪（img/ui/frame_shield.webp）。前の青い膜は消す */
+.field .card.shield .art::after { content: none !important; }
+.field .card .kf-layer.shield { background-image: url("../img/ui/frame_shield.webp"); z-index: 4; left: -30%; top: -6%; width: 160%; height: 112%; background-size: contain;
+    animation: kf-shield 2.6s ease-in-out infinite; }
+@keyframes kf-shield { 0%, 100% { opacity: 0.95; transform: scale(1); } 50% { opacity: 0.7; transform: scale(1.03); } }

@@ -352,6 +352,7 @@ function cardEl(card, where) {
         else if (k.has(KEYWORD.RUSH)) kf += `<div class="kf-layer rush"></div>`;
         if (k.has(KEYWORD.AURA)) kf += `<div class="kf-layer aura"></div>`;
         if (k.has(KEYWORD.INTIMIDATE)) kf += `<div class="kf-layer intim"></div>`;
+        if (k.has(KEYWORD.SHIELD)) kf += `<div class="kf-layer shield"></div>`;
     }
     el.innerHTML = `${kf}
         <div class="art" style="--art:${artOf(card)}">
