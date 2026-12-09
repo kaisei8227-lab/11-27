@@ -2666,3 +2666,14 @@ button.img-x:hover img { filter: brightness(1.2) drop-shadow(0 0 6px rgba(120, 1
         radial-gradient(ellipse 90% 60% at 0% 50%, rgba(90, 20, 160, 0.95), transparent 75%); }
 .promo-cutin.start .pc-glow { background: radial-gradient(ellipse at center, rgba(210, 150, 255, 0.45), rgba(140, 60, 220, 0.18) 45%, transparent 70%); }
 .promo-cutin.start .pc-sparks em { background: #e6b8ff; box-shadow: 0 0 8px 2px rgba(190, 110, 255, 0.9); }
+
+/* ===== 超進化したフォロワーの枠（img/ui/card_frame_super.webp）: レアリティに関係なくこの枠にする ===== */
+.card.super-evolved.r-bronze, .card.super-evolved.r-silver, .card.super-evolved.r-gold, .card.super-evolved.r-legend {
+    --fr-img: url("../img/ui/card_frame_super.webp"); --fr-l: -8.76%; --fr-t: -11.11%; --fr-w: 117.41%; --fr-h: 117.44%;
+    --art-l: 13.95%; --art-t: 10%; --art-w: 72%; --art-h: 73%; --nm-l: 15.57%; --nm-t: 87%; --nm-w: 68.9%; --nm-h: 6.5%; }
+.card.super-evolved.r-bronze::after, .card.super-evolved.r-silver::after, .card.super-evolved.r-gold::after, .card.super-evolved.r-legend::after {
+    content: ""; display: block; left: var(--fr-l); top: var(--fr-t); right: auto; width: var(--fr-w); height: var(--fr-h); aspect-ratio: auto;
+    border: none; border-radius: 0; color: transparent; z-index: 1; background: var(--fr-img) center / 100% 100% no-repeat;
+    filter: drop-shadow(0 0 calc(var(--fw, 60px) * 0.06) rgba(220, 190, 255, 0.85)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+    animation: sevo-frame 2.4s ease-in-out infinite; }
+@keyframes sevo-frame { 50% { filter: drop-shadow(0 0 calc(var(--fw, 60px) * 0.11) rgba(255, 230, 160, 0.95)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6)) brightness(1.12); } }
