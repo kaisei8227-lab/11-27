@@ -805,6 +805,34 @@ function endTargeting(result) {
     if (t) t.resolve(result);
 }
 
+// モードの選択（シャドバと同じ形）: 左にカードを大きく、右に効果の札を縦に並べ、上に「モードを1つ選択してください。」
+// 札を押すとそのモード、外側を押すとキャンセル
+function modePicker(card, choices) {
+    return new Promise((resolve) => {
+        const text = (c) => (card.choiceText && card.choiceText[c])
+            || (KW_HELP && KW_HELP[c] ? `自身に${c}を付与する。（${KW_HELP[c]}）` : c);
+        const ov = document.createElement("div");
+        ov.className = "mode-pick";
+        ov.innerHTML = `
+            <div class="mp-ask">モードを1つ選択してください。</div>
+            <div class="mp-body">
+                <div class="mp-card"></div>
+                <div class="mp-list">${choices.map((c, i) => `<button type="button" class="mp-opt" data-i="${i}" style="--i:${i}"><span>${esc(text(c))}</span></button>`).join("")}</div>
+            </div>
+            <div class="mp-cancel">外側をタップしてキャンセル</div>`;
+        const big = cardEl(card, "peek");
+        big.classList.remove("playable", "selected");
+        ov.querySelector(".mp-card").appendChild(big);
+        ($("board") || document.body).appendChild(ov);
+        const done = (v) => { ov.classList.add("out"); setTimeout(() => ov.remove(), 200); resolve(v); };
+        ov.onclick = (e) => {
+            const b = e.target.closest(".mp-opt");
+            if (b) return done(choices[Number(b.dataset.i)]);
+            if (!e.target.closest(".mp-card")) done(null);
+        };
+    });
+}
+
 function chooseModal(title, choices) {
     return new Promise((resolve) => {
         const box = $("modal-box");
@@ -840,7 +868,7 @@ function reveal(viewer, cards) {
 async function beginPlay(card) {
     let choice;
     if (card.choices) {
-        choice = await chooseModal(`${card.name}：効果を選ぶ`, card.choices);
+        choice = await modePicker(card, card.choices);
         if (choice == null) return;
     }
     let target;

@@ -3849,6 +3849,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         choices: ["破壊", "回復"],
+        choiceText: { "破壊": "相手の場のカード1体を破壊する。", "回復": "自分のリーダーを5回復する。" },
         onPlay: ({ game, player, opponent, target, choice }) => {
             const pick = choice || (opponent.field.length ? "破壊" : "回復");
             if (pick === "破壊") Fx.destroy(target || Fx.randomOf(opponent.field), game);
