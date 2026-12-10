@@ -6501,12 +6501,13 @@ const CARD_DATABASE = [
         cost: 6,
         attack: 3,
         hp: 8,
-        desc: "場に出すには自分の場の傀儡トークンを3体生け贄に捧げる必要がある。場に出た時、生け贄にした傀儡の数だけ攻撃力+2ずつ加算（傀儡3体なら攻撃力9）。破壊された時、攻撃力2・体力2の傀儡トークンを2体残す",
+        desc: "場に出すには自分の場のクリーチャーを3体生け贄に捧げる必要がある。場に出た時、生け贄にした傀儡の数だけ攻撃力+2ずつ加算（傀儡3体なら攻撃力9）。破壊された時、攻撃力2・体力2の傀儡トークンを2体残す",
         evolveDesc: "破壊された時に残す傀儡トークンを2体→3体にする",
         keywords: [],
-        sacrifice: { count: 3, filter: c => Fx.isPuppet(c) },
+        sacrifice: { count: 3, filter: c => c.type === TYPE.FOLLOWER },
         onPlay: ({ self, sacrificed }) => {
-            Fx.buff(self, 2 * (sacrificed ? sacrificed.length : 0), 0);
+            // 生け贄にしたうち傀儡の数だけ攻撃力+2
+            Fx.buff(self, 2 * (sacrificed ? sacrificed.filter(c => Fx.isPuppet(c)).length : 0), 0);
         },
         onDestroy: ({ player, self }) => {
             Fx.summonPuppets(player, self.evolved ? 3 : 2, 2, 2);

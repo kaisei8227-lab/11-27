@@ -718,7 +718,10 @@ const Rules = {
 
         let sacrificed = [];
         if (card.sacrifice) {
-            sacrificed = options.sacrifices || Rules.sacrificeCandidates(player, card).slice(0, card.sacrifice.count);
+            // 選ばれていなければ、傀儡を先に、次に弱いカードから生け贄にする
+            sacrificed = options.sacrifices || [...Rules.sacrificeCandidates(player, card)]
+                .sort((a, b) => (Fx.isPuppet(b) - Fx.isPuppet(a)) || ((a.attack + a.hp) - (b.attack + b.hp)))
+                .slice(0, card.sacrifice.count);
             Fx.sacrifice(player, sacrificed, game);
         }
 
