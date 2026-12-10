@@ -353,6 +353,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
     <script src="js/cards.js"></script>
     <script src="js/card-view.js"></script>
     <script src="js/deck-viewer.js"></script>
+    <script src="js/deck-builder.js"></script>
     <script src="js/missions.js"></script>
     <script>
         const MAX_DECK = 40;
@@ -580,7 +581,7 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
                     <button class="sv-btn img-choice" data-a="code"><img src="img/ui/btn_deck_code.webp" alt="デッキコード" draggable="false"></button>
                 </div>`, [["close", "閉じる"]], (a) => {
                     if (a === "new") openLeaderSelect((cls) => startEdit(-1, cls));
-                    if (a === "auto") openLeaderSelect((cls) => { startEdit(-1, cls); autoBuild(); dirty = true; toast("おまかせでデッキを組みました"); });
+                    if (a === "auto") openLeaderSelect((cls) => { startEdit(-1, cls); autoBuild("strongest"); dirty = true; toast("おまかせで一番強いと考えたデッキを組みました"); });
                     if (a === "copy") openCopyPicker();
                     if (a === "code") openCodeInput();
                     if (a === "close") closeModal();
@@ -830,30 +831,30 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
             }
         }
 
-        // 自動編成: クラスのカード約32枚＋無所属約8枚を2〜3枚ずつ
-        function autoBuild() {
-            const shuffle = (l) => [...l].sort(() => Math.random() - 0.5);
-            const classCards = shuffle(POOL.filter((c) => c.class === editClass));
-            const neutral = shuffle(POOL.filter((c) => c.class === CLASS.NEUTRAL));
-            editCards = new Map();
-            const fill = (list, limit) => {
-                for (const c of list) {
-                    if (total() >= limit) break;
-                    if (editCards.has(c.id)) continue;
-                    editCards.set(c.id, Math.min(Math.random() < 0.5 ? 2 : 3, limit - total()));
-                }
-            };
-            fill(classCards, 32);
-            fill(neutral, MAX_DECK);
-            fill(classCards, MAX_DECK);
+        // 自動編成: 入れてあるカードを残して、それに合うカードで40枚にする
+        // おまかせ編成（strongest）: そのクラスで一番強いと考えたデッキを作る
+        // どちらもコストのバランス（DeckBuilder.CURVE）をとる
+        function autoBuild(mode) {
+            const strongest = mode === "strongest";
+            const keep = !strongest && total() > 0 && total() < MAX_DECK;
+            editCards = DeckBuilder.build({
+                cls: editClass,
+                pool: POOL,
+                locked: keep ? new Map(editCards) : new Map(),
+                noise: strongest ? 0 : (keep ? 0.3 : 1.2),
+            });
             lastAdded = null;
             renderPool();
             renderDeck();
         }
         $("btn-auto").onclick = () => {
-            const go = () => { autoBuild(); dirty = true; };
-            if (!total()) return go();
-            openModal("自動編成", `<p class="sv-lead">今のデッキを入れ替えて、自動でデッキを組みますか？</p>`,
+            const go = () => { autoBuild("auto"); dirty = true; toast(t > 0 && t < MAX_DECK ? "入れてあるカードに合わせてデッキを組みました" : "デッキを組みました"); };
+            const t = total();
+            if (!t) return go();
+            const msg = t < MAX_DECK
+                ? "今入っているカードは残して、それに合うカードで40枚まで埋めますか？"
+                : "40枚そろっています。全部入れ替えて組み直しますか？";
+            openModal("自動編成", `<p class="sv-lead">${msg}</p>`,
                 [["close", "キャンセル"], ["ok", "自動編成", "primary"]], (a) => { closeModal(); if (a === "ok") go(); });
         };
         $("btn-clear").onclick = () => {
