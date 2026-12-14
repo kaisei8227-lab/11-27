@@ -382,6 +382,12 @@ function effectIcons(card) {
     if (card.keywords && card.keywords.has(KEYWORD.DRAIN)) icons.push(["♥", "ドレイン", "drain"]);
     if (card.keywords && card.keywords.has(KEYWORD.BANE)) icons.push(["✝", "必殺", "bane"]);
     if (card.attacksPerTurn > 1) icons.push(["»", `1ターンに${card.attacksPerTurn}回攻撃できる`, "multi"]);
+    // 新しい特質（道連れ・死にたがり・正義の心・守る意思）。説明文の書き出しで見分ける
+    const d = card.desc || "";
+    if (/^道連れ/.test(d)) icons.push(["⚖", "道連れ", "dragdown"]);
+    if (/^死にたがり/.test(d)) icons.push(["☠", "死にたがり", "deathwish"]);
+    if (/^正義の心/.test(d)) icons.push(["†", "正義の心", "justice"]);
+    if (/^守る意思/.test(d)) icons.push(["⛨", "守る意思", "protect"]);
     return icons;
 }
 
@@ -658,6 +664,11 @@ const KW_HELP = {
     "シールド": "1度だけ攻撃のダメージを受けない",
     "必殺": "ダメージを与えたフォロワーを破壊する",
     "潜伏": "攻撃するまで相手から選ばれない",
+    "道連れ": "このクリーチャーが破壊された時、相手のクリーチャーを1体破壊する",
+    "死にたがり": "場に出た時、相手のクリーチャー2体を破壊し、そのターンで消えるゴースト（疾走 2/2）を出す",
+    "正義の心": "場に出た時、自分の守護を持つクリーチャー全体にシールドを付与する",
+    "守る意思": "場に出た時、自分の場のクリーチャー全体の攻撃力+1・体力+3",
+    "鎖状態": "行動不能。1ターン経過すると解除される",
 };
 
 // シャドバのように、タップしたカードの能力を画面左に出す

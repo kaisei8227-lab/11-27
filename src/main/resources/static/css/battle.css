@@ -247,16 +247,16 @@ body.big-leaders .field.mine { top: 50.8%; }
     border: 2px solid rgba(150, 220, 255, 0.8);
     border-radius: inherit;
 }
-.field .card.stunned { filter: grayscale(0.7) brightness(0.7); }
-.field .card.stunned .art::before {
-    content: "⛓";
+/* 鎖状態（行動不能）: カードを暗くして、鎖のロゴを重ねる */
+.field .card.stunned { filter: brightness(0.75) saturate(0.7); }
+.field .card.stunned::after {
+    content: "";
     position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    font-size: calc(var(--fw) * 0.45);
-    color: rgba(220, 220, 255, 0.85);
-    z-index: 2;
+    inset: 6% 6% 18%;
+    background: url("../img/ui/kw_chain.webp") center / contain no-repeat;
+    filter: brightness(1.5) saturate(1.4) drop-shadow(0 0 6px rgba(170, 120, 255, 0.9));
+    z-index: 5;
+    pointer-events: none;
 }
 .field .card.evolved {
     background: linear-gradient(160deg, #fff7d0, #ffcf4d 25%, #ff7ad9 50%, #7ad7ff 75%, #fff7d0);
