@@ -4902,10 +4902,10 @@ const CARD_DATABASE = [
         type: TYPE.SPELL,
         rarity: "シルバー",
         cost: 3,
-        desc: "相手の場のカード全体を2ターンの間、行動不能にする",
+        desc: "相手の場のカード全体を1ターンの間、行動不能にする",
         keywords: [],
         onPlay: ({ opponent }) => {
-            Fx.stunAll(opponent, 2);
+            Fx.stunAll(opponent, 1);
         },
     },
     {
