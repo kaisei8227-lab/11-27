@@ -7,6 +7,7 @@ const DeckBuilder = (() => {
     // コストごとの目安枚数（合計40）。8は8コスト以上
     const CURVE = { 1: 3, 2: 7, 3: 7, 4: 7, 5: 5, 6: 4, 7: 4, 8: 3 };
     const MAX_SPELL = 10, MAX_NEUTRAL = 10;
+    const NO_AUTO = ["福島柊也"];
 
     const RARITY = { "ブロンズ": 0.6, "シルバー": 1.2, "ゴールド": 2.0, "レジェンド": 3.0 };
     const KW = { "守護": 0.6, "疾走": 1.8, "突進": 1.0, "ドレイン": 1.0, "シールド": 1.2, "必殺": 1.2, "威圧": 0.6, "オーラ": 0.6 };
@@ -57,7 +58,9 @@ const DeckBuilder = (() => {
         const total = () => [...deck.values()].reduce((a, b) => a + b, 0);
         const style = CLASS_STYLE[cls] || { tags: {} };
         const maxSpell = style.maxSpell || MAX_SPELL;
-        const cards = pool.filter((c) => c.class === cls || c.class === CLASS.NEUTRAL);
+        // 自動では入れないカード（自分で入れたものは残す）
+        const cards = pool.filter((c) => (c.class === cls || c.class === CLASS.NEUTRAL) &&
+            (!NO_AUTO.includes(c.name) || locked.has(c.id)));
         const byId = new Map(cards.map((c) => [c.id, c]));
 
         // 入れてあるカードの特徴を数える
