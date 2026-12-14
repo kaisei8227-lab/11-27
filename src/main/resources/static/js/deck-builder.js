@@ -48,7 +48,7 @@ const DeckBuilder = (() => {
         WORDS.forEach(([w, v]) => { if (d.includes(w)) s += v; });
         // 傀儡トークン（3/3）を出すカードは、出す数だけ強い
         const pup = d.match(/傀儡トークンを(\d)体/);
-        if (pup) s += 0.3 * Number(pup[1]);
+        if (pup) s += 0.35 * Number(pup[1]);
         if (c.implemented === false) s -= 5;
         return s;
     }
