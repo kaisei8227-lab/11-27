@@ -42,10 +42,13 @@ const DeckBuilder = (() => {
     function score(c) {
         let s = RARITY[c.rarity] || 0.6;
         if (isSpell(c)) s += 1.5;
-        else s += (c.attack + c.hp) - (2 * c.cost + 1) * 0.9; // コストに対してステータスが高いほど強い
+        else s += (c.attack * 1.2 + Math.min(c.hp, c.cost + 3) * 0.8) - (2 * c.cost + 1) * 0.9; // コストに対してステータスが高いほど強い（攻撃力を重く、体力は多すぎる分を数えない）
         (c.keywords || []).forEach((k) => { s += KW[k] || 0.4; });
         const d = c.desc || "";
         WORDS.forEach(([w, v]) => { if (d.includes(w)) s += v; });
+        // 傀儡トークン（3/3）を出すカードは、出す数だけ強い
+        const pup = d.match(/傀儡トークンを(\d)体/);
+        if (pup) s += 0.3 * Number(pup[1]);
         if (c.implemented === false) s -= 5;
         return s;
     }
