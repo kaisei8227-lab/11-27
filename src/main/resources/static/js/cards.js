@@ -4404,7 +4404,8 @@ const CARD_DATABASE = [
         keywords: [],
         choices: [KEYWORD.RUSH, KEYWORD.WARD, KEYWORD.STORM, KEYWORD.DRAIN, KEYWORD.SHIELD],
         onPlay: ({ self, choice }) => {
-            Fx.giveKeyword(self, choice || Fx.randomOf(self.choices));
+            // 呪具収集家などで効果だけ使われた時は self に choices が無いので、選択肢を直接持つ
+            Fx.giveKeyword(self, choice || Fx.randomOf([KEYWORD.RUSH, KEYWORD.WARD, KEYWORD.STORM, KEYWORD.DRAIN, KEYWORD.SHIELD]));
         },
     },
     // ==================== 魔女 ====================
@@ -7835,7 +7836,7 @@ const CARD_DATABASE = [
         keywords: [],
         onKill: ({ game, player, opponent, self, defender }) => {
             // 撃破したカードの「場に出た時」の効果を自分のものとして使う
-            if (defender.onPlay) defender.onPlay({ game, player, opponent, self, target: null });
+            if (defender.onPlay) { try { defender.onPlay({ game, player, opponent, self, target: null }); } catch (e) { /* 効果なし */ } }
         },
     },
     {
@@ -8027,7 +8028,8 @@ const CARD_DATABASE = [
         keywords: [],
         onPlay: ({ game, player, opponent, self }) => {
             const c = Fx.randomOf(opponent.graveyard.filter(g => g.onPlay));
-            if (c) c.onPlay({ game, player, opponent, self, target: null });
+            // 他のカードの効果を借りるので、そのカード専用の情報が無くて失敗しても試合は止めない
+            if (c) { try { c.onPlay({ game, player, opponent, self, target: null }); } catch (e) { /* 効果なし */ } }
         },
     },
     {
