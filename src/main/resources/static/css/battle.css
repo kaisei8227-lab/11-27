@@ -247,15 +247,14 @@ body.big-leaders .field.mine { top: 50.8%; }
     border: 2px solid rgba(150, 220, 255, 0.8);
     border-radius: inherit;
 }
-/* 鎖状態（行動不能）: カードを暗くして、鎖のロゴを重ねる */
-.field .card.stunned { filter: brightness(0.75) saturate(0.7); }
+/* 鎖状態（行動不能）: カード全体に鎖の枠を重ねる（数字の宝石は上に出す） */
 .field .card.stunned::after {
     content: "";
     position: absolute;
-    inset: 6% 6% 18%;
-    background: url("../img/ui/kw_chain.webp") center / contain no-repeat;
-    filter: brightness(1.5) saturate(1.4) drop-shadow(0 0 6px rgba(170, 120, 255, 0.9));
-    z-index: 5;
+    inset: -3%;
+    background: url("../img/ui/chain_frame.webp") center / 100% 100% no-repeat;
+    border-radius: inherit;
+    z-index: 1;
     pointer-events: none;
 }
 .field .card.evolved {
