@@ -4513,12 +4513,11 @@ const CARD_DATABASE = [
         class: CLASS.WITCH,
         type: TYPE.SPELL,
         rarity: "ブロンズ",
-        cost: 1,
-        desc: "相手カード1体を1ターン攻撃力-1",
+        cost: 2,
+        desc: "相手の場のカードに合計3ダメージを、1ずつランダムに割り振る",
         keywords: [],
-        target: TARGET.ENEMY_FOLLOWER,
-        onPlay: ({ opponent, target }) => {
-            Fx.tempAttack((target || Fx.randomOf(opponent.field)), -1, 1);
+        onPlay: ({ game, opponent }) => {
+            Fx.splitDamage(opponent, 3, game);
         },
     },
     {
@@ -5017,11 +5016,12 @@ const CARD_DATABASE = [
         class: CLASS.WITCH,
         type: TYPE.SPELL,
         rarity: "ブロンズ",
-        cost: 1,
-        desc: "自分のリーダーのHPを1回復",
+        cost: 2,
+        desc: "相手カード全体と相手リーダーに1ダメージ",
         keywords: [],
-        onPlay: ({ player }) => {
-            Fx.healLeader(player, 1);
+        onPlay: ({ game, opponent }) => {
+            Fx.damageAll(opponent, 1, game);
+            Fx.damageLeader(opponent, 1);
         },
     },
     {
@@ -5030,12 +5030,12 @@ const CARD_DATABASE = [
         class: CLASS.WITCH,
         type: TYPE.SPELL,
         rarity: "ブロンズ",
-        cost: 1,
-        desc: "相手カード1体を1ターン攻撃力-1",
+        cost: 5,
+        desc: "相手カード1体を消滅させる",
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
-        onPlay: ({ opponent, target }) => {
-            Fx.tempAttack((target || Fx.randomOf(opponent.field)), -1, 1);
+        onPlay: ({ game, opponent, target }) => {
+            Fx.banish((target || Fx.randomOf(opponent.field)), game);
         },
     },
     {
@@ -5073,12 +5073,11 @@ const CARD_DATABASE = [
         class: CLASS.WITCH,
         type: TYPE.SPELL,
         rarity: "シルバー",
-        cost: 2,
-        desc: "相手カード1体を1ターン行動不能にする",
+        cost: 7,
+        desc: "相手カードをランダムに2体消滅させる",
         keywords: [],
-        target: TARGET.ENEMY_FOLLOWER,
-        onPlay: ({ opponent, target }) => {
-            Fx.stun((target || Fx.randomOf(opponent.field)), 1);
+        onPlay: ({ game, opponent }) => {
+            Fx.pickRandom([...opponent.field], 2).forEach((c) => Fx.banish(c, game));
         },
     },
     {
@@ -5257,11 +5256,11 @@ const CARD_DATABASE = [
         class: CLASS.WITCH,
         type: TYPE.SPELL,
         rarity: "ブロンズ",
-        cost: 1,
-        desc: "自分のリーダーのHPを1回復",
+        cost: 5,
+        desc: "相手カード全体に3ダメージ",
         keywords: [],
-        onPlay: ({ player }) => {
-            Fx.healLeader(player, 1);
+        onPlay: ({ game, opponent }) => {
+            Fx.damageAll(opponent, 3, game);
         },
     },
     {
@@ -5296,12 +5295,11 @@ const CARD_DATABASE = [
         class: CLASS.WITCH,
         type: TYPE.SPELL,
         rarity: "ブロンズ",
-        cost: 1,
-        desc: "相手カード1体を1ターン攻撃力-1",
+        cost: 4,
+        desc: "相手の場のカードに合計6ダメージを、1ずつランダムに割り振る",
         keywords: [],
-        target: TARGET.ENEMY_FOLLOWER,
-        onPlay: ({ opponent, target }) => {
-            Fx.tempAttack((target || Fx.randomOf(opponent.field)), -1, 1);
+        onPlay: ({ game, opponent }) => {
+            Fx.splitDamage(opponent, 6, game);
         },
     },
     {

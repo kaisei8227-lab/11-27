@@ -293,6 +293,15 @@ const Fx = {
         return Fx.damage(target, amount, game);
     },
 
+    // 合計 total ダメージを、相手の場のカードに1ずつランダムに割り振る（倒れたカードには振らない）
+    splitDamage(player, total, game) {
+        for (let i = 0; i < total; i++) {
+            const t = Fx.randomOf(player.field.filter((c) => c.hp > 0));
+            if (!t) break;
+            Fx.damage(t, 1, game);
+        }
+    },
+
     damageAll(player, amount, game) {
         [...player.field].forEach(c => Fx.damage(c, amount, game));
     },

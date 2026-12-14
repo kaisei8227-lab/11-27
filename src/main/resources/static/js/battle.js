@@ -1890,6 +1890,11 @@ class SoloController {
 }
 
 // ----- CPU の思考 -----
+// 相手の場のカードにしか効かないスペルを、相手の場が空の時に使わない
+function cpuWastedSpell(card, enemy) {
+    return card.type === TYPE.SPELL && !enemy.field.length &&
+        /相手(カード|の場)/.test(card.desc || "") && !/リーダー|ドロー/.test(card.desc || "");
+}
 function cpuPickTarget(spec, filter, game, cpu, enemy, self) {
     const f0 = filter || (() => true); const f = (c) => !(c.keywords && c.keywords.has(KEYWORD.AURA) && enemy.field.includes(c)) && f0(c);
     const byThreat = (a, b) => Rules.attackOf(game, b) - Rules.attackOf(game, a);
@@ -1953,7 +1958,7 @@ async function runCpu(game, cpu, enemy) {
     for (let i = 0; i < 10; i++) {
         if (Rules.winner(game)) return;
         // hard はコストの高い順、normal は手札の順に出す
-        const playable = cpu.hand.filter((c) => Rules.canPlay(game, cpu, c));
+        const playable = cpu.hand.filter((c) => Rules.canPlay(game, cpu, c) && !cpuWastedSpell(c, enemy));
         if (aiDifficulty() === "hard") playable.sort((a, b) => Rules.costOf(game, cpu, b) - Rules.costOf(game, cpu, a));
         if (!playable.length) break;
         const card = playable[0];
