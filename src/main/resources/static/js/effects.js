@@ -701,10 +701,23 @@ const Rules = {
     },
 
     // 条件付き攻撃力ボーナス（attackBonus）込みの攻撃力
+    // 場のオーラ: rushAttackAura を持つカードがいると、自分の突進・疾走を持つカードの攻撃力が上がる（猛牛の巨兵）
     attackOf(game, card) {
         const player = game.getOwner(card);
-        if (!card.attackBonus || !player) return card.attack;
-        return card.attack + card.attackBonus({ game, player, opponent: game.getOpponent(player), self: card });
+        if (!player) return card.attack;
+        let atk = card.attack;
+        if (card.attackBonus) atk += card.attackBonus({ game, player, opponent: game.getOpponent(player), self: card });
+        if (card.keywords && (card.keywords.has(KEYWORD.RUSH) || card.keywords.has(KEYWORD.STORM))) {
+            atk += player.field.reduce((n, c) => n + (Fx.isSilenced(c) ? 0 : (c.rushAttackAura || 0)), 0);
+        }
+        // 聖域を統べる大司祭: 自分の守護カードの攻撃力+1
+        if (card.keywords && card.keywords.has(KEYWORD.WARD)) {
+            atk += player.field.reduce((n, c) => n + (Fx.isSilenced(c) ? 0 : (c.wardAttackAura || 0)), 0);
+        }
+        // 千年を彷徨う霊: 相手の場にいる間、こちらのカードの攻撃力-1
+        const foe = game.getOpponent(player);
+        if (foe) atk -= foe.field.reduce((n, c) => n + (Fx.isSilenced(c) ? 0 : (c.enemyAttackAura || 0)), 0);
+        return Math.max(0, atk);
     },
 
     // 条件付き体力ボーナス（hpBonus）を盤面に合わせて付け直す
@@ -818,6 +831,10 @@ const Rules = {
             dealt = Fx.damageLeader(opponent, power);
         } else {
             Rules.callHook(game, defender, "onAttacked", { attacker });
+            // 自分の場のカードが攻撃された時（狩人の「守護カードが攻撃されるたび」など。攻撃されたカード自身も含む）
+            [...opponent.field].forEach(c => Rules.callHook(game, c, "onAllyAttacked", { attacker, defender }));
+            // 「攻撃された時」の効果で攻撃したカードが破壊されたら、攻撃はそこで終わる
+            if (!Fx.onField(player, attacker)) { Rules.refreshAuras(game); return true; }
             const counter = Rules.attackOf(game, defender);
             if (attacker.annihilateOnAttack) {
                 // 大天使ミカエル: 自分から攻撃すると相手カードを消滅させる

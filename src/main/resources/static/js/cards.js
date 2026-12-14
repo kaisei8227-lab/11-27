@@ -9,6 +9,7 @@
 //   onEvolve(ctx)         … 進化時
 //   onAttack(ctx)         … 攻撃するたび（ctx.defender）
 //   onAttacked(ctx)       … 攻撃を受けた時（ctx.attacker）
+//   onAllyAttacked(ctx)   … 自分の場のカード（自身を含む）が攻撃を受けた時（ctx.attacker, ctx.defender）
 //   onAttackSuccess(ctx)  … 攻撃でダメージを与えた時（ctx.dealt）
 //   onKill(ctx)           … 相手カードを撃破した時
 //   onDestroy(ctx)        … 破壊された時
@@ -1211,8 +1212,9 @@ const CARD_DATABASE = [
         cost: 7,
         attack: 7,
         hp: 7,
-        desc: "効果なし（純粋な攻撃力）",
+        desc: "場に出た時、自分の場のカードすべての攻撃力+1し、突進を付与",
         keywords: [],
+        onPlay: ({ player }) => { player.field.forEach(c => { Fx.buff(c, 1, 0); Fx.giveKeyword(c, KEYWORD.RUSH); }); },
     },
     {
         id: 80,
@@ -1429,11 +1431,9 @@ const CARD_DATABASE = [
         cost: 4,
         attack: 4,
         hp: 3,
-        desc: "このカードが相手カードを撃破した時、体力+1",
+        desc: "このカードが相手カードを撃破した時、体力を全回復し、攻撃力+2・体力+1",
         keywords: [],
-        onKill: ({ self }) => {
-            Fx.buff(self, 0, 1);
-        },
+        onKill: ({ self }) => { Fx.buff(self, 2, 1); self.hp = self.maxHp; },
     },
     {
         id: 96,
@@ -1823,8 +1823,9 @@ const CARD_DATABASE = [
         cost: 2,
         attack: 4,
         hp: 2,
-        desc: "特になし",
+        desc: "攻撃時、自分のリーダーに1ダメージ。このカードの攻撃力+1",
         keywords: [],
+        onAttack: ({ player, self }) => { Fx.damageLeader(player, 1); Fx.buff(self, 1, 0); },
     },
     {
         id: 123,
@@ -1848,11 +1849,11 @@ const CARD_DATABASE = [
         cost: 4,
         attack: 3,
         hp: 4,
-        desc: "場に出た時、相手カード1体に1ダメージ",
+        desc: "場に出た時、自分のリーダーに2ダメージ。相手カード1体に3ダメージ",
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
-        onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomTargetable(opponent.field)), 1, game);
+        onPlay: ({ game, player, opponent, target }) => {
+            Fx.damageLeader(player, 2); Fx.damage((target || Fx.randomTargetable(opponent.field)), 3, game);
         },
     },
     {
@@ -1892,9 +1893,9 @@ const CARD_DATABASE = [
         cost: 4,
         attack: 6,
         hp: 4,
-        desc: "場に出た時、自分の他のカードすべての体力を1回復",
+        desc: "このカードが場にいる間、自分の突進・疾走を持つカードすべての攻撃力+1",
         keywords: [],
-        onPlay: ({ player, self }) => { Fx.others(player, self).forEach((c) => Fx.healCard(c, 1)); },
+        rushAttackAura: 1,
     },
     {
         id: 128,
@@ -2019,8 +2020,9 @@ const CARD_DATABASE = [
         cost: 2,
         attack: 2,
         hp: 3,
-        desc: "特になし",
-        keywords: [],
+        desc: "突進。場に出た時、自分のリーダーに1ダメージ",
+        keywords: [KEYWORD.RUSH],
+        onPlay: ({ player }) => { Fx.damageLeader(player, 1); },
     },
     {
         id: 137,
@@ -2376,8 +2378,9 @@ const CARD_DATABASE = [
         cost: 1,
         attack: 2,
         hp: 2,
-        desc: "特になし",
+        desc: "ラストワード：自分のリーダーのHPを2回復",
         keywords: [],
+        onDestroy: ({ player }) => { Fx.healLeader(player, 2); },
     },
     {
         id: 159,
@@ -2530,13 +2533,9 @@ const CARD_DATABASE = [
         cost: 4,
         attack: 1,
         hp: 6,
-        desc: "ターン終了時、自分の場のカード全体のHP+1（1ゲーム1回）",
+        desc: "自分の他のカードが破壊されるたび、自分のリーダーのHPを1回復し、相手のカードをランダムに1体選んで攻撃力-1",
         keywords: [],
-        onTurnEnd: ({ player, self }) => {
-            if (self.flags.usedOnce) return;
-            self.flags.usedOnce = true;
-            Fx.buffAll(player, 0, 1);
-        },
+        onAllyDestroyed: ({ player, opponent }) => { Fx.healLeader(player, 1); Fx.buff(Fx.randomOf(opponent.field), -1, 0); },
     },
     {
         id: 169,
@@ -2639,11 +2638,10 @@ const CARD_DATABASE = [
         cost: 6,
         attack: 3,
         hp: 6,
-        desc: "場に出た時、自分の場のカード全体のHP+1",
+        desc: "場に出た時、自分の場のカード全体のHP+1。自分の他のカードが破壊されるたび、相手のカードをランダムに1体選んで2ダメージを与え、自分のリーダーのHPを1回復",
         keywords: [],
-        onPlay: ({ player }) => {
-            Fx.buffAll(player, 0, 1);
-        },
+        onPlay: ({ player }) => { Fx.buffAll(player, 0, 1); },
+        onAllyDestroyed: ({ game, player, opponent }) => { Fx.damage(Fx.randomOf(opponent.field), 2, game); Fx.healLeader(player, 1); },
     },
     {
         id: 176,
@@ -2654,11 +2652,9 @@ const CARD_DATABASE = [
         cost: 4,
         attack: 4,
         hp: 4,
-        desc: "攻撃に成功した時、与えたダメージの半分を自分のリーダーが回復",
+        desc: "ラストワード：自分の墓地からコスト3以下のクリーチャーをランダムに1体場に出し、自分のリーダーのHPを2回復",
         keywords: [],
-        onAttackSuccess: ({ player, dealt }) => {
-            Fx.healLeader(player, Math.floor(dealt / 2));
-        },
+        onDestroy: ({ game, player }) => { const c = Fx.randomOf(player.graveyard.filter(g => g.type === TYPE.FOLLOWER && !g.isToken && g.cost <= 3)); if (c) Fx.revive(player, c, null, game); Fx.healLeader(player, 2); },
     },
     {
         id: 177,
@@ -2689,9 +2685,12 @@ const CARD_DATABASE = [
         cost: 3,
         attack: 4,
         hp: 3,
-        desc: "ラストワード：自分の山札の上から2枚を墓地に送る",
+        desc: "ラストワード：自分の墓地からコスト2以下のクリーチャーをランダムに1体場に出す",
         keywords: [],
-        onDestroy: ({ player }) => { player.graveyard.push(...player.deck.splice(0, 2)); },
+        onDestroy: ({ game, player }) => {
+            const c = Fx.randomOf(player.graveyard.filter(g => g.type === TYPE.FOLLOWER && !g.isToken && g.cost <= 2));
+            if (c) Fx.revive(player, c, null, game);
+        },
     },
     {
         id: 179,
@@ -2702,11 +2701,12 @@ const CARD_DATABASE = [
         cost: 6,
         attack: 4,
         hp: 5,
-        desc: "場に出た時、自分の場のカード全体のHP+2",
+        desc: "場に出た時、自分の場のカード全体のHP+2。自分の他のカードが破壊されるたび、相手のカードすべてに1ダメージ",
         keywords: [],
         onPlay: ({ player }) => {
             Fx.buffAll(player, 0, 2);
         },
+        onAllyDestroyed: ({ game, opponent }) => { [...opponent.field].forEach(c => Fx.damage(c, 1, game)); },
     },
     {
         id: 180,
@@ -2747,11 +2747,12 @@ const CARD_DATABASE = [
         cost: 5,
         attack: 4,
         hp: 6,
-        desc: "ターン終了時、自分のリーダーのHPを2回復",
+        desc: "ターン終了時、自分のリーダーのHPを2回復。このカードが場にいる間、相手のカードすべての攻撃力-1",
         keywords: [],
         onTurnEnd: ({ player }) => {
             Fx.healLeader(player, 2);
         },
+        enemyAttackAura: 1,
     },
     {
         id: 183,
@@ -2922,8 +2923,9 @@ const CARD_DATABASE = [
         cost: 2,
         attack: 2,
         hp: 2,
-        desc: "特になし",
+        desc: "ラストワード：「亡霊（1/2）」を1体場に出す",
         keywords: [],
+        onDestroy: ({ player, self }) => { Fx.summonToken(player, "亡霊", 1, 2, { class: self.class }); },
     },
     {
         id: 195,
@@ -2962,15 +2964,9 @@ const CARD_DATABASE = [
         cost: 2,
         attack: 2,
         hp: 3,
-        desc: "相手カード1体の攻撃力とHPの差を1縮める",
+        desc: "ラストワード：自分のリーダーのHPを2回復し、相手のカードをランダムに1体選んで攻撃力-2",
         keywords: [],
-        target: TARGET.ENEMY_FOLLOWER,
-        onPlay: ({ game, opponent, target }) => {
-            const t = target || Fx.randomTargetable(opponent.field);
-            if (!t) return;
-            if (t.attack > t.hp) Fx.buff(t, -1, 0);
-            else if (t.hp > t.attack) Fx.reduceHp(t, 1, game);
-        },
+        onDestroy: ({ player, opponent }) => { Fx.healLeader(player, 2); Fx.buff(Fx.randomOf(opponent.field), -2, 0); },
     },
     {
         id: 198,
@@ -3183,8 +3179,9 @@ const CARD_DATABASE = [
         cost: 2,
         attack: 2,
         hp: 4,
-        desc: "特になし",
+        desc: "自分の他のカードが破壊されるたび、相手のカードをランダムに1体選んで攻撃力-1",
         keywords: [],
+        onAllyDestroyed: ({ opponent }) => { Fx.buff(Fx.randomOf(opponent.field), -1, 0); },
     },
     {
         id: 213,
@@ -3195,9 +3192,9 @@ const CARD_DATABASE = [
         cost: 2,
         attack: 2,
         hp: 3,
-        desc: "ラストワード：自分の他のカードをランダムに1体選んで体力+1",
+        desc: "ラストワード：相手のカードをランダムに1体選んで2ダメージ",
         keywords: [],
-        onDestroy: ({ player }) => { const c = Fx.randomOf(player.field); if (c) Fx.buff(c, 0, 1); },
+        onDestroy: ({ game, opponent }) => { Fx.damage(Fx.randomOf(opponent.field), 2, game); },
     },
     {
         id: 214,
@@ -3224,9 +3221,9 @@ const CARD_DATABASE = [
         cost: 3,
         attack: 3,
         hp: 4,
-        desc: "ラストワード：相手のカードをランダムに1体選んで攻撃力-1",
+        desc: "ラストワード：相手のカードすべての攻撃力-1",
         keywords: [],
-        onDestroy: ({ opponent }) => { const c = Fx.randomOf(opponent.field); if (c) Fx.buff(c, -1, 0); },
+        onDestroy: ({ opponent }) => { opponent.field.forEach(c => Fx.buff(c, -1, 0)); },
     },
     {
         id: 216,
@@ -6608,8 +6605,9 @@ const CARD_DATABASE = [
         cost: 3,
         attack: 1,
         hp: 6,
-        desc: "守護",
+        desc: "守護。攻撃された時、相手のリーダーに1ダメージ",
         keywords: [KEYWORD.WARD],
+        onAttacked: ({ opponent }) => { Fx.damageLeader(opponent, 1); },
     },
     {
         id: 442,
@@ -6648,9 +6646,10 @@ const CARD_DATABASE = [
         cost: 4,
         attack: 3,
         hp: 7,
-        desc: "守護。このカードが攻撃を受けた時、与えられるダメージを1軽減する",
+        desc: "守護。このカードが攻撃を受けた時、与えられるダメージを1軽減する。攻撃された時、相手のリーダーに1ダメージ",
         keywords: [KEYWORD.WARD],
         damageReduction: 1,
+        onAttacked: ({ opponent }) => { Fx.damageLeader(opponent, 1); },
     },
     {
         id: 445,
@@ -6702,9 +6701,10 @@ const CARD_DATABASE = [
         cost: 2,
         attack: 0,
         hp: 5,
-        desc: "守護。自分のターン終了時、このカードの体力を1回復",
+        desc: "守護。自分のターン終了時、このカードの体力を1回復。攻撃された時、相手のリーダーに1ダメージ",
         keywords: [KEYWORD.WARD],
         onTurnEnd: ({ self }) => { Fx.healCard(self, 1); },
+        onAttacked: ({ opponent }) => { Fx.damageLeader(opponent, 1); },
     },
     {
         id: 449,
@@ -6728,9 +6728,9 @@ const CARD_DATABASE = [
         cost: 3,
         attack: 1,
         hp: 6,
-        desc: "守護。自分のリーダーの体力が10以下なら体力+2",
+        desc: "守護。自分のターン終了時、相手のリーダーに1ダメージ",
         keywords: [KEYWORD.WARD],
-        hpBonus: ({ player }) => (player.leader.hp <= 10 ? 2 : 0),
+        onTurnEnd: ({ opponent }) => { Fx.damageLeader(opponent, 1); },
     },
     {
         id: 451,
@@ -6741,8 +6741,9 @@ const CARD_DATABASE = [
         cost: 2,
         attack: 3,
         hp: 3,
-        desc: "守護",
+        desc: "守護。ラストワード：相手のリーダーに2ダメージ",
         keywords: [KEYWORD.WARD],
+        onDestroy: ({ opponent }) => { Fx.damageLeader(opponent, 2); },
     },
     {
         id: 452,
@@ -6753,8 +6754,9 @@ const CARD_DATABASE = [
         cost: 2,
         attack: 2,
         hp: 4,
-        desc: "守護",
+        desc: "守護。攻撃された時、攻撃してきたカードに1ダメージ",
         keywords: [KEYWORD.WARD],
+        onAttacked: ({ game, attacker }) => { Fx.damage(attacker, 1, game); },
     },
     {
         id: 453,
@@ -6822,9 +6824,11 @@ const CARD_DATABASE = [
         cost: 4,
         attack: 2,
         hp: 7,
-        desc: "守護。場に出た時、自分のPPが余っているなら体力+2",
+        desc: "守護。自分の他の守護カードが破壊されるたび、相手のリーダーに2ダメージ",
         keywords: [KEYWORD.WARD],
-        onPlay: ({ player, self }) => { if (player.pp > 0) Fx.buff(self, 0, 2); },
+        onAllyDestroyed: ({ opponent, destroyed }) => {
+            if (destroyed && destroyed.keywords.has(KEYWORD.WARD)) Fx.damageLeader(opponent, 2);
+        },
     },
     {
         id: 458,
@@ -6906,9 +6910,13 @@ const CARD_DATABASE = [
         cost: 5,
         attack: 3,
         hp: 8,
-        desc: "守護。このカードが攻撃を受けた時、ダメージを1軽減する",
+        desc: "守護。このカードが攻撃を受けた時、ダメージを1軽減する。自分のターン終了時、自分の場の守護カード1体につき相手のリーダーに1ダメージ（最大3）",
         keywords: [KEYWORD.WARD],
         damageReduction: 1,
+        onTurnEnd: ({ player, opponent }) => {
+            const n = player.field.filter(c => c.keywords.has(KEYWORD.WARD)).length;
+            Fx.damageLeader(opponent, Math.min(3, n));
+        },
     },
     {
         id: 464,
@@ -6932,8 +6940,9 @@ const CARD_DATABASE = [
         cost: 4,
         attack: 0,
         hp: 10,
-        desc: "守護",
+        desc: "守護。攻撃された時、攻撃してきたカードに2ダメージを与え、相手のリーダーに1ダメージ",
         keywords: [KEYWORD.WARD],
+        onAttacked: ({ game, opponent, attacker }) => { Fx.damage(attacker, 2, game); Fx.damageLeader(opponent, 1); },
     },
     {
         id: 466,
@@ -6960,11 +6969,12 @@ const CARD_DATABASE = [
         cost: 6,
         attack: 3,
         hp: 9,
-        desc: "守護。場に出た時、自分の場のカード全体の体力+1",
+        desc: "守護。場に出た時、自分の場のカード全体の体力+1。自分のターン終了時、自分の場に守護カードが3体以上いるなら、相手のリーダーに2ダメージ",
         keywords: [KEYWORD.WARD],
         onPlay: ({ player }) => {
             Fx.buffAll(player, 0, 1);
         },
+        onTurnEnd: ({ player, opponent }) => { if (player.field.filter(c => c.keywords.has(KEYWORD.WARD)).length >= 3) Fx.damageLeader(opponent, 2); },
     },
     {
         id: 468,
@@ -6991,10 +7001,9 @@ const CARD_DATABASE = [
         cost: 6,
         attack: 2,
         hp: 11,
-        desc: "守護。場に出た時、自分の他のカード1体を選んで「ラストワード：カードを1枚引く」を付与",
+        desc: "守護。場に出た時、自分の他のカードすべてに守護を付与し、体力+2",
         keywords: [KEYWORD.WARD],
-        target: TARGET.ALLY_FOLLOWER_OTHER,
-        onPlay: ({ player, self, target }) => { const t = target || Fx.randomOf(Fx.others(player, self)); if (!t) return; const prev = t.onDestroy; t.onDestroy = (a) => { if (prev) prev(a); Fx.draw(a.player, 1); }; },
+        onPlay: ({ player, self }) => { Fx.others(player, self).forEach(c => { Fx.giveKeyword(c, KEYWORD.WARD); Fx.buff(c, 0, 2); }); },
     },
     {
         id: 470,
@@ -7033,10 +7042,11 @@ const CARD_DATABASE = [
         cost: 7,
         attack: 3,
         hp: 10,
-        desc: "守護。場に出た時、自分の場の守護カード全体の体力+2",
+        desc: "守護。場に出た時、自分の場の他の守護カード全体の攻撃力+1・体力+2。自分の場に守護カードが3体以上いるなら、相手のリーダーに3ダメージ",
         keywords: [KEYWORD.WARD],
-        onPlay: ({ player, self }) => {
-            Fx.others(player, self).filter(c => c.keywords.has(KEYWORD.WARD)).forEach(c => Fx.buff(c, 0, 2));
+        onPlay: ({ player, opponent, self }) => {
+            Fx.others(player, self).filter(c => c.keywords.has(KEYWORD.WARD)).forEach(c => Fx.buff(c, 1, 2));
+            if (player.field.filter(c => c.keywords.has(KEYWORD.WARD)).length >= 3) Fx.damageLeader(opponent, 3);
         },
     },
     {
@@ -7125,9 +7135,10 @@ const CARD_DATABASE = [
         cost: 6,
         attack: 5,
         hp: 9,
-        desc: "守護。このカードが場にいる間、自分の場の守護カードは全て「攻撃を受けるダメージ-1」を得る",
+        desc: "守護。このカードが場にいる間、自分の場の守護カードは全て「攻撃を受けるダメージ-1」と「攻撃力+1」を得る",
         keywords: [KEYWORD.WARD],
         wardDamageReductionAura: 1,
+        wardAttackAura: 1,
     },
     {
         id: 479,
@@ -7193,9 +7204,9 @@ const CARD_DATABASE = [
         cost: 3,
         attack: 1,
         hp: 6,
-        desc: "守護。ラストワード：自分のリーダーを1回復",
+        desc: "守護。ラストワード：「防壁（0/3・守護）」を1体場に出す",
         keywords: [KEYWORD.WARD],
-        onDestroy: ({ player }) => { Fx.healLeader(player, 1); },
+        onDestroy: ({ player, self }) => { Fx.summonToken(player, "防壁", 0, 3, { class: self.class, keywords: [KEYWORD.WARD] }); },
     },
     {
         id: 484,
@@ -7219,8 +7230,14 @@ const CARD_DATABASE = [
         cost: 2,
         attack: 2,
         hp: 3,
-        desc: "特になし",
+        desc: "場に出た時、自分の他の守護カード1体の攻撃力+1・体力+1",
         keywords: [],
+        target: TARGET.ALLY_FOLLOWER_OTHER,
+        targetFilter: c => c.keywords.has(KEYWORD.WARD),
+        onPlay: ({ player, self, target }) => {
+            const t = target || Fx.randomOf(Fx.others(player, self).filter(c => c.keywords.has(KEYWORD.WARD)));
+            Fx.buff(t, 1, 1);
+        },
     },
     {
         id: 486,
@@ -7313,9 +7330,9 @@ const CARD_DATABASE = [
         cost: 4,
         attack: 1,
         hp: 8,
-        desc: "守護。ラストワード：自分の山札の上から2枚を墓地に送る",
+        desc: "守護。ラストワード：「防壁（0/3・守護）」を2体場に出す",
         keywords: [KEYWORD.WARD],
-        onDestroy: ({ player }) => { player.graveyard.push(...player.deck.splice(0, 2)); },
+        onDestroy: ({ player, self }) => { for (let i = 0; i < 2; i++) Fx.summonToken(player, "防壁", 0, 3, { class: self.class, keywords: [KEYWORD.WARD] }); },
     },
     {
         id: 493,
@@ -7342,9 +7359,9 @@ const CARD_DATABASE = [
         cost: 5,
         attack: 3,
         hp: 8,
-        desc: "守護。ラストワード：自分の手札が0枚なら、カードを2枚引く",
+        desc: "守護。自分のターン終了時、自分の場の守護カードすべての体力を1回復し、守護カードをランダムに1体選んで攻撃力+1",
         keywords: [KEYWORD.WARD],
-        onDestroy: ({ player }) => { if (!player.hand.length) Fx.draw(player, 2); },
+        onTurnEnd: ({ player }) => { const w = player.field.filter(c => c.keywords.has(KEYWORD.WARD)); w.forEach(c => Fx.healCard(c, 1)); Fx.buff(Fx.randomOf(w), 1, 0); },
     },
     {
         id: 495,
@@ -7355,8 +7372,9 @@ const CARD_DATABASE = [
         cost: 4,
         attack: 5,
         hp: 4,
-        desc: "特になし",
+        desc: "場に出た時、自分の場の守護カードすべての攻撃力+1",
         keywords: [],
+        onPlay: ({ player }) => { player.field.filter(c => c.keywords.has(KEYWORD.WARD)).forEach(c => Fx.buff(c, 1, 0)); },
     },
     {
         id: 496,
@@ -7461,9 +7479,9 @@ const CARD_DATABASE = [
         cost: 3,
         attack: 1,
         hp: 6,
-        desc: "守護。攻撃時、このカードの体力を1回復",
+        desc: "守護。自分のターン終了時、自分の場に他の守護カードがいるなら、相手のリーダーに1ダメージ",
         keywords: [KEYWORD.WARD],
-        onAttack: ({ self }) => { Fx.healCard(self, 1); },
+        onTurnEnd: ({ player, opponent, self }) => { if (Fx.others(player, self).some(c => c.keywords.has(KEYWORD.WARD))) Fx.damageLeader(opponent, 1); },
     },
     {
         id: 504,
@@ -7474,8 +7492,13 @@ const CARD_DATABASE = [
         cost: 2,
         attack: 3,
         hp: 3,
-        desc: "特になし",
+        desc: "場に出た時、相手カード1体に1ダメージ（自分の場に守護カードが2体以上いるなら2ダメージ）",
         keywords: [],
+        target: TARGET.ENEMY_FOLLOWER,
+        onPlay: ({ game, player, opponent, target }) => {
+            const n = player.field.filter(c => c.keywords.has(KEYWORD.WARD)).length >= 2 ? 2 : 1;
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), n, game);
+        },
     },
     {
         id: 505,
@@ -7541,9 +7564,9 @@ const CARD_DATABASE = [
         cost: 6,
         attack: 4,
         hp: 8,
-        desc: "守護。攻撃された時、このカードの体力+1",
+        desc: "守護。攻撃された時、攻撃してきたカードに2ダメージを与え、相手のリーダーに2ダメージ",
         keywords: [KEYWORD.WARD],
-        onAttacked: ({ self }) => { Fx.buff(self, 0, 1); },
+        onAttacked: ({ game, opponent, attacker }) => { Fx.damage(attacker, 2, game); Fx.damageLeader(opponent, 2); },
     },
     {
         id: 510,
@@ -7574,7 +7597,7 @@ const CARD_DATABASE = [
         cost: 7,
         attack: 5,
         hp: 8,
-        desc: "場の守護持ちの自分のカードにシールドを付与する",
+        desc: "場の守護持ちの自分のカードにシールドを付与する。自分の守護カードが攻撃されるたび、相手のリーダーに2ダメージを与え、自分のリーダーの体力を2回復",
         evolveDesc: "シールドを同時に2体まで付与できるようになる",
         keywords: [],
         target: TARGET.ALLY_FOLLOWER,
@@ -7587,6 +7610,9 @@ const CARD_DATABASE = [
             const t = Fx.randomOf(player.field.filter(c => c.keywords.has(KEYWORD.WARD) && !c.keywords.has(KEYWORD.SHIELD)));
             Fx.giveKeyword(t, KEYWORD.SHIELD);
         },
+        onAllyAttacked: ({ player, opponent, defender }) => {
+            if (defender && defender.keywords.has(KEYWORD.WARD)) { Fx.damageLeader(opponent, 2); Fx.healLeader(player, 2); }
+        },
     },
     {
         id: 512,
@@ -7598,7 +7624,7 @@ const CARD_DATABASE = [
         cost: 8,
         attack: 2,
         hp: 13,
-        desc: "守護。このカードが破壊された時、代わりに体力1で場に残る（1ゲームに1回のみ）",
+        desc: "守護。このカードが破壊された時、代わりに体力1で場に残る（1ゲームに1回のみ）。自分のターン終了時、自分の場の守護カードすべての攻撃力+1し、守護カードの数だけ相手のリーダーにダメージ",
         evolveDesc: "破壊された時に残る体力を1→3にする",
         keywords: [KEYWORD.WARD],
         preventDestroy: (self) => {
@@ -7607,6 +7633,7 @@ const CARD_DATABASE = [
             self.hp = self.evolved ? 3 : 1;
             return true;
         },
+        onTurnEnd: ({ player, opponent }) => { const w = player.field.filter(c => c.keywords.has(KEYWORD.WARD)); w.forEach(c => Fx.buff(c, 1, 0)); Fx.damageLeader(opponent, w.length); },
     },
     {
         id: 513,

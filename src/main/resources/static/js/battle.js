@@ -372,8 +372,8 @@ function effectIcons(card) {
     if (card.onAttack || card.onAttackSuccess) icons.push(["⚔", "攻撃時"]);
     if (card.onKill || card.onAllyKill) icons.push(["✦", "撃破時"]);
     if (card.onTurnEnd || card.onTurnStart) icons.push(["☾", "ターン開始・終了時"]);
-    if (card.onEnemyPlay || card.onAttacked || card.onAllyDestroyed || card.onAllySacrificed ||
-        card.attackBonus || card.hpBonus || card.wardShieldAura || card.wardDamageReductionAura ||
+    if (card.onEnemyPlay || card.onAttacked || card.onAllyAttacked || card.onAllyDestroyed || card.onAllySacrificed ||
+        card.rushAttackAura || card.wardAttackAura || card.enemyAttackAura || card.attackBonus || card.hpBonus || card.wardShieldAura || card.wardDamageReductionAura ||
         card.leaderDamageReduction || card.damageReduction || card.preventDestroy || card.noDamageWhenAttacking) {
         icons.push(["◎", "常時効果"]);
     }
