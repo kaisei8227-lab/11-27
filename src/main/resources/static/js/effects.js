@@ -125,6 +125,11 @@ const Fx = {
         return nextRandom();
     },
 
+    // 対象を選ぶ効果で、対象が選ばれなかった時の代わり。オーラを持つカードは選ばない（いなければ不発）
+    randomTargetable(arr) {
+        return Fx.randomOf((arr || []).filter(c => !(c.keywords && c.keywords.has(KEYWORD.AURA))));
+    },
+
     randomOf(arr) {
         return arr.length ? arr[Math.floor(nextRandom() * arr.length)] : null;
     },
@@ -232,8 +237,12 @@ const Fx = {
         if (card) card.statuses.push({ type: "CURSE", value, turns: Infinity });
     },
 
+    // 威圧と守護は同時に持たない（威圧を持つカードには守護が付かず、威圧を得ると守護が消える）
     giveKeyword(card, keyword) {
-        if (card) card.keywords.add(keyword);
+        if (!card) return;
+        if (keyword === KEYWORD.WARD && card.keywords.has(KEYWORD.INTIMIDATE)) return;
+        if (keyword === KEYWORD.INTIMIDATE) card.keywords.delete(KEYWORD.WARD);
+        card.keywords.add(keyword);
     },
 
     // 攻撃力と体力を入れ替える
@@ -768,7 +777,7 @@ const Rules = {
     },
 
     hasWard(player) {
-        return player.field.some(c => c.keywords.has(KEYWORD.WARD));
+        return player.field.some(c => c.keywords.has(KEYWORD.WARD) && !c.keywords.has(KEYWORD.INTIMIDATE));
     },
 
     canAttack(card) {

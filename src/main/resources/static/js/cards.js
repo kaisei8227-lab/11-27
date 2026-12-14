@@ -50,7 +50,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.buff((target || Fx.randomOf(opponent.field)), -2, 0);
+            Fx.buff((target || Fx.randomTargetable(opponent.field)), -2, 0);
         },
     },
     {
@@ -81,7 +81,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.stun((target || Fx.randomOf(opponent.field)), 1);
+            Fx.stun((target || Fx.randomTargetable(opponent.field)), 1);
         },
     },
     {
@@ -184,7 +184,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.buff((target || Fx.randomOf(opponent.field)), -1, 0);
+            Fx.buff((target || Fx.randomTargetable(opponent.field)), -1, 0);
         },
     },
     {
@@ -213,7 +213,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.curse((target || Fx.randomOf(opponent.field)), 1);
+            Fx.curse((target || Fx.randomTargetable(opponent.field)), 1);
         },
     },
     {
@@ -274,7 +274,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.setAttackZero((target || Fx.randomOf(opponent.field)), 1);
+            Fx.setAttackZero((target || Fx.randomTargetable(opponent.field)), 1);
         },
     },
     {
@@ -333,7 +333,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.halveAttack((target || Fx.randomOf(opponent.field)), 2);
+            Fx.halveAttack((target || Fx.randomTargetable(opponent.field)), 2);
         },
     },
     {
@@ -378,7 +378,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            { const t = (target || Fx.randomOf(opponent.field)); Fx.damage(t, 2, game); Fx.buff(t, -1, 0); }
+            { const t = (target || Fx.randomTargetable(opponent.field)); Fx.damage(t, 2, game); Fx.buff(t, -1, 0); }
         },
     },
     {
@@ -421,7 +421,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.stun((target || Fx.randomOf(opponent.field)), 1);
+            Fx.stun((target || Fx.randomTargetable(opponent.field)), 1);
         },
     },
     {
@@ -452,7 +452,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.stun((target || Fx.randomOf(opponent.field)), 2);
+            Fx.stun((target || Fx.randomTargetable(opponent.field)), 2);
         },
     },
     {
@@ -499,7 +499,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 3, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 3, game);
         },
     },
     {
@@ -515,7 +515,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            { const t = (target || Fx.randomOf(opponent.field)); Fx.setAttackZero(t, 1); Fx.silence(t, 1); }
+            { const t = (target || Fx.randomTargetable(opponent.field)); Fx.setAttackZero(t, 1); Fx.silence(t, 1); }
         },
     },
     {
@@ -605,7 +605,7 @@ const CARD_DATABASE = [
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ player, opponent, target }) => {
             Fx.buffAll(player, 2, 1);
-            Fx.stun((target || Fx.randomOf(opponent.field)), 1);
+            Fx.stun((target || Fx.randomTargetable(opponent.field)), 1);
         },
     },
     {
@@ -688,7 +688,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 1, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 1, game);
         },
     },
     {
@@ -704,7 +704,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.tempAttack((target || Fx.randomOf(opponent.field)), -1, 1);
+            Fx.tempAttack((target || Fx.randomTargetable(opponent.field)), -1, 1);
         },
     },
     {
@@ -794,7 +794,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 2, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 2, game);
         },
     },
     {
@@ -837,7 +837,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.tempAttack((target || Fx.randomOf(opponent.field)), -2, 2);
+            Fx.tempAttack((target || Fx.randomTargetable(opponent.field)), -2, 2);
         },
     },
     {
@@ -883,7 +883,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.stun((target || Fx.randomOf(opponent.field)), 1);
+            Fx.stun((target || Fx.randomTargetable(opponent.field)), 1);
         },
     },
     {
@@ -913,7 +913,7 @@ const CARD_DATABASE = [
         desc: "場に出た時、相手のカード1体を選んで攻撃力-1",
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
-        onPlay: ({ opponent, target }) => { const t = target || Fx.randomOf(opponent.field); if (t) Fx.buff(t, -1, 0); },
+        onPlay: ({ opponent, target }) => { const t = target || Fx.randomTargetable(opponent.field); if (t) Fx.buff(t, -1, 0); },
     },
     {
         id: 61,
@@ -927,7 +927,7 @@ const CARD_DATABASE = [
         desc: "場に出た時、相手のカード1体を選んで体力-1",
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
-        onPlay: ({ game, opponent, target }) => { const t = target || Fx.randomOf(opponent.field); if (t) Fx.reduceHp(t, 1, game); },
+        onPlay: ({ game, opponent, target }) => { const t = target || Fx.randomTargetable(opponent.field); if (t) Fx.reduceHp(t, 1, game); },
     },
     {
         id: 62,
@@ -955,7 +955,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 1, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 1, game);
         },
     },
     {
@@ -1012,7 +1012,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 2, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 2, game);
         },
     },
     {
@@ -1063,7 +1063,7 @@ const CARD_DATABASE = [
             if (others.length >= 2) self.attacksPerTurn = 2;
         },
         onEvolve: ({ game, opponent, target }) => {
-            Fx.destroy(target || Fx.randomOf(opponent.field), game);
+            Fx.destroy(target || Fx.randomTargetable(opponent.field), game);
         },
     },
     {
@@ -1082,7 +1082,7 @@ const CARD_DATABASE = [
         sacrifice: { count: 3, filter: c => c.class === CLASS.NOBLE },
         evolveTarget: TARGET.ENEMY_FOLLOWER,
         onEvolve: ({ game, opponent, target }) => {
-            Fx.damage(target || Fx.randomOf(opponent.field), 3, game);
+            Fx.damage(target || Fx.randomTargetable(opponent.field), 3, game);
         },
     },
     {
@@ -1184,7 +1184,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 3, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 3, game);
         },
     },
     {
@@ -1279,7 +1279,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 1, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 1, game);
         },
     },
     {
@@ -1361,7 +1361,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 1, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 1, game);
         },
     },
     {
@@ -1389,7 +1389,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 2, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 2, game);
         },
     },
     {
@@ -1417,7 +1417,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, player, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 1, game); Fx.damageLeader(player, 1);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 1, game); Fx.damageLeader(player, 1);
         },
     },
     {
@@ -1447,7 +1447,7 @@ const CARD_DATABASE = [
         desc: "場に出た時、相手のカード1体を選んで1ダメージ",
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
-        onPlay: ({ game, opponent, target }) => { const t = target || Fx.randomOf(opponent.field); if (t) Fx.damage(t, 1, game); },
+        onPlay: ({ game, opponent, target }) => { const t = target || Fx.randomTargetable(opponent.field); if (t) Fx.damage(t, 1, game); },
     },
     {
         id: 97,
@@ -1461,7 +1461,7 @@ const CARD_DATABASE = [
         desc: "場に出た時、相手のカード1体を選んで1ダメージ（すでにダメージを受けているカードなら2ダメージ）",
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
-        onPlay: ({ game, opponent, target }) => { const t = target || Fx.randomOf(opponent.field); if (t) Fx.damage(t, t.hp < t.maxHp ? 2 : 1, game); },
+        onPlay: ({ game, opponent, target }) => { const t = target || Fx.randomTargetable(opponent.field); if (t) Fx.damage(t, t.hp < t.maxHp ? 2 : 1, game); },
     },
     {
         id: 98,
@@ -1504,7 +1504,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 2, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 2, game);
         },
     },
     {
@@ -1534,7 +1534,7 @@ const CARD_DATABASE = [
         desc: "場に出た時、相手のカード1体を選んで次のターン攻撃できなくする",
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
-        onPlay: ({ opponent, target }) => { const t = target || Fx.randomOf(opponent.field); if (t) Fx.stun(t, 1); },
+        onPlay: ({ opponent, target }) => { const t = target || Fx.randomTargetable(opponent.field); if (t) Fx.stun(t, 1); },
     },
     {
         id: 103,
@@ -1579,7 +1579,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 3, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 3, game);
         },
     },
     {
@@ -1625,7 +1625,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 3, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 3, game);
         },
     },
     {
@@ -1654,7 +1654,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            { const t = (target || Fx.randomOf(opponent.field)); if (t && t.attack <= 4) Fx.destroy(t, game); }
+            { const t = (target || Fx.randomTargetable(opponent.field)); if (t && t.attack <= 4) Fx.destroy(t, game); }
         },
     },
     {
@@ -1701,7 +1701,7 @@ const CARD_DATABASE = [
             const victim = Fx.randomOf(Fx.others(player, self));
             if (!victim) return;
             Fx.sacrifice(player, [victim], game);
-            Fx.destroy(target || Fx.randomOf(opponent.field), game);
+            Fx.destroy(target || Fx.randomTargetable(opponent.field), game);
         },
     },
     {
@@ -1782,7 +1782,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 1, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 1, game);
         },
     },
     {
@@ -1852,7 +1852,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 1, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 1, game);
         },
     },
     {
@@ -1909,7 +1909,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 2, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 2, game);
         },
     },
     {
@@ -1953,7 +1953,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 2, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 2, game);
         },
     },
     {
@@ -2048,7 +2048,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 1, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 1, game);
         },
     },
     {
@@ -2090,7 +2090,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 2, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 2, game);
         },
     },
     {
@@ -2263,7 +2263,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.swapStats((target || Fx.randomOf(opponent.field)), game);
+            Fx.swapStats((target || Fx.randomTargetable(opponent.field)), game);
         },
     },
     {
@@ -2279,7 +2279,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.stun((target || Fx.randomOf(opponent.field)), 1);
+            Fx.stun((target || Fx.randomTargetable(opponent.field)), 1);
         },
     },
     {
@@ -2392,7 +2392,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.tempAttack((target || Fx.randomOf(opponent.field)), -1, 1);
+            Fx.tempAttack((target || Fx.randomTargetable(opponent.field)), -1, 1);
         },
     },
     {
@@ -2452,7 +2452,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            const t = target || Fx.randomOf(opponent.field);
+            const t = target || Fx.randomTargetable(opponent.field);
             if (!t) return;
             if (t.attack > t.hp) Fx.buff(t, -1, 0);
             else if (t.hp > t.attack) Fx.reduceHp(t, 1, game);
@@ -2471,7 +2471,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.tempAttack((target || Fx.randomOf(opponent.field)), -2, 1);
+            Fx.tempAttack((target || Fx.randomTargetable(opponent.field)), -2, 1);
         },
     },
     {
@@ -2518,7 +2518,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.stun((target || Fx.randomOf(opponent.field)), 1);
+            Fx.stun((target || Fx.randomTargetable(opponent.field)), 1);
         },
     },
     {
@@ -2595,7 +2595,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.curse((target || Fx.randomOf(opponent.field)), 2);
+            Fx.curse((target || Fx.randomTargetable(opponent.field)), 2);
         },
     },
     {
@@ -2611,7 +2611,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.stun((target || Fx.randomOf(opponent.field)), 1);
+            Fx.stun((target || Fx.randomTargetable(opponent.field)), 1);
         },
     },
     {
@@ -2627,7 +2627,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.swapStats((target || Fx.randomOf(opponent.field)), game);
+            Fx.swapStats((target || Fx.randomTargetable(opponent.field)), game);
         },
     },
     {
@@ -2674,7 +2674,7 @@ const CARD_DATABASE = [
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, player, opponent, self, target }) => {
             const mine = Fx.randomOf(Fx.others(player, self));
-            const theirs = target || Fx.randomOf(opponent.field);
+            const theirs = target || Fx.randomTargetable(opponent.field);
             if (!mine || !theirs) return;
             Fx.takeControl(theirs, game, player, 1);
             Fx.takeControl(mine, game, opponent, 1);
@@ -2766,7 +2766,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.setAttackZero((target || Fx.randomOf(opponent.field)), 2);
+            Fx.setAttackZero((target || Fx.randomTargetable(opponent.field)), 2);
         },
     },
     {
@@ -2828,7 +2828,7 @@ const CARD_DATABASE = [
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ player, opponent, target }) => {
             Fx.healLeader(player, 4);
-            Fx.stun((target || Fx.randomOf(opponent.field)), 1);
+            Fx.stun((target || Fx.randomTargetable(opponent.field)), 1);
         },
     },
     {
@@ -2910,7 +2910,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.tempAttack((target || Fx.randomOf(opponent.field)), -1, 1);
+            Fx.tempAttack((target || Fx.randomTargetable(opponent.field)), -1, 1);
         },
     },
     {
@@ -2966,7 +2966,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            const t = target || Fx.randomOf(opponent.field);
+            const t = target || Fx.randomTargetable(opponent.field);
             if (!t) return;
             if (t.attack > t.hp) Fx.buff(t, -1, 0);
             else if (t.hp > t.attack) Fx.reduceHp(t, 1, game);
@@ -3042,7 +3042,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.stun((target || Fx.randomOf(opponent.field)), 1);
+            Fx.stun((target || Fx.randomTargetable(opponent.field)), 1);
         },
     },
     {
@@ -3071,7 +3071,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.curse((target || Fx.randomOf(opponent.field)), 1);
+            Fx.curse((target || Fx.randomTargetable(opponent.field)), 1);
         },
     },
     {
@@ -3102,7 +3102,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.stun((target || Fx.randomOf(opponent.field)), 1);
+            Fx.stun((target || Fx.randomTargetable(opponent.field)), 1);
         },
     },
     {
@@ -3212,7 +3212,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.tempAttack((target || Fx.randomOf(opponent.field)), -1, 1);
+            Fx.tempAttack((target || Fx.randomTargetable(opponent.field)), -1, 1);
         },
     },
     {
@@ -3241,7 +3241,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.stun((target || Fx.randomOf(opponent.field)), 1);
+            Fx.stun((target || Fx.randomTargetable(opponent.field)), 1);
         },
     },
     {
@@ -3296,7 +3296,7 @@ const CARD_DATABASE = [
         targetCount: 3,
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, player, opponent, self, targets }) => {
-            const picked = targets && targets.length ? targets : Fx.pickRandom(opponent.field, 3);
+            const picked = targets && targets.length ? targets : Fx.pickRandom(opponent.field.filter(c => !c.keywords.has(KEYWORD.AURA)), 3);
             self.flags.destroyed = picked;
             picked.forEach(c => Fx.destroy(c, game));
             if (Fx.findOnField(player, "弔歌仇姫")) Fx.buffAll(player, 3, 3);
@@ -3385,7 +3385,7 @@ const CARD_DATABASE = [
         evolveTarget: TARGET.ENEMY_FOLLOWER,
         canPlay: ({ player }) => player.stats.playedCount >= 6,
         onEvolve: ({ game, opponent, target }) => {
-            Fx.banish(target || Fx.randomOf(opponent.field), game);
+            Fx.banish(target || Fx.randomTargetable(opponent.field), game);
         },
     },
     {
@@ -3455,7 +3455,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 1, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 1, game);
         },
     },
     {
@@ -3570,7 +3570,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 2, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 2, game);
         },
     },
     {
@@ -3642,7 +3642,7 @@ const CARD_DATABASE = [
         desc: "場に出た時、相手のラストワードを持たないカード1体を選んで手札に戻す",
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
-        onPlay: ({ game, opponent, target }) => { const t = target || Fx.randomOf(opponent.field); if (t && !t.onDestroy) Fx.returnToHand(t, game); },
+        onPlay: ({ game, opponent, target }) => { const t = target || Fx.randomTargetable(opponent.field); if (t && !t.onDestroy) Fx.returnToHand(t, game); },
     },
     {
         id: 242,
@@ -3657,7 +3657,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.stun((target || Fx.randomOf(opponent.field)), 1);
+            Fx.stun((target || Fx.randomTargetable(opponent.field)), 1);
         },
     },
     {
@@ -3786,7 +3786,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 3, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 3, game);
         },
     },
     {
@@ -3802,7 +3802,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.stun((target || Fx.randomOf(opponent.field)), 2);
+            Fx.stun((target || Fx.randomTargetable(opponent.field)), 2);
         },
     },
     {
@@ -3888,7 +3888,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 3, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 3, game);
         },
     },
     {
@@ -3950,7 +3950,7 @@ const CARD_DATABASE = [
         choiceText: { "破壊": "相手の場のカード1体を破壊する。", "回復": "自分のリーダーを5回復する。" },
         onPlay: ({ game, player, opponent, target, choice }) => {
             const pick = choice || (opponent.field.length ? "破壊" : "回復");
-            if (pick === "破壊") Fx.destroy(target || Fx.randomOf(opponent.field), game);
+            if (pick === "破壊") Fx.destroy(target || Fx.randomTargetable(opponent.field), game);
             else Fx.healLeader(player, 5);
         },
     },
@@ -3993,7 +3993,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 1, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 1, game);
         },
     },
     {
@@ -4148,7 +4148,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 2, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 2, game);
         },
     },
     {
@@ -4217,7 +4217,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 3, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 3, game);
         },
     },
     {
@@ -4372,7 +4372,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, player, opponent, target }) => {
-            if (Fx.hasDemon(player, "青")) Fx.takeControl(target || Fx.randomOf(opponent.field), game, player, 1);
+            if (Fx.hasDemon(player, "青")) Fx.takeControl(target || Fx.randomTargetable(opponent.field), game, player, 1);
         },
     },
     {
@@ -4450,7 +4450,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.stun((target || Fx.randomOf(opponent.field)), 2);
+            Fx.stun((target || Fx.randomTargetable(opponent.field)), 2);
         },
     },
     {
@@ -4492,7 +4492,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 1, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 1, game);
         },
     },
     {
@@ -4546,7 +4546,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.curse((target || Fx.randomOf(opponent.field)), 2);
+            Fx.curse((target || Fx.randomTargetable(opponent.field)), 2);
         },
     },
     {
@@ -4560,7 +4560,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.stun((target || Fx.randomOf(opponent.field)), 1);
+            Fx.stun((target || Fx.randomTargetable(opponent.field)), 1);
         },
     },
     {
@@ -4617,7 +4617,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 2, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 2, game);
         },
     },
     {
@@ -4631,7 +4631,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ player, opponent, target }) => {
-            const t = target || Fx.randomOf(opponent.field);
+            const t = target || Fx.randomTargetable(opponent.field);
             const ally = Fx.randomOf(player.field);
             if (!t || !ally || t.attack <= 0) return;
             Fx.buff(t, -1, 0);
@@ -4677,7 +4677,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.stun((target || Fx.randomOf(opponent.field)), 2);
+            Fx.stun((target || Fx.randomTargetable(opponent.field)), 2);
         },
     },
     {
@@ -4767,7 +4767,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.halveAttack((target || Fx.randomOf(opponent.field)), 2);
+            Fx.halveAttack((target || Fx.randomTargetable(opponent.field)), 2);
         },
     },
     {
@@ -4796,7 +4796,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 4, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 4, game);
         },
     },
     {
@@ -4879,7 +4879,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.destroy((target || Fx.randomOf(opponent.field)), game);
+            Fx.destroy((target || Fx.randomTargetable(opponent.field)), game);
         },
     },
     {
@@ -4979,7 +4979,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 1, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 1, game);
         },
     },
     {
@@ -4994,7 +4994,7 @@ const CARD_DATABASE = [
         desc: "場に出た時、相手のカード1体を選んで体力-1",
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
-        onPlay: ({ game, opponent, target }) => { const t = target || Fx.randomOf(opponent.field); if (t) Fx.reduceHp(t, 1, game); },
+        onPlay: ({ game, opponent, target }) => { const t = target || Fx.randomTargetable(opponent.field); if (t) Fx.reduceHp(t, 1, game); },
     },
     {
         id: 334,
@@ -5008,7 +5008,7 @@ const CARD_DATABASE = [
         desc: "場に出た時、相手のカード1体を選んで1ダメージ",
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
-        onPlay: ({ game, opponent, target }) => { const t = target || Fx.randomOf(opponent.field); if (t) Fx.damage(t, 1, game); },
+        onPlay: ({ game, opponent, target }) => { const t = target || Fx.randomTargetable(opponent.field); if (t) Fx.damage(t, 1, game); },
     },
     {
         id: 335,
@@ -5035,7 +5035,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.banish((target || Fx.randomOf(opponent.field)), game);
+            Fx.banish((target || Fx.randomTargetable(opponent.field)), game);
         },
     },
     {
@@ -5065,7 +5065,7 @@ const CARD_DATABASE = [
         desc: "場に出た時、相手のカード1体を選んで1ダメージ（すでにダメージを受けているカードなら2ダメージ）",
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
-        onPlay: ({ game, opponent, target }) => { const t = target || Fx.randomOf(opponent.field); if (t) Fx.damage(t, t.hp < t.maxHp ? 2 : 1, game); },
+        onPlay: ({ game, opponent, target }) => { const t = target || Fx.randomTargetable(opponent.field); if (t) Fx.damage(t, t.hp < t.maxHp ? 2 : 1, game); },
     },
     {
         id: 339,
@@ -5091,7 +5091,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 1, game); Fx.damageLeader(opponent, 1);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 1, game); Fx.damageLeader(opponent, 1);
         },
     },
     {
@@ -5131,7 +5131,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 2, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 2, game);
         },
     },
     {
@@ -5147,7 +5147,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.curse((target || Fx.randomOf(opponent.field)), 1);
+            Fx.curse((target || Fx.randomTargetable(opponent.field)), 1);
         },
     },
     {
@@ -5204,7 +5204,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 3, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 3, game);
         },
     },
     {
@@ -5326,7 +5326,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 2, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 2, game);
         },
     },
     {
@@ -5367,7 +5367,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 3, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 3, game);
         },
     },
     {
@@ -5473,7 +5473,7 @@ const CARD_DATABASE = [
         demonColor: "黒",
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, player, opponent, target }) => {
-            Fx.takeControl(target || Fx.randomOf(opponent.field), game, player);
+            Fx.takeControl(target || Fx.randomTargetable(opponent.field), game, player);
         },
     },
     {
@@ -5801,7 +5801,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, player, opponent, target }) => {
-            Fx.takeControl((target || Fx.randomOf(opponent.field)), game, player, 1);
+            Fx.takeControl((target || Fx.randomTargetable(opponent.field)), game, player, 1);
         },
     },
     {
@@ -5909,7 +5909,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            { const t = (target || Fx.randomOf(opponent.field)); if (t) { t.attack = 1; t.hp = t.maxHp = 1; } }
+            { const t = (target || Fx.randomTargetable(opponent.field)); if (t) { t.attack = 1; t.hp = t.maxHp = 1; } }
         },
     },
     {
@@ -5926,7 +5926,7 @@ const CARD_DATABASE = [
         target: TARGET.ENEMY_FOLLOWER,
         sacrifice: { count: 2, filter: c => Fx.isPuppet(c) },
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 3, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 3, game);
         },
     },
     {
@@ -6043,7 +6043,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, player, opponent, target }) => {
-            { const ps = Fx.puppets(player).slice(0, 2); if (ps.length === 2) { Fx.sacrifice(player, ps, game); Fx.destroy((target || Fx.randomOf(opponent.field)), game); } }
+            { const ps = Fx.puppets(player).slice(0, 2); if (ps.length === 2) { Fx.sacrifice(player, ps, game); Fx.destroy((target || Fx.randomTargetable(opponent.field)), game); } }
         },
     },
     {
@@ -6220,8 +6220,13 @@ const CARD_DATABASE = [
         cost: 2,
         attack: 3,
         hp: 4,
-        desc: "威圧",
-        keywords: [KEYWORD.INTIMIDATE],
+        desc: "守護",
+        evolveDesc: "守護を失い、威圧を得る",
+        keywords: [KEYWORD.WARD],
+        onEvolve: ({ self }) => {
+            self.keywords.delete(KEYWORD.WARD);
+            Fx.giveKeyword(self, KEYWORD.INTIMIDATE);
+        },
     },
     {
         id: 417,
@@ -6279,7 +6284,7 @@ const CARD_DATABASE = [
         desc: "場に出た時、相手のカード1体を選んで攻撃力-1",
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
-        onPlay: ({ opponent, target }) => { const t = target || Fx.randomOf(opponent.field); if (t) Fx.buff(t, -1, 0); },
+        onPlay: ({ opponent, target }) => { const t = target || Fx.randomTargetable(opponent.field); if (t) Fx.buff(t, -1, 0); },
     },
     {
         id: 421,
@@ -6431,7 +6436,7 @@ const CARD_DATABASE = [
         desc: "場に出た時、相手のカード1体を選んで次のターン攻撃できなくする",
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
-        onPlay: ({ opponent, target }) => { const t = target || Fx.randomOf(opponent.field); if (t) Fx.stun(t, 1); },
+        onPlay: ({ opponent, target }) => { const t = target || Fx.randomTargetable(opponent.field); if (t) Fx.stun(t, 1); },
     },
     {
         id: 432,
@@ -6805,7 +6810,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 1, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 1, game);
         },
     },
     {
@@ -6860,7 +6865,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 2, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 2, game);
         },
     },
     {
@@ -6889,7 +6894,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 2, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 2, game);
         },
     },
     {
@@ -6943,7 +6948,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            { const t = (target || Fx.randomOf(opponent.field)); if (t) Fx.damage(t, 3 + (t.class === CLASS.MONSTER ? 2 : 0), game); }
+            { const t = (target || Fx.randomTargetable(opponent.field)); if (t) Fx.damage(t, 3 + (t.class === CLASS.MONSTER ? 2 : 0), game); }
         },
     },
     {
@@ -6974,7 +6979,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 3, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 3, game);
         },
     },
     {
@@ -7047,7 +7052,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            { const t = (target || Fx.randomOf(opponent.field)); if (t) Fx.damage(t, 4 + (t.class === CLASS.MONSTER ? 2 : 0), game); }
+            { const t = (target || Fx.randomTargetable(opponent.field)); if (t) Fx.damage(t, 4 + (t.class === CLASS.MONSTER ? 2 : 0), game); }
         },
     },
     {
@@ -7063,7 +7068,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.stun((target || Fx.randomOf(opponent.field)), 1);
+            Fx.stun((target || Fx.randomTargetable(opponent.field)), 1);
         },
     },
     {
@@ -7137,7 +7142,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            { const t = (target || Fx.randomOf(opponent.field)); if (t && t.keywords.has(KEYWORD.WARD)) Fx.destroy(t, game); }
+            { const t = (target || Fx.randomTargetable(opponent.field)); if (t && t.keywords.has(KEYWORD.WARD)) Fx.destroy(t, game); }
         },
     },
     {
@@ -7229,7 +7234,7 @@ const CARD_DATABASE = [
         desc: "守護。場に出た時、相手のラストワードを持たないカード1体を選んで手札に戻す",
         keywords: [KEYWORD.WARD],
         target: TARGET.ENEMY_FOLLOWER,
-        onPlay: ({ game, opponent, target }) => { const t = target || Fx.randomOf(opponent.field); if (t && !t.onDestroy) Fx.returnToHand(t, game); },
+        onPlay: ({ game, opponent, target }) => { const t = target || Fx.randomTargetable(opponent.field); if (t && !t.onDestroy) Fx.returnToHand(t, game); },
     },
     {
         id: 487,
@@ -7270,7 +7275,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 1, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 1, game);
         },
     },
     {
@@ -7325,7 +7330,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 1, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 1, game);
         },
     },
     {
@@ -7379,7 +7384,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 2, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 2, game);
         },
     },
     {
@@ -7524,7 +7529,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 2, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 2, game);
         },
     },
     {
@@ -7694,7 +7699,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, self, target }) => {
-            const t = target || Fx.randomOf(opponent.field.filter(c => c.keywords.size > 0));
+            const t = target || Fx.randomTargetable(opponent.field.filter(c => c.keywords.size > 0));
             if (!t || t.keywords.size === 0) return;
             const kw = [...t.keywords][0];
             t.keywords.delete(kw);
@@ -7787,7 +7792,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 2, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 2, game);
         },
     },
     {
@@ -7886,7 +7891,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.tempAttack((target || Fx.randomOf(opponent.field)), -1, 1);
+            Fx.tempAttack((target || Fx.randomTargetable(opponent.field)), -1, 1);
         },
     },
     {
@@ -7949,7 +7954,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.stun((target || Fx.randomOf(opponent.field)), 1);
+            Fx.stun((target || Fx.randomTargetable(opponent.field)), 1);
         },
     },
     {
@@ -8058,7 +8063,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, player, opponent, target }) => {
-            { const t = (target || Fx.randomOf(opponent.field)); if (t) { Fx.healLeader(player, t.attack); Fx.destroy(t, game); } }
+            { const t = (target || Fx.randomTargetable(opponent.field)); if (t) { Fx.healLeader(player, t.attack); Fx.destroy(t, game); } }
         },
     },
     {
@@ -8089,7 +8094,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, player, opponent, target }) => {
-            Fx.takeControl((target || Fx.randomOf(opponent.field)), game, player, 1);
+            Fx.takeControl((target || Fx.randomTargetable(opponent.field)), game, player, 1);
         },
     },
     {
@@ -8278,8 +8283,13 @@ const CARD_DATABASE = [
         cost: 2,
         attack: 1,
         hp: 4,
-        desc: "威圧",
-        keywords: [KEYWORD.INTIMIDATE],
+        desc: "守護",
+        evolveDesc: "守護を失い、威圧を得る",
+        keywords: [KEYWORD.WARD],
+        onEvolve: ({ self }) => {
+            self.keywords.delete(KEYWORD.WARD);
+            Fx.giveKeyword(self, KEYWORD.INTIMIDATE);
+        },
     },
     {
         id: 557,
@@ -8395,7 +8405,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.silence((target || Fx.randomOf(opponent.field)), 1);
+            Fx.silence((target || Fx.randomTargetable(opponent.field)), 1);
         },
     },
     {
@@ -8411,7 +8421,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 2, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 2, game);
         },
     },
     {
@@ -8470,7 +8480,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ opponent, target }) => {
-            Fx.stun((target || Fx.randomOf(opponent.field)), 1);
+            Fx.stun((target || Fx.randomTargetable(opponent.field)), 1);
         },
     },
     {
@@ -8531,7 +8541,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, player, opponent, target }) => {
-            Fx.destroy((target || Fx.randomOf(opponent.field)), game);
+            Fx.destroy((target || Fx.randomTargetable(opponent.field)), game);
             Fx.peekDeck(game, player, 1);
         },
     },
@@ -8614,7 +8624,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.damage((target || Fx.randomOf(opponent.field)), 1, game);
+            Fx.damage((target || Fx.randomTargetable(opponent.field)), 1, game);
         },
     },
     {
@@ -8671,7 +8681,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, opponent, target }) => {
-            Fx.destroy((target || Fx.randomOf(opponent.field)), game);
+            Fx.destroy((target || Fx.randomTargetable(opponent.field)), game);
         },
     },
     {
@@ -8689,7 +8699,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, player, opponent, self, target }) => {
-            self.flags.taken = Fx.takeControl(target || Fx.randomOf(opponent.field), game, player, 1);
+            self.flags.taken = Fx.takeControl(target || Fx.randomTargetable(opponent.field), game, player, 1);
         },
         onKill: ({ player }) => {
             Fx.draw(player, 1);
@@ -8826,7 +8836,7 @@ const CARD_DATABASE = [
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
         onPlay: ({ game, player, opponent, target }) => {
-            Fx.banish(target || Fx.randomOf(opponent.field), game);
+            Fx.banish(target || Fx.randomTargetable(opponent.field), game);
             Fx.summonWithFanfare(game, player, 589, 3);
         },
     },
