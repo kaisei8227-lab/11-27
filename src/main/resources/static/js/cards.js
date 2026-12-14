@@ -5030,7 +5030,7 @@ const CARD_DATABASE = [
         class: CLASS.WITCH,
         type: TYPE.SPELL,
         rarity: "ブロンズ",
-        cost: 6,
+        cost: 4,
         desc: "相手カード1体を消滅させる",
         keywords: [],
         target: TARGET.ENEMY_FOLLOWER,
@@ -5073,7 +5073,7 @@ const CARD_DATABASE = [
         class: CLASS.WITCH,
         type: TYPE.SPELL,
         rarity: "シルバー",
-        cost: 7,
+        cost: 6,
         desc: "相手カードをランダムに2体消滅させる",
         keywords: [],
         onPlay: ({ game, opponent }) => {
