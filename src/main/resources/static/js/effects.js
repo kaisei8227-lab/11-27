@@ -117,6 +117,7 @@ function createToken(name, attack, hp, opts = {}) {
 }
 
 const PUPPET_HP_BONUS = 2;
+const PUPPET_ATK_BONUS = 3;
 
 // ===== 効果ヘルパー =====
 const Fx = {
@@ -421,8 +422,9 @@ const Fx = {
         return token;
     },
 
-    // 傀儡トークンは基本の体力+2（バランス調整 2026-12-14）
+    // 傀儡トークンは基本の攻撃力+3・体力+2（基本は3/3。バランス調整 2026-12-14）
     summonPuppets(player, count, attack = 0, hp = 1) {
+        attack += PUPPET_ATK_BONUS;
         hp += PUPPET_HP_BONUS;
         const result = [];
         for (let i = 0; i < count; i++) {
