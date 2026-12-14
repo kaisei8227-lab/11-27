@@ -8844,7 +8844,7 @@ const CARD_DATABASE = [
         class: CLASS.NEUTRAL,
         type: TYPE.SPELL,
         rarity: "シルバー",
-        cost: 4,
+        cost: 7,
         desc: "「マニ」を自分の場に5体出す（出たマニの「場に出た時」も発動する）",
         keywords: [],
         onPlay: ({ game, player }) => {
