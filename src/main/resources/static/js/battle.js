@@ -894,7 +894,7 @@ async function beginPlay(card) {
         choice = await modePicker(card, card.choices);
         if (choice == null) return;
     }
-    let target;
+    let target, targets;
     const skipTarget = choice === "回復";
     if (card.target && !card.targetCount && !skipTarget) {
         const list = validTargets(card.target, card.targetFilter, null);
@@ -903,14 +903,25 @@ async function beginPlay(card) {
             if (target === undefined) return;
         }
     }
-    if (UI.ctrl.play(card, { target, choice }) !== false) GothicSoundManager.playCard();
+    // 「3体選び」のカード: 選べる数だけ1体ずつ選ぶ（途中でやめるとプレイしない）
+    if (card.target && card.targetCount && !skipTarget) {
+        targets = [];
+        for (let i = 0; i < card.targetCount; i++) {
+            const list = validTargets(card.target, card.targetFilter, null).filter((x) => !targets.includes(x));
+            if (!list.length) break;
+            const t = await pickTarget(list, `${card.name}：対象を選んでください（${i + 1}/${Math.min(card.targetCount, list.length + targets.length)}）`);
+            if (t === undefined) return;
+            targets.push(t);
+        }
+    }
+    if (UI.ctrl.play(card, { target, targets, choice }) !== false) GothicSoundManager.playCard();
     afterAction();
 }
 
 async function beginEvolve(card) {
     let target;
     if (card.evolveTarget) {
-        const list = validTargets(card.evolveTarget, null, card);
+        const list = validTargets(card.evolveTarget, card.evolveTargetFilter, card);
         if (list.length) {
             target = await pickTarget(list, `${card.name}：進化時の対象を選んでください`);
             if (target === undefined) return;
@@ -926,10 +937,12 @@ async function beginEvolve(card) {
 
 async function beginSuperEvolve(card) {
     let target;
-    if (!card.evolved && card.evolveTarget) {
-        const list = validTargets(card.evolveTarget, null, card);
+    // 超進化時に対象を選ぶカード（新カード）は超進化の対象、まだ進化していなければ進化時の対象
+    const superSpec = card.superEvolveTarget || (!card.evolved && card.evolveTarget);
+    if (superSpec) {
+        const list = validTargets(superSpec, card.superEvolveTarget ? card.superEvolveTargetFilter : card.evolveTargetFilter, card);
         if (list.length) {
-            target = await pickTarget(list, `${card.name}：進化時の対象を選んでください`);
+            target = await pickTarget(list, `${card.name}：${card.superEvolveTarget ? "超進化" : "進化"}時の対象を選んでください`);
             if (target === undefined) return;
         }
     }
@@ -1999,7 +2012,8 @@ async function runCpu(game, cpu, enemy) {
     const sev = cpu.field.filter((c) => Rules.canSuperEvolve(cpu, c)).sort((a, b) => b.attack - a.attack)[0];
     const superRate = { easy: 0.4, normal: 0.8, hard: 1 }[aiDifficulty()] ?? 0.8;
     if (sev && Math.random() < superRate && !Rules.winner(game)) {
-        const target = !sev.evolved && sev.evolveTarget ? cpuPickTarget(sev.evolveTarget, null, game, cpu, enemy, sev) : undefined;
+        const target = sev.superEvolveTarget ? cpuPickTarget(sev.superEvolveTarget, sev.superEvolveTargetFilter, game, cpu, enemy, sev)
+            : !sev.evolved && sev.evolveTarget ? cpuPickTarget(sev.evolveTarget, sev.evolveTargetFilter, game, cpu, enemy, sev) : undefined;
         UI.flashUid = sev.uid;
         Rules.superEvolve(game, cpu, sev, { target });
         render();
@@ -2012,7 +2026,7 @@ async function runCpu(game, cpu, enemy) {
     const evolveRate = { easy: 0.3, normal: 0.6, hard: 1 }[aiDifficulty()] ?? 0.6;
     const wantEvolve = Math.random() < evolveRate || enemy.leader.hp <= 10;
     if (ev && wantEvolve && !Rules.winner(game)) {
-        const target = ev.evolveTarget ? cpuPickTarget(ev.evolveTarget, null, game, cpu, enemy, ev) : undefined;
+        const target = ev.evolveTarget ? cpuPickTarget(ev.evolveTarget, ev.evolveTargetFilter, game, cpu, enemy, ev) : undefined;
         UI.flashUid = ev.uid;
         Rules.evolve(game, cpu, ev, { target });
         render();

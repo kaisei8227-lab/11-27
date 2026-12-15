@@ -12,7 +12,19 @@ const UNPARSED = {};
 const PUPPET_ID = 99001, TREASURE_ID = 99002;
 const num = (s) => Number(s);
 const threat = (game) => (a, b) => Rules.attackOf(game, b) - Rules.attackOf(game, a);
-function pickEnemy(ctx, f = () => true) { return ctx.opponent.field.filter(f).sort(threat(ctx.game))[0]; }
+// プレイヤーが選んだ対象（c.target）: その効果で最初に「1体」を選ぶところで使う。選べない対象なら自動で選ぶ
+function takeChosen(c, side, f) {
+  const t = c && c.target;
+  if (!t || t.isLeader || c.__chosenUsed) return null;
+  const field = side === "foe" ? c.opponent.field : c.player.field;
+  if (!field.includes(t) || (f && !f(t))) return null;
+  if (side === "foe" && t.keywords && t.keywords.has(KEYWORD.AURA)) return null;
+  c.__chosenUsed = true;
+  return t;
+}
+// 相手をN体: 選んだ対象があれば1体目にする
+function pickN(c, n) { const first = n === 1 ? takeChosen(c, "foe") : null; const rest = [...c.opponent.field].filter((x) => x !== first).sort(threat(c.game)).slice(0, n - (first ? 1 : 0)); return first ? [first, ...rest] : rest; }
+function pickEnemy(ctx, f = () => true) { return takeChosen(ctx, "foe", f) || ctx.opponent.field.filter(f).sort(threat(ctx.game))[0]; }
 function addPuppetsToHand(p, n) { for (let i = 0; i < n; i++) Fx.addToHand(p, createCardInstance(PUPPET_ID)); }
 // 操り人形: 場に出た時に自動で進化（+2/+2・突進）し、相手の場で一番コストの低いカードを消滅
 function marionetteEvolve(t, game, p) {
@@ -138,17 +150,17 @@ const RULES = [
   [/^破壊した数だけカードを引く$/, () => (c) => Fx.draw(c.player, c.killed || 0)],
   [/^破壊したらカードを(\d)枚引く$/, (m) => (c) => { if (c.killed) Fx.draw(c.player, num(m[1])); }],
   [/^相手のカード1体に(\d)ダメージ$/, (m) => (c) => { const t = pickEnemy(c); if (t) { Fx.damage(t, num(m[1]), c.game); c.killed = t.hp <= 0 ? 1 : 0; } }],
-  [/^相手のカードかリーダー1つに(\d)ダメージ$/, (m) => (c) => Fx.damage(pickEnemy(c) || c.opponent.leader, num(m[1]), c.game)],
+  [/^相手のカードかリーダー1つに(\d)ダメージ$/, (m) => (c) => Fx.damage(c.target && c.target.isLeader ? c.opponent.leader : (pickEnemy(c) || c.opponent.leader), num(m[1]), c.game)],
   [/^相手のカード(?:かリーダー)?にランダムに1ダメージを(\d)回$|^相手のカードに1ダメージを(\d)回ランダムに与える$/, (m) => (c) => Fx.splitDamage(c.opponent, num(m[1]||m[2]), c.game)],
   [/^相手のカード全体を破壊（攻撃力(\d)以上）$/, (m) => (c) => [...c.opponent.field].filter(x=>x.attack>=num(m[1])).forEach(x=>Fx.destroy(x,c.game))],
   [/^相手のカード全体を破壊$/, () => (c) => [...c.opponent.field].forEach((x) => Fx.destroy(x, c.game))],
   [/^相手のカード全体を消滅$/, () => (c) => [...c.opponent.field].forEach((x) => Fx.banish(x, c.game))],
   [/^攻撃力(\d)以上の相手のカード1体を破壊$/, (m) => (c) => Fx.destroy(pickEnemy(c, (x) => x.attack >= num(m[1])), c.game)],
   [/^相手の攻撃力が最も高いカード1体を破壊$/, () => (c) => Fx.destroy(pickEnemy(c), c.game)],
-  [/^相手のカード(\d)体を破壊/, (m) => (c) => [...c.opponent.field].sort(threat(c.game)).slice(0, num(m[1])).forEach((x) => Fx.destroy(x, c.game))],
+  [/^相手のカード(\d)体を破壊/, (m) => (c) => pickN(c, num(m[1])).forEach((x) => Fx.destroy(x, c.game))],
   [/^相手の体力(\d)以下のカード1体を消滅$|^相手のカード1体を消滅させる（体力(\d)以下）$/, (m) => (c) => Fx.banish(pickEnemy(c, (x) => x.hp <= num(m[1]||m[2])), c.game)],
   [/^相手のコストが最も低いカード1体を消滅$/, () => (c) => Fx.banish([...c.opponent.field].sort((a, b) => a.cost - b.cost)[0], c.game)],
-  [/^相手のカード(\d)体を消滅$/, (m) => (c) => [...c.opponent.field].sort(threat(c.game)).slice(0, num(m[1])).forEach((x) => Fx.banish(x, c.game))],
+  [/^相手のカード(\d)体を消滅$/, (m) => (c) => pickN(c, num(m[1])).forEach((x) => Fx.banish(x, c.game))],
   [/^相手のカード1体を消滅/, () => (c) => Fx.banish(pickEnemy(c), c.game)],
   [/^相手のカード1体を自分の場に移す（体力(\d)以下）$/, (m) => (c) => { const t = pickEnemy(c, (x) => x.hp <= num(m[1])); if (t) Fx.takeControl(t, c.game, c.player); }],
   [/^相手のカード全体を(\d)ターン行動不能にする$/, (m) => (c) => Fx.stunAll(c.opponent, num(m[1]))],
@@ -160,8 +172,8 @@ const RULES = [
   [/^自分の場のカード全体の攻撃力\+(\d)$/, (m) => (c) => Fx.buffAll(c.player, num(m[1]), 0)],
   [/^自分の場のカード全体の体力\+(\d)$/, (m) => (c) => Fx.buffAll(c.player, 0, num(m[1]))],
   [/^自分の場の他のカード全体の(攻撃力|体力)\+(\d)$/, (m) => (c) => Fx.others(c.player, c.self).forEach((x) => Fx.buff(x, m[1] === "攻撃力" ? num(m[2]) : 0, m[1] === "体力" ? num(m[2]) : 0))],
-  [/^自分の場の他のカード1体の攻撃力\+(\d)$/, (m) => (c) => { const t = Fx.others(c.player, c.self)[0]; if (t) Fx.buff(t, num(m[1]), 0); }],
-  [/^自分の場のカード1体の(攻撃力|体力)\+(\d)$/, (m) => (c) => { const t = c.player.field[0]; if (t) Fx.buff(t, m[1] === "攻撃力" ? num(m[2]) : 0, m[1] === "体力" ? num(m[2]) : 0); }],
+  [/^自分の場の他のカード1体の攻撃力\+(\d)$/, (m) => (c) => { const t = takeChosen(c, "ally", (x) => x !== c.self) || Fx.others(c.player, c.self)[0]; if (t) Fx.buff(t, num(m[1]), 0); }],
+  [/^自分の場のカード1体の(攻撃力|体力)\+(\d)$/, (m) => (c) => { const t = takeChosen(c, "ally") || c.player.field[0]; if (t) Fx.buff(t, m[1] === "攻撃力" ? num(m[2]) : 0, m[1] === "体力" ? num(m[2]) : 0); }],
   [/^自分の場のカード全体にシールドと守護を付与$/, () => (c) => c.player.field.forEach((x) => { Fx.giveKeyword(x, KEYWORD.SHIELD); Fx.giveKeyword(x, KEYWORD.WARD); })],
   [/^自分の場のカード全体にシールドを付与$/, () => (c) => c.player.field.forEach((x) => Fx.giveKeyword(x, KEYWORD.SHIELD))],
   [/^「操り人形」を場がいっぱいになるまで出す$/, () => (c) => summonMarionettes(c.player, MAX_FIELD, c.game)],
@@ -331,10 +343,12 @@ const H = {
   once(c, key, n = 1) { const f = c.self.flags || (c.self.flags = {}); const t = H.tk(c); if (f["t_" + key] !== t) { f["t_" + key] = t; f["n_" + key] = 0; } if (f["n_" + key] >= n) return false; f["n_" + key]++; return true; },
   targetable(c, x) { return !(x.keywords && x.keywords.has(KEYWORD.AURA)); },
   foes(c, f = () => true) { return c.opponent.field.filter((x) => H.targetable(c, x) && f(x)); },
-  foe(c, f) { return H.foes(c, f).sort(threat(c.game))[0] || null; },
+  foe(c, f) { return takeChosen(c, "foe", f) || H.foes(c, f).sort(threat(c.game))[0] || null; },
+  // 相手をN体（選んだ対象があれば1体目にする）
+  foesN(c, n) { if (n <= 0) return []; const t0 = takeChosen(c, "foe"); const rest = H.foes(c).filter((x) => x !== t0).sort(threat(c.game)).slice(0, n - (t0 ? 1 : 0)); return t0 ? [t0, ...rest] : rest; },
   foeRand(c, f) { return Fx.randomOf(H.foes(c, f)); },
   pow(c) { return (c.self && c.self.type === TYPE.SPELL && c.self.power) || 0; },
-  killable(c, n) { const fs = H.foes(c); return fs.filter((x) => x.hp <= n).sort(threat(c.game))[0] || fs.sort(threat(c.game))[0] || null; },
+  killable(c, n) { const chosen = takeChosen(c, "foe"); if (chosen) return chosen; const fs = H.foes(c); return fs.filter((x) => x.hp <= n).sort(threat(c.game))[0] || fs.sort(threat(c.game))[0] || null; },
   dmg(c, t, n) { if (t) Fx.damage(t, n + H.pow(c), c.game); },
   dmgBest(c, n) { H.dmg(c, H.killable(c, n + H.pow(c)), n); },
   dmgAll(c, n) { Fx.damageAll(c.opponent, n + H.pow(c), c.game); },
@@ -347,8 +361,8 @@ const H = {
   // 手札1枚を山札の一番下に置き、カードを1枚引く
   cycle(c) { const p = c.player; if (!p.hand.length || !p.deck.length) return; H.bottom(c); Fx.draw(p, 1); },
   others(c) { return Fx.others(c.player, c.self); },
-  ally(c, f = () => true) { return H.others(c).filter(f).sort(threat(c.game))[0] || null; },
-  allyAny(c, f = () => true) { return c.player.field.filter(f).sort(threat(c.game))[0] || null; },
+  ally(c, f = () => true) { return takeChosen(c, "ally", (x) => x !== c.self && f(x)) || H.others(c).filter(f).sort(threat(c.game))[0] || null; },
+  allyAny(c, f = () => true) { return takeChosen(c, "ally", f) || c.player.field.filter(f).sort(threat(c.game))[0] || null; },
   buff(c, t, a, h) { if (!t) return; const p = H.pow(c); Fx.buff(t, a ? a + p : 0, h ? h + p : 0); if (H.my(c) && t !== c.self) emit(c.game, c.player, "buffed", { subject: t }); },
   buffAll(c, a, h, list) { (list || [...c.player.field]).forEach((t) => H.buff(c, t, a, h)); },
   kwAll(c, kw, list) { (list || c.player.field).forEach((t) => Fx.giveKeyword(t, kw)); },
@@ -630,7 +644,7 @@ const IMPL = {
   "瘴気のインプ": { attackBonus: ({ player }) => (player.dmgTurn === player.turnCount ? 1 : 0), onPlay: (c) => { if (c.player.dmgTurn === c.player.turnCount) Fx.giveKeyword(c.self, KEYWORD.RUSH); }, passives: [pv("leaderDamaged", (c) => Fx.giveKeyword(c.self, KEYWORD.RUSH), { my: true })] },
   "荒ぶる山賊獣": { needsAlly: true },
   "毒牙のコボルト": { onPlay: (c) => H.selfDmg(c, 1) },
-  "咆哮する子鬼": { onPlay: (c) => Fx.giveKeyword(H.others(c).filter((x) => x.summonedThisTurn).sort(threat(c.game))[0] || H.ally(c), KEYWORD.RUSH) },
+  "咆哮する子鬼": { onPlay: (c) => Fx.giveKeyword(takeChosen(c, "ally", (x) => x !== c.self) || H.others(c).filter((x) => x.summonedThisTurn).sort(threat(c.game))[0] || H.ally(c), KEYWORD.RUSH) },
   "砕岩のオーガ": { onAttack: (c) => { if (c.defender && !c.defender.isLeader) Fx.damage(c.defender, 1, c.game); } },
   "血塗られた刃": { onPlay: (c) => H.selfDmg(c, 2) },
   "狩猟者の狂戦士": { onAllyKill: (c) => { if (H.my(c)) Fx.buff(c.self, 1, 0); } },
@@ -694,7 +708,7 @@ const IMPL = {
   "冥界の紡ぎ手": { onPlay: (c) => { H.cycle(c); if (H.gyN(c) >= 8) H.draw(c, 1); } },
   "鏡界の亡霊": { onDestroy: (c) => H.heal(c, 2) },
   "悲嘆の女公爵": { passives: [pv("allyDestroyed", (c) => { const t = H.foe(c); if (t) { H.tAtk(t, -1); Fx.reduceHp(t, 1, c.game); } }, { my: true })] },
-  "忘却の呪い師": { onPlay: (c) => { const fs = H.foes(c).sort(threat(c.game)); H.stun(fs[0]); if (H.gyN(c) >= 10) H.stun(fs[1]); } },
+  "忘却の呪い師": { onPlay: (c) => { const t0 = takeChosen(c, "foe"); const fs = H.foes(c).filter((x) => x !== t0).sort(threat(c.game)); if (t0) fs.unshift(t0); H.stun(fs[0]); if (H.gyN(c) >= 10) H.stun(fs[1]); } },
   "永眠の守り手": { onDestroy: (c) => { H.buffAll(c, 0, 2); H.heal(c, 2); } },
   "魂喰らいの影": { onPlay: (c) => { if (H.sac(c, H.weakest(c))) H.draw(c, 2); } },
   "黄昏の鎮魂歌": { onTurnEnd: (c) => { H.heal(c, 2); H.gy(c, 2); } },
@@ -704,7 +718,7 @@ const IMPL = {
   "黄泉の鎖": { onPlay: (c) => { H.stun(H.foe(c)); if (H.gyN(c) >= 7) H.draw(c, 1); } },
   "未練の蘇生": { onPlay: (c) => { H.revive(c, 3); H.heal(c, 2); } },
   "死にたがりの葬送姫": { onDestroy: (c) => H.heal(c, 3) },
-  "深淵の奪命者": { onPlay: (c) => { const n = H.sacN(c, 5); H.foes(c).sort(threat(c.game)).slice(0, n).forEach(H.stun); } },
+  "深淵の奪命者": { onPlay: (c) => { const n = H.sacN(c, 5); H.foesN(c, n).forEach(H.stun); } },
   "月下の死霊術師": { onDestroy: (c) => { H.revive(c, 4); H.heal(c, 2); } },
   "呪縛の女伯爵": { onTurnEnd: (c) => { c.opponent.field.forEach((x) => H.tAtk(x, -2)); H.heal(c, 2); } },
   "冥府の門番": { onDestroy: (c) => { c.opponent.field.forEach((x) => { H.tAtk(x, -2); H.stun(x); }); } },
@@ -785,7 +799,7 @@ const IMPL = {
   "舞踏する傀儡師": { onTurnEnd: (c) => { if (H.others(c).some(H.doll)) H.draw(c, 1); } },
   "ガラスの踊り子": { onAttack: (c) => H.buff(c, H.ally(c), 1, 0) },
   "人形工房の歯車": AMU({ turnEnd: (c) => H.puppet(c, 1), lw: (c) => H.marioHand(c, 1) }),
-  "糸の操縦": { onPlay: (c) => { const x = H.weakest(c); if (!x) return; H.sac(c, x); H.marioHand(c, 1); } },
+  "糸の操縦": { onPlay: (c) => { const x = takeChosen(c, "ally") || H.weakest(c); if (!x) return; H.sac(c, x); H.marioHand(c, 1); } },
   "傀儡の軍団長": { onPlay: (c) => H.puppet(c, 2) },
   "糸操りの大工": { onPlay: (c) => H.others(c).filter(H.doll).forEach((x) => H.buff(c, x, 1, 1)) },
   "仮面の刺客": { passives: [pv("allyDestroyed", (c) => Fx.buff(c.self, 1, 1), { my: true })] },
@@ -803,7 +817,7 @@ const IMPL = {
   "糸切りの一撃": { onPlay: (c) => { const x = H.weakest(c); if (!x) return; H.sac(c, x); H.dmgBest(c, 4); } },
   "傀儡の総帥": { onPlay: (c) => { H.puppet(c, 2); c.player.field.filter(H.doll).forEach((x) => H.buff(c, x, 1, 1)); } },
   "影縫い師の貴公子": { onPlay: (c) => H.marioHand(c, 2), onTurnEnd: (c) => H.costDown(c.player.hand.find((x) => x.id === PUPPET_ID), 1, 2) },
-  "生け贄の魔王": { onPlay: (c) => { const k = Math.min(2, c.opponent.field.length); let n = 0; for (let i = 0; i < k; i++) if (H.sac(c, H.weakest(c))) n++; H.foes(c).sort(threat(c.game)).slice(0, n).forEach((x) => Fx.destroy(x, c.game)); Fx.buff(c.self, 2 * n, 2 * n); } },
+  "生け贄の魔王": { onPlay: (c) => { const k = Math.min(2, c.opponent.field.length); let n = 0; for (let i = 0; i < k; i++) if (H.sac(c, H.weakest(c))) n++; H.foesN(c, n).forEach((x) => Fx.destroy(x, c.game)); Fx.buff(c.self, 2 * n, 2 * n); } },
   "糸操りの大公": { onTurnEnd: (c) => { H.puppet(c, 1); H.buff(c, H.ally(c), 2, 1); } },
   "無慈悲な人形使い": { onPlay: (c) => { const x = H.weakest(c, H.doll); if (x && H.sac(c, x)) H.handCre(c.player).filter((y) => y.cost >= 5).forEach((y) => H.costDown(y, 2)); } },
   "鉄仮面の守護者": { onTurnEnd: (c) => H.puppet(c, 2, 1, 1), onEvolve: (c) => { c.self.keywords.delete(KEYWORD.WARD); Fx.giveKeyword(c.self, KEYWORD.INTIMIDATE); } },
@@ -987,7 +1001,7 @@ const IMPL = {
     onPlay: (c) => {
       RUNYAS.p++;
       RUNYAS.f++; // 条件なし（確定）
-      H.foes(c).sort(threat(c.game)).slice(0, +((typeof process !== "undefined" && process.env.RUNYAS_N) || 3)).forEach((t) => { if (Fx.takeControl(t, c.game, c.player)) RUNYAS.s++; });
+      const picked = (c.targets || []).filter((t) => c.opponent.field.includes(t)); (picked.length ? picked : H.foes(c).sort(threat(c.game)).slice(0, +((typeof process !== "undefined" && process.env.RUNYAS_N) || 3))).forEach((t) => { if (Fx.takeControl(t, c.game, c.player)) RUNYAS.s++; });
     },
     onSuperEvolve: (c) => { c.self.attacksPerTurn = 3; Fx.giveKeyword(c.self, KEYWORD.DRAIN); Fx.giveKeyword(c.self, KEYWORD.BANE); },
   },
@@ -1206,6 +1220,81 @@ function installN350() {
 
 installNewCards();
 installN350();
+
+// ----- 対象を選ぶ効果 -----
+// 効果文の「相手のクリーチャー1体に…」「自分のクリーチャー1体を…」（場に出た時・魔法・進化時・超進化時）は、
+// 今のカードと同じく、プレイヤーが対象を選ぶ。「一番」「最も」「ランダム」や墓地から選ぶもの、攻撃時・ラストワードなどは自動のまま
+// 新カードの効果文から「対象を選ぶ」効果を見つけ、対象の種類と条件（フィルター）を決める
+function planTargets(card, KEYWORD, TYPE) {
+  const desc = (card.desc || "").replace(/（[^）]*）/g, (m) => (/選択|ゴースト|体力\d以下|コスト\d以下/.test(m) ? m : ""));
+  if (card.isMode || /①|モード/.test(desc)) return null;
+  const sentences = desc.split("。").map((s) => s.trim()).filter(Boolean);
+  const hooks = { play: [], evolve: [], superEvolve: [] };
+  let hook = card.type === TYPE.SPELL ? "play" : null;
+  for (const s of sentences) {
+    if (/超進化時、/.test(s)) hook = "superEvolve";
+    else if (/(?<!超)進化時、/.test(s)) hook = "evolve";
+    else if (/場に出た時、/.test(s)) hook = "play";
+    else if (/攻撃時|ラストワード|ターン終了時|ターン開始時|たび|破壊された時|交戦|道連れ|受けた時|された時|引いた時/.test(s)) hook = null;
+    if (hook && !/このターン中、自分の「財宝」|このターン中、自分の魔法/.test(s)) hooks[hook].push(s); // 後で起きる効果の「1体」は選ばない
+  }
+  const out = {};
+  for (const [h, ss] of Object.entries(hooks)) {
+    const text = ss.join("。");
+    if (!text) continue;
+    let spec = null, filter = null, why = null;
+    const anyM = text.match(/相手の(?:クリーチャーかリーダー|リーダーかクリーチャー|カードかリーダー)1(?:つ|体)/);
+    // 「攻撃力4以上の相手のカード1体」のように、相手のの前に付く条件も読む
+    const eRe = /相手の(?:場の)?([^、。「」]{0,16}?)(?:クリーチャー|カード)1体(?!ずつ)/;
+    const eIdx = text.search(eRe);
+    let eM = null;
+    if (eIdx >= 0) {
+      const m = text.slice(eIdx).match(eRe);
+      const pre = text.slice(0, eIdx).split(/[、。]/).pop();
+      const preQ = (pre.match(/(?:コスト|攻撃力|体力)\d+(?:以上|以下)の$/) || [""])[0];
+      eM = [m[0], preQ + m[1]];
+    }
+    const aM = text.match(/自分の(?:場の)?(他の)?([^、。「」]{0,16}?)(?:クリーチャー|カード)1体(?!ずつ)/);
+    const qual = (q) => {
+      q = (q || "").trim(); const fs = [];
+      if (/一番|最も|ランダム|高い|低い|すべて|全体/.test(q)) return { skip: "一番・ランダム" };
+      let rest = q;
+      const add = (re, mk) => { const m = rest.match(re); if (m) { fs.push(mk(m)); rest = rest.replace(m[0], ""); } };
+      add(/コスト(\d+)以下の/, (m) => (x) => x.cost <= +m[1]);
+      add(/コスト(\d+)以上の/, (m) => (x) => x.cost >= +m[1]);
+      add(/攻撃力(\d+)以下の/, (m) => (x) => x.attack <= +m[1]);
+      add(/攻撃力(\d+)以上の/, (m) => (x) => x.attack >= +m[1]);
+      add(/体力(\d+)以下の/, (m) => (x) => x.hp <= +m[1]);
+      add(/守護を持つ/, () => (x) => x.keywords.has(KEYWORD.WARD));
+      add(/守護を持たない/, () => (x) => !x.keywords.has(KEYWORD.WARD));
+      add(/ラストワードを持たない/, () => (x) => !x.onDestroy || x.hasLW === false);
+      add(/進化していない/, () => (x) => !x.evolved);
+      add(/進化した/, () => (x) => !!x.evolved);
+      add(/ダメージを受けている/, () => (x) => x.hp < x.maxHp);
+      add(/傀儡または人形/, () => (x) => H.doll(x));
+      if (rest.trim()) return { skip: "条件「" + rest.trim() + "」" };
+      return { f: fs.length ? (x) => fs.every((g) => g(x)) : null };
+    };
+    if (anyM) spec = "ENEMY_ANY";
+    else if (eM) { const q = qual(eM[1]); if (q.skip) why = q.skip; else { spec = "ENEMY_FOLLOWER"; filter = q.f; } }
+    else if (aM) { const q = qual(aM[2]); if (q.skip) why = q.skip; else { spec = aM[1] || card.type === TYPE.FOLLOWER && h === "play" ? "ALLY_FOLLOWER_OTHER" : "ALLY_FOLLOWER"; filter = q.f; } }
+    if (spec || why) out[h] = { spec, filter, why, text };
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+CARD_DATABASE.forEach((c) => {
+  if (!c.isNew || c.isToken) return;
+  const plan = planTargets(c, KEYWORD, TYPE);
+  if (!plan) return;
+  const set = (key, v) => { if (v && v.spec && !c[key]) { c[key] = TARGET[v.spec]; if (v.filter) c[key + "Filter"] = v.filter; } };
+  set("target", plan.play);
+  set("evolveTarget", plan.evolve);
+  set("superEvolveTarget", plan.superEvolve);
+});
+
+// 3体を選ぶカード（海の戦火・ルーニャス）
+{ const r = CARD_DATABASE.find((x) => x.name === "海の戦火・ルーニャス"); if (r) { r.target = TARGET.ENEMY_FOLLOWER; r.targetCount = 3; } }
 
 // ----- 画面用の情報 -----
 // モードを選ぶカード: 選択肢の文（①／②）を出せるようにする。覚醒モードで両方使える時は選ばせない
