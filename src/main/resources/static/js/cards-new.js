@@ -973,7 +973,7 @@ const IMPL = {
     };
   },
   "狡猾な貴族・バラサイト": {
-    onPlay: (c) => { for (let i = 0; i < 2; i++) Fx.summonToken(c.player, "騎士", 1, 2, { class: CLASS.NOBLE }); H.buffAll(c, 1, +((typeof process !== "undefined" && process.env.BARA_HP) || 1)); },
+    onPlay: (c) => { for (let i = 0; i < 2; i++) Fx.summonToken(c.player, "騎士", 2, 3, { class: CLASS.NOBLE }); H.buffAll(c, 1, +((typeof process !== "undefined" && process.env.BARA_HP) || 1)); },
     onSuperEvolve: (c) => { H.destroyBest(c); placeAmulet(c, { name: "バラサイトの日記", cd: 3, unique: true,
       passives: [pv("summoned", (cc) => { if (H.my(cc) && H.once(cc, "diary")) Fx.evolveFree(cc.subject, cc.game); })] }); },
   },
