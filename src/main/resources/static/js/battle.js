@@ -164,7 +164,10 @@ const BattleUI = {
         UI.game.log = (msg, meta) => addLog(msg, meta);
         // カードが出された時の大きな表示（相手のカードと、自分の魔法）
         UI.followersPlayed = 0;
+        // 新カードの仕組み（魔法を使うたび・場に出るたび・財宝など）もここで動くので、元の処理を先に呼ぶ
+        const ruleOnCardPlayed = UI.game.onCardPlayed;
         UI.game.onCardPlayed = (player, card) => {
+            if (ruleOnCardPlayed) ruleOnCardPlayed.call(UI.game, player, card);
             if (player === UI.me && card.type === TYPE.FOLLOWER) UI.followersPlayed++;
             if (player !== UI.me || card.type === TYPE.SPELL) showCutin(card, player !== UI.me);
         };
@@ -551,12 +554,19 @@ function epGems(left, max, label) {
     return `<span class="ep-gems" title="${label} 残り${left}">${Array.from({ length: total }, (_, i) => `<i class="${i < left ? "on" : ""}"></i>`).join("")}</span>`;
 }
 
+// リーダーの下に並べる印: クレスト（◈）と、場に置いた魔法（✦・新カード）
+function leaderMarks(player) {
+    const list = Rules.crestsOf(player).map((c) => ({ ...c, glyph: "◈" }));
+    for (const a of player.amulets || []) list.push({ name: a.name, text: a.text || "", turns: a.cd > 0 ? a.cd : Infinity, glyph: "✦", amulet: true });
+    return list;
+}
+
 function renderCrests(player, side) {
     const box = $(`${side}-crests`);
     if (!box) return;
-    const list = Rules.crestsOf(player);
+    const list = leaderMarks(player);
     box.innerHTML = list.map((c, i) =>
-        `<span class="crest" data-i="${i}" title="${esc(c.name)}：${esc(c.text)}">◈<span class="crest-tip"><b>${esc(c.name)}</b>${esc(c.text)}${c.turns !== Infinity ? `（残り${c.turns}ターン）` : ""}</span></span>`).join("");
+        `<span class="crest${c.amulet ? " amulet" : ""}" data-i="${i}" title="${esc(c.name)}：${esc(c.text)}">${c.glyph}<span class="crest-tip"><b>${esc(c.name)}</b>${esc(c.text)}${c.turns !== Infinity ? `（残り${c.turns}ターン）` : ""}</span></span>`).join("");
 }
 
 // 後攻だけのエクストラPPボタン（5ターン目までに1回、6ターン目以降に1回）
@@ -735,15 +745,15 @@ function showPinned() {
 function showLeaderDetail(player) {
     const d = $("detail");
     const mine = player === UI.me;
-    const list = Rules.crestsOf(player);
+    const list = leaderMarks(player);
     d.className = `detail own-${mine ? "me" : "opp"}`;
     d.innerHTML = `
         <div class="d-name">${esc(player.name)}</div>
         <div class="d-sub">${typeof classLogoHtml === "function" ? classLogoHtml(player.deckClass, "") : ""}${esc(player.deckClass || "")} ・ ${mine ? "あなた" : "相手"}のリーダー</div>
         <div class="d-stats"><span class="h">❤ ${player.leader.hp}/${player.leader.maxHp}</span><span class="c">EP ${player.evolvePoints}</span><span class="a" style="color:#d49bff">SEP ${player.superEvolvePoints}</span></div>
         <div class="d-sub" style="margin-top:4px">手札 ${player.hand.length}　デッキ ${player.deck.length}　墓地 ${player.graveyard.length}</div>
-        <div class="d-text">${list.length ? list.map((c) => `<div class="d-crest"><b>◈ ${esc(c.name)}</b>${c.turns !== Infinity ? `<small>残り${c.turns}ターン</small>` : ""}<div>${esc(c.text)}</div></div>`).join("")
-            : "クレストはありません"}</div>`;
+        <div class="d-text">${list.length ? list.map((c) => `<div class="d-crest"><b>${c.glyph} ${esc(c.name)}</b>${c.turns !== Infinity ? `<small>残り${c.turns}ターン</small>` : ""}<div>${esc(c.text)}</div></div>`).join("")
+            : "クレスト・場に置いた魔法はありません"}</div>`;
     d.classList.remove("hidden");
     UI.detailPinned = true;
     UI.pinnedCard = null;
@@ -879,7 +889,8 @@ function reveal(viewer, cards) {
 // ===================================================================
 async function beginPlay(card) {
     let choice;
-    if (card.choices) {
+    // 覚醒モードで両方使える時（新カード）は選ばせない
+    if (card.choices && !(card.modeBoth && card.modeBoth(UI.me))) {
         choice = await modePicker(card, card.choices);
         if (choice == null) return;
     }
@@ -1974,7 +1985,7 @@ async function runCpu(game, cpu, enemy) {
         if (!playable.length) break;
         const card = playable[0];
         const opts = {};
-        if (card.choices) opts.choice = card.choices.includes("破壊") ? (enemy.field.length ? "破壊" : "回復") : Fx.randomOf(card.choices);
+        if (card.choices && !card.cpuAutoChoice) opts.choice = card.choices.includes("破壊") ? (enemy.field.length ? "破壊" : "回復") : Fx.randomOf(card.choices);
         if (card.target && opts.choice !== "回復") opts.target = cpuPickTarget(card.target, card.targetFilter, game, cpu, enemy, null);
 
         Rules.playCard(game, cpu, card, opts); // onCardPlayed でカットインが出る
@@ -2026,7 +2037,7 @@ async function runCpu(game, cpu, enemy) {
 
 // ----- デッキ（サーバーから取得するまでの仮） -----
 function buildDeck(cls) {
-    const pool = CARD_DATABASE.filter((c) => canAddToDeck(cls, c.id) && c.implemented !== false);
+    const pool = CARD_DATABASE.filter((c) => !c.isToken && canAddToDeck(cls, c.id) && c.implemented !== false);
     const low = pool.filter((c) => c.cost <= 3);
     const mid = pool.filter((c) => c.cost >= 4 && c.cost <= 6);
     const high = pool.filter((c) => c.cost >= 7);

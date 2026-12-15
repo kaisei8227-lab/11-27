@@ -1257,6 +1257,8 @@ body.big-leaders .field.mine { top: 50.8%; }
 }
 .crest .crest-tip b { display: block; color: #ffd76b; }
 .crest:hover .crest-tip { display: block; }
+/* 場に置いた魔法（新カード）: クレストと同じ場所に、青緑の印で出す */
+.crest.amulet { background: radial-gradient(circle, #1f4a52, #08161a); border-color: #5fd3c8; color: #9ff5ea; box-shadow: 0 0 10px rgba(95, 211, 200, 0.45); }
 
 .extra-pp {
     margin-top: calc(var(--u) * 0.4);
@@ -1933,6 +1935,8 @@ body.big-leaders .leader.opp.framed .leader-ornament .leader-hp { top: calc(100%
 /* リーダー詳細（クレスト） */
 .leader { cursor: pointer; }
 .crest .crest-tip, .crest:hover .crest-tip { display: none; }
+/* 自分側は右に手札が重なって隠れるため、リーダーの左に並べる */
+.leader.mine .crests { left: auto; right: 105%; }
 .detail .d-crest { margin-bottom: calc(var(--u) * 0.8); }
 .detail .d-crest b { color: #ffd76b; margin-right: calc(var(--u) * 0.6); }
 .detail .d-crest small { color: #b8ad92; }
