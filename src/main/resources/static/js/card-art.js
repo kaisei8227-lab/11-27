@@ -33,6 +33,9 @@ const CLASS_ART_FILES = {
 
 const HAS_ART_MANIFEST = typeof ART_MANIFEST !== "undefined" && ART_MANIFEST && ART_MANIFEST.cards;
 
+// トークンのイラスト（名前 → img/cards/{キー}.webp）。T04 ミラの魔法は場に置く魔法なのでカードとしては出ない
+const TOKEN_ART_KEYS = { "操り人形": "T01", "財宝": "T02", "ゴースト": "T03" };
+
 // 一覧が無い時のために、一度わかった結果（使えた URL / 無かった）を覚えておく
 const CardArtCache = {
     resolved: new Map(), // "card:12" / "class:noble" → 使えた URL（無ければ ""）
@@ -44,6 +47,8 @@ function cardArtUrl(card) {
     const hasOwn = !card.isToken && card.id != null;
     if (HAS_ART_MANIFEST) {
         if (hasOwn && ART_MANIFEST.cards[card.id]) return { src: CARD_ART_DIR + card.id + ART_MANIFEST.cards[card.id], final: true };
+        const tokenKey = card.isToken && TOKEN_ART_KEYS[card.name];
+        if (tokenKey && ART_MANIFEST.cards[tokenKey]) return { src: CARD_ART_DIR + tokenKey + ART_MANIFEST.cards[tokenKey], final: true };
         if (cls && ART_MANIFEST.classes[cls]) return { src: CLASS_ART_DIR + cls + ART_MANIFEST.classes[cls], final: true };
         return null;
     }
