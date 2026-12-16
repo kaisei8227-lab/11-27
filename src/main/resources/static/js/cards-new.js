@@ -1156,7 +1156,6 @@ const IMPL_V2 = {
 };
 if (process.env.V2 !== "0") Object.assign(IMPL, IMPL_V2);
 
-IMPL["大魔界の獣騎士シハク"] = { onPlay: (c) => H.dmgAll(c, 6), attacksPerTurn: 2 };
 // ===== 3回目の調整（怪物・海賊の強化、アラクネ+1/+1。V3=0 で前の版） =====
 const IMPL_V3 = {
   "砕岩のオーガ": { onAttack: (c) => { c.self.flags.pre = c.defender && !c.defender.isLeader ? c.defender.hp : null; }, onKill: (c) => { if (c.self.flags.pre != null) H.face(c, Rules.attackOf(c.game, c.self) - c.self.flags.pre); } },
