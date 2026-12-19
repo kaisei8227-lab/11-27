@@ -8824,7 +8824,7 @@ const CARD_DATABASE = [
         class: CLASS.NEUTRAL,
         type: TYPE.FOLLOWER,
         rarity: "ブロンズ",
-        cost: 2,
+        cost: 3,
         attack: 1,
         hp: 1,
         desc: "場に出た時、自分の手札で一番コストが低いカードを1枚捨て、このカードを進化させる。破壊された時、相手のリーダーに4ダメージ。自分は1枚ドロー",
@@ -8844,7 +8844,7 @@ const CARD_DATABASE = [
         class: CLASS.NEUTRAL,
         type: TYPE.SPELL,
         rarity: "シルバー",
-        cost: 7,
+        cost: 8,
         desc: "「マニ」を自分の場に5体出す（出たマニの「場に出た時」も発動する）",
         keywords: [],
         onPlay: ({ game, player }) => {
