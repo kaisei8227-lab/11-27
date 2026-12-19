@@ -34,7 +34,9 @@ const CLASS_ART_FILES = {
 const HAS_ART_MANIFEST = typeof ART_MANIFEST !== "undefined" && ART_MANIFEST && ART_MANIFEST.cards;
 
 // トークンのイラスト（名前 → img/cards/{キー}.webp）。T04 ミラの魔法は場に置く魔法なのでカードとしては出ない
-const TOKEN_ART_KEYS = { "操り人形": "T01", "財宝": "T02", "ゴースト": "T03" };
+const TOKEN_ART_KEYS = { "操り人形": "T01", "財宝": "T02", "ゴースト": "T03", "スケルトン": "T05", "防壁": "T06", "聖域の盾": "T07", "騎士": "T08", "傀儡": "T09",
+    "石の番兵": "T10", "小さな使い魔": "T11", "幽霊船員": "T12", "身代わり人形": "T13", "亡霊": "T14", "壊れた人形": "T15",
+    "ぜんまい人形": "373" }; // ぜんまい人形のトークンは、同じ名前のカード No.373 の絵を使う
 
 // 一覧が無い時のために、一度わかった結果（使えた URL / 無かった）を覚えておく
 const CardArtCache = {
@@ -44,7 +46,9 @@ const CardArtCache = {
 // このカードで最初に使う画像の URL（一覧があれば確実な URL、無ければ最初の候補）
 function cardArtUrl(card) {
     const cls = CLASS_ART_FILES[card.class] || "";
-    const hasOwn = !card.isToken && card.id != null;
+    // No.1279〜1288（ノアの病院・狂気のアラなど）は番号を持つ専用カードなので、トークン扱いでも自分の画像を使う。
+    // 番号を持たないトークン（id 0）と、操り人形・財宝（id 99001・99002）は名前で選ぶ
+    const hasOwn = card.id != null && (!card.isToken || (card.id > 0 && card.id < 90000));
     if (HAS_ART_MANIFEST) {
         if (hasOwn && ART_MANIFEST.cards[card.id]) return { src: CARD_ART_DIR + card.id + ART_MANIFEST.cards[card.id], final: true };
         const tokenKey = card.isToken && TOKEN_ART_KEYS[card.name];
