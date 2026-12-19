@@ -230,12 +230,28 @@
         .search span { color: #a99cbd; }
         .foot-r .sv-btn { padding: calc(var(--u) * 0.6) calc(var(--u) * 2.2); font-size: calc(var(--u) * 1.55); }
 
-        /* 絞り込み */
-        .flt-sec { margin-bottom: calc(var(--u) * 1.8); }
-        .flt-sec h4 { margin: 0 0 calc(var(--u) * 0.8); color: var(--gold-hi); font-family: "Shippori Mincho", serif; font-size: calc(var(--u) * 1.6); letter-spacing: 0.1em; }
-        .chips { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 0.8); }
-        .chip { cursor: pointer; padding: calc(var(--u) * 0.5) calc(var(--u) * 1.6); border: 1px solid #4b3d66; background: #161024; color: #cfc4b2; font-size: calc(var(--u) * 1.5); border-radius: calc(var(--u) * 2); }
-        .chip.on { border-color: var(--gold-hi); color: #1b1206; background: linear-gradient(180deg, #f6dc8f, #c08a2c); }
+        /* 絞り込み（画像のボタン） */
+        .flt-box { width: min(94vw, calc(var(--u) * 80)); }
+        .flt-box .sv-body { padding: calc(var(--u) * 1.4) calc(var(--u) * 4) calc(var(--u) * 1.8); }
+        .flt-sec { margin-bottom: calc(var(--u) * 0.7); }
+        .flt-head { position: relative; height: calc(var(--u) * 5.2); width: max-content; margin-left: calc(var(--u) * -1.2); }
+        .flt-head img { height: 100%; width: auto; display: block; }
+        .flt-head span { position: absolute; left: 35.5%; top: 47.6%; transform: translateY(-50%); line-height: 1; white-space: nowrap;
+            font-family: "Shippori Mincho", serif; font-weight: 700; font-size: calc(var(--u) * 1.65); letter-spacing: 0.1em; color: #f3dfae;
+            text-shadow: 0 0 4px #000, 0 0 10px rgba(230, 180, 90, 0.35); }
+        .flt-row { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 0.5) calc(var(--u) * 1.2); padding-left: calc(var(--u) * 2.4); margin-top: calc(var(--u) * 0.2); }
+        .flt-btn { padding: 0; border: 0; background: none; cursor: pointer; line-height: 0; -webkit-tap-highlight-color: transparent; }
+        .flt-btn img { height: 100%; width: auto; display: block; transition: filter 0.15s, transform 0.15s; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6)); }
+        .flt-btn:hover img { filter: brightness(1.12) drop-shadow(0 0 calc(var(--u) * 0.6) rgba(150, 190, 255, 0.6)); }
+        .flt-row.any .flt-btn:not(.on) img { filter: brightness(0.5) saturate(0.55); }
+        .flt-row.any .flt-btn:not(.on):hover img { filter: brightness(0.8) saturate(0.8); }
+        .flt-btn.on img { filter: brightness(1.12) drop-shadow(0 0 calc(var(--u) * 0.9) rgba(255, 210, 110, 0.95)); transform: scale(1.05); }
+        .flt-btn.c { height: calc(var(--u) * 5.6); }
+        .flt-btn.k { height: calc(var(--u) * 4.9); }
+        .flt-foot { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 2); align-items: center; margin-top: calc(var(--u) * 1.3); }
+        .flt-btn.wide img { width: 100%; height: auto; }
+        .flt-btn.wide:hover img { transform: scale(1.02); }
+        .flt-btn.wide:active img, .flt-btn.c:active img, .flt-btn.k:active img { transform: scale(0.97); }
 
         /* デッキ確認 */
         .chk-list { columns: 2; column-gap: calc(var(--u) * 3); }
@@ -267,6 +283,13 @@
             .ed-bar { padding-top: calc(var(--u) * 0.6); padding-bottom: calc(var(--u) * 0.6); }
             .curve .fill-bg { height: calc(var(--u) * 3.4); }
             .ls-main { height: calc(var(--u) * 24); }
+            .flt-box .sv-title { padding: calc(var(--u) * 0.8); }
+            .flt-head { height: calc(var(--u) * 4.2); }
+            .flt-head span { font-size: calc(var(--u) * 1.35); }
+            .flt-btn.c { height: calc(var(--u) * 4.8); }
+            .flt-btn.k { height: calc(var(--u) * 4.2); }
+            .flt-foot { margin-top: calc(var(--u) * 1); }
+            .flt-foot .flt-btn.wide { width: 88%; justify-self: center; }
         }
         /* 画像ボタン（新規作成・おまかせ編成・コピー・デッキコード・閉じる） */
         .sv-btn.img-choice { padding: 0 !important; background: none !important; border: none !important; box-shadow: none !important; clip-path: none !important; height: calc(var(--u) * 8.4); min-width: 0; line-height: 0; justify-self: center; }
@@ -896,24 +919,36 @@ button:hover>img.back-ic,a:hover>img.back-ic{transform:translateX(-2px) scale(1.
             DeckViewer.open({ name: $("deck-name").value || "デッキ", cls: editClass, ids, size: MAX_DECK, onCard: (c) => openDetail(c) });
         };
 
-        // 絞り込み（コスト・種類・レアリティ）
+        // 絞り込み（コスト・種類・レアリティ）：見出しの帯・ボタンはすべて画像（img/ui/flt_*.webp）
         function openFilter() {
-            const draw = () => {
-                const costs = [1, 2, 3, 4, 5, 6, 7, 8];
-                const rar = ["ブロンズ", "シルバー", "ゴールド", "レジェンド"];
-                openModal("絞り込み", `
-                    <div class="flt-sec"><h4>コスト</h4><div class="chips">${costs.map((c) => `<span class="chip ${filt.cost.has(c) ? "on" : ""}" data-a="c${c}">${c === 8 ? "8+" : c}</span>`).join("")}</div></div>
-                    <div class="flt-sec"><h4>種類</h4><div class="chips">${[["all", "すべて"], ["creature", "クリーチャー"], ["spell", "魔法"]].map(([k, l]) => `<span class="chip ${filt.type === k ? "on" : ""}" data-a="t${k}">${l}</span>`).join("")}</div></div>
-                    <div class="flt-sec"><h4>レアリティ</h4><div class="chips">${rar.map((r) => `<span class="chip ${filt.rarity.has(r) ? "on" : ""}" data-a="r${r}">${r}</span>`).join("")}</div></div>`,
-                    [["reset", "リセット"], ["ok", "決定", "primary"]], (a) => {
-                        if (a[0] === "c") { const c = Number(a.slice(1)); filt.cost.has(c) ? filt.cost.delete(c) : filt.cost.add(c); if (c === 1) { filt.cost.has(1) ? filt.cost.add(0) : filt.cost.delete(0); } return draw(); }
-                        if (a[0] === "t" && a !== "") { filt.type = a.slice(1); return draw(); }
-                        if (a[0] === "r" && a !== "reset") { const r = a.slice(1); filt.rarity.has(r) ? filt.rarity.delete(r) : filt.rarity.add(r); return draw(); }
-                        if (a === "reset") { filt = { cost: new Set(), type: "all", rarity: new Set() }; return draw(); }
-                        if (a === "ok") { closeModal(); poolPage = 0; renderPool(); markFilter(); }
-                    });
-            };
-            draw();
+            const costs = [1, 2, 3, 4, 5, 6, 7, 8];
+            const types = [["all", "すべて"], ["creature", "クリーチャー"], ["spell", "魔法"]];
+            const rar = [["ブロンズ", "bronze"], ["シルバー", "silver"], ["ゴールド", "gold"], ["レジェンド", "legend"]];
+            const head = (k, label) => `<div class="flt-head"><img src="img/ui/flt_head_${k}.webp" alt="" draggable="false"><span>${label}</span></div>`;
+            const btn = (a, img, label, cls) => `<button class="flt-btn ${cls}" data-a="${a}" title="${label}" aria-label="${label}"><img src="img/ui/${img}.webp" alt="${label}" draggable="false"></button>`;
+            const box = openModal("絞り込み", `
+                <div class="flt-sec">${head("cost", "コスト")}<div class="flt-row" data-g="c">${costs.map((c) => btn(`c${c}`, `flt_cost_${c}`, c === 8 ? "コスト8以上" : `コスト${c}`, "c")).join("")}</div></div>
+                <div class="flt-sec">${head("type", "種類")}<div class="flt-row" data-g="t">${types.map(([k, l]) => btn(`t${k}`, `flt_type_${k}`, l, "k")).join("")}</div></div>
+                <div class="flt-sec">${head("rarity", "レアリティ")}<div class="flt-row" data-g="r">${rar.map(([r, f]) => btn(`r${r}`, `flt_rar_${f}`, r, "k")).join("")}</div></div>
+                <div class="flt-foot">${btn("reset", "flt_btn_reset", "リセット", "wide")}${btn("ok", "flt_btn_ok", "決定", "wide")}</div>`,
+                [], (a) => {
+                    if (a === "reset") filt = { cost: new Set(), type: "all", rarity: new Set() };
+                    else if (a === "ok") { closeModal(); poolPage = 0; renderPool(); markFilter(); return; }
+                    else if (a[0] === "c") { const c = Number(a.slice(1)); filt.cost.has(c) ? filt.cost.delete(c) : filt.cost.add(c); if (c === 1) { filt.cost.has(1) ? filt.cost.add(0) : filt.cost.delete(0); } }
+                    else if (a[0] === "t") filt.type = a.slice(1);
+                    else if (a[0] === "r") { const r = a.slice(1); filt.rarity.has(r) ? filt.rarity.delete(r) : filt.rarity.add(r); }
+                    sync();
+                }, "flt-box");
+            // 選んだボタンを光らせる。どれかを選んでいる段だけ、選んでいないボタンを暗くする
+            function sync() {
+                const isOn = (a) => a[0] === "c" ? filt.cost.has(Number(a.slice(1))) : a[0] === "t" ? filt.type === a.slice(1) : filt.rarity.has(a.slice(1));
+                box.querySelectorAll(".flt-row").forEach((row) => {
+                    let any = false;
+                    row.querySelectorAll(".flt-btn").forEach((b) => { const on = isOn(b.dataset.a); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); any = any || on; });
+                    row.classList.toggle("any", any);
+                });
+            }
+            sync();
         }
         function markFilter() {
             const on = filt.cost.size || filt.type !== "all" || filt.rarity.size;
